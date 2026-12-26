@@ -6,17 +6,14 @@
 </p>
 
 <p align="center">
-  <a href="#the-signal">Example storyboard</a> ·
+  <a href="#the-signal">Example shot list</a> ·
   <a href="#what-were-building">Planned features</a> ·
   <a href="https://github.com/imagine-art/OpenHiggsfield/issues/new">Suggest a workflow</a> ·
   <a href="https://discord.gg/ETFn9MzWvG">ImagineArt Discord</a>
 </p>
 
-![Three storyboard frames showing a woman approaching a coastal radio telescope, looking up, and holding a radio with a glowing dial.](docs/images/the-signal.jpg)
 
-*The Signal · Concept art for the planned workflow, created separately from the studio.*
-
-**Project status: Planning.** We're designing OpenHiggsfield at [ImagineArt](https://oss.imagine.art). This repository contains the project outline and storyboard. There's no app to install yet.
+**Project status: Planning.** We're designing OpenHiggsfield at [ImagineArt](https://oss.imagine.art). There's no app to install yet.
 
 ## The Signal
 
