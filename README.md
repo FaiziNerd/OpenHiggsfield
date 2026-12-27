@@ -13,7 +13,18 @@
 </p>
 
 
-**Project status: Planning.** We're designing OpenHiggsfield at [ImagineArt](https://oss.imagine.art). There's no app to install yet.
+**Project status: Early.** OpenHiggsfield is being built at [ImagineArt](https://oss.imagine.art). Today you can plan a storyboard; more tools are on the way.
+
+## Run it
+
+Needs Node 22.13 or newer.
+
+```bash
+npm install
+npm start
+```
+
+Then open http://127.0.0.1:5173. Your project stays in your browser. Licensed under [Apache-2.0](LICENSE).
 
 ## The Signal
 
