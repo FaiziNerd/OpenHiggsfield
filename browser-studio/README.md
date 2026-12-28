@@ -4,6 +4,8 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 ![Homepage with video previews, GPU setup and model choices](../docs/screens/preview/home-1440.jpg)
 
+**Search the screens.** Open [the offline guide](../docs/screens/guide.html) from your checkout to compare desktop and phone views. On the packaged site, open `screen-guide/` to jump straight into a screen.
+
 ## Let your computer choose an image model
 
 The [optional local runner](../runtime/README.md) reads available GPU or unified memory, free space and installed checkpoints. Under **Sources**, choose **Find a model for my computer**. If SDXL Base or SD 1.5 fits, review the license and download size, approve the transfer and wait for verification before opening Image.
