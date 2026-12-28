@@ -1,0 +1,43 @@
+.library { min-height:calc(100dvh - 52px); padding-bottom:170px }
+.library-drop { outline:2px dashed var(--lime); outline-offset:-10px }
+.library-tools { margin-block:28px 16px }
+.library-tools .search { width:min(100%,280px) }
+.library-empty { width:100%; min-height:clamp(280px,45dvh,500px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:28px 15px; border-radius:18px; border:1px dashed var(--line-2); text-align:center; background:linear-gradient(150deg,var(--soft),transparent); color:var(--dim) }
+.library-empty:hover { border-color:var(--lime) }
+.library-empty span:first-child { color:var(--lime); margin-bottom:4px }
+.library-empty strong { font-size:22px; color:var(--text); letter-spacing:-.04em }
+.library-empty .btn { color:var(--text); margin-top:6px }
+.library-tip { margin-bottom:16px }
+.library-item { position:relative; min-width:0 }
+.library-item .made { height:224px }
+.library-item[data-selected] .made { outline:2px solid var(--lime) }
+.library-toggle { display:grid; place-items:center; position:absolute; top:11px; left:10px; width:26px; height:26px; font-size:13px; font-weight:650; border:1px solid #fff8; border-radius:9px; background:#121212b3 }
+.library-toggle[aria-pressed=true], .library-toggle:hover { background:var(--lime); color:var(--ink); border-color:var(--lime) }
+.library-toggle:not(:hover) svg { opacity:0 }
+.library-meta { padding:10px 4px 16px; font-size:13px }
+.library-meta small, .sequence-items small { color:var(--dim); text-transform:capitalize; display:block }
+.library-selection { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); padding:10px 12px; width:max-content; max-width:calc(100vw - 24px); border-radius:16px; border:1px solid var(--line-2); background:#222427f5; box-shadow:0 12px 40px #0008; justify-content:center; z-index:12 }
+.library-compare { width:100%; height:min(65dvh,610px); background:black; border-radius:12px }
+.library-compare img { object-fit:contain }
+.library-compare .over { background:#000 }
+.library-captions { margin-top:12px; font-size:13px }
+.library-captions span { max-width:48% }
+.sequence-items { max-height:38dvh; overflow-y:auto }
+.sequence-items li { padding:8px 0; border-bottom:1px solid var(--line) }
+.sequence-thumb { width:44px; height:44px; overflow:hidden; border-radius:6px; background:var(--soft) }
+.sequence-thumb :is(img,video,.media-sound) { width:100%; height:100%; object-fit:cover; min-height:0; padding:0 }
+@media(max-width:700px) {
+  .library-tools .seg { width:100%; min-width:0; overflow:auto }
+  .library-tools .seg button { padding-inline:6px; font-size:12px }
+  .library-tools .grow { display:none }
+  .library-tools .search { min-width:0; flex:1 }
+  .library-tools .search input { min-width:0 }
+  .library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .library-item .made { height:172px }
+  .library-item .made-bar { top:auto; bottom:6px; right:6px }
+  .library-item .made-state { padding:8px; min-height:0; overflow-y:auto }
+  .library-meta { font-size:12px }
+  .library-meta small { display:none }
+  .library-selection .btn { font-size:12px; padding:0 10px }
+  .library-compare { height:45dvh }
+}

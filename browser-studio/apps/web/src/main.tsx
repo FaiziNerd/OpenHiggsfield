@@ -1,0 +1,11 @@
+import '@openhiggsfield/ui/theme.css';
+import './kit/kit.css';
+import './shell/shell.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './shell/app.tsx';
+import { begin } from './kit/studio.ts';
+import { connectPage } from './kit/mcp.ts';
+import { startQueue } from './kit/agent.ts';
+void begin().then(() => { void startQueue(); void connectPage(); });
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

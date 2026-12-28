@@ -1,0 +1,284 @@
+{
+ "360_Orbit.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/360-Orbit"
+ },
+ "Arc_shot.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Arc_shot"
+ },
+ "Hero_run.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Hero-run"
+ },
+ "Wan21_I2V_rotation_000003750.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/joyfox/Wan2.1-BulletTime-LoRA"
+ },
+ "Wan2_1_VAE_bf16.safetensors": {
+  "folder": "vae",
+  "gb": 0.25,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan-Animate-2"
+ },
+ "ae.safetensors": {
+  "folder": "vae",
+  "gb": 0.34,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/z_image_turbo"
+ },
+ "angry_face_5_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/angry-face"
+ },
+ "birefnet.safetensors": {
+  "folder": "background_removal",
+  "gb": 0.44,
+  "license": "MIT",
+  "page": "https://huggingface.co/Comfy-Org/BiRefNet"
+ },
+ "cakeify_16_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Cakeify"
+ },
+ "car_chase.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Car-chase"
+ },
+ "clip_vision_h.safetensors": {
+  "folder": "clip_vision",
+  "gb": 1.26,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan-Animate-2"
+ },
+ "crane_down.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Crane-down"
+ },
+ "crane_overhead.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Crane_over_the_head"
+ },
+ "crane_up.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Crane_up"
+ },
+ "crash_zoom_in.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Crash-zoom-in"
+ },
+ "crush_20_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Crush"
+ },
+ "crying_20_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/crying"
+ },
+ "deflate_20_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Deflate"
+ },
+ "electrify_50_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Electrify"
+ },
+ "explode_30_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Explode"
+ },
+ "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors": {
+  "folder": "text_encoders",
+  "gb": 15.37,
+  "license": "LTX-2.x Community License",
+  "page": "https://huggingface.co/Lightricks/LTX-2.5"
+ },
+ "inflate_20_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Inflate"
+ },
+ "laughing_15_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Laughing"
+ },
+ "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors": {
+  "folder": "loras",
+  "gb": 0.74,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Kijai/WanVideo_comfy"
+ },
+ "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 21.5,
+  "license": "LTX-2.x Community License",
+  "page": "https://huggingface.co/Lightricks/LTX-2.5"
+ },
+ "ltx-2.5-audio-vae-bf16.safetensors": {
+  "folder": "vae",
+  "gb": 0.36,
+  "license": "LTX-2.x Community License",
+  "page": "https://huggingface.co/Lightricks/LTX-2.5"
+ },
+ "ltx-2.5-video-vae-bf16.safetensors": {
+  "folder": "vae",
+  "gb": 1.47,
+  "license": "LTX-2.x Community License",
+  "page": "https://huggingface.co/Lightricks/LTX-2.5"
+ },
+ "money_000003000.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/joyfox/WAN2.1-I2V-480P-Falling_US_dollars"
+ },
+ "puppy_50_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Puppy"
+ },
+ "qwen_2.5_vl_7b_fp8_scaled.safetensors": {
+  "folder": "text_encoders",
+  "gb": 9.38,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI"
+ },
+ "qwen_3_4b_fp8_mixed.safetensors": {
+  "folder": "text_encoders",
+  "gb": 5.63,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/z_image_turbo"
+ },
+ "qwen_image_vae.safetensors": {
+  "folder": "vae",
+  "gb": 0.25,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI"
+ },
+ "rotate_20_epochs.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Rotate"
+ },
+ "sam3.1_multiplex_fp16.safetensors": {
+  "folder": "checkpoints",
+  "gb": 1.75,
+  "license": "SAM License",
+  "page": "https://huggingface.co/Comfy-Org/sam3.1"
+ },
+ "seedvr2_3b_int8_convrot.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 3.46,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/SeedVR2"
+ },
+ "seedvr2_ema_vae_fp16.safetensors": {
+  "folder": "vae",
+  "gb": 0.5,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/SeedVR2"
+ },
+ "squish_18.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Remade-AI/Squish"
+ },
+ "umt5_xxl_fp8_e4m3fn_scaled.safetensors": {
+  "folder": "text_encoders",
+  "gb": 6.74,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan-Animate-2"
+ },
+ "wan2.1_14B_SCAIL_2_int8_convrot.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 16.65,
+  "license": "MIT",
+  "page": "https://huggingface.co/Comfy-Org/SCAIL-2"
+ },
+ "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors": {
+  "folder": "loras",
+  "gb": 1.23,
+  "license": "MIT",
+  "page": "https://huggingface.co/Comfy-Org/SCAIL-2"
+ },
+ "wan2.1_i2v_480p_14B_fp8_scaled.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 16.4,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+ },
+ "wan21_penqi_000003500.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/lvfengchun/wan21_i2v_boiling_point"
+ },
+ "wan_2.1_vae.safetensors": {
+  "folder": "vae",
+  "gb": 0.25,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
+ },
+ "wan_21_i2v_dolly_zoom.safetensors": {
+  "folder": "loras",
+  "gb": 0.36,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/ostris/wan21_i2v_dolly_zoom_lora"
+ },
+ "z_image_turbo_int8_convrot.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 6.2,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/z_image_turbo"
+ },
+ "qwen_image_edit_2511_fp8mixed.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 20.5,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI"
+ },
+ "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors": {
+  "folder": "loras",
+  "gb": 0.85,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+ }
+}

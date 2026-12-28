@@ -1,0 +1,146 @@
+[
+ {
+  "id": "angry",
+  "name": "Angry face",
+  "file": "angry_face_5_epochs.safetensors",
+  "text": "The video shows {subject} with a neutral expression. The expression changes to 4ngr23 angry face, and they start yelling, then throw their arms up while making the 4ngr23 angry face. {details}"
+ },
+ {
+  "id": "crying",
+  "name": "Crying",
+  "file": "crying_20_epochs.safetensors",
+  "text": "The video starts with {subject}, appearing with a sad expression. Then a tear rolls down their cheek, as they are cr471ng crying. {details}"
+ },
+ {
+  "id": "laughing",
+  "name": "Laughing",
+  "file": "laughing_15_epochs.safetensors",
+  "text": "The video shows {subject}, who starts by looking into the camera and smiling, and then starts l4a6ing laughing, still l4a6ing laughing at the end. {details}"
+ },
+ {
+  "id": "puppies",
+  "name": "Surrounded by puppies",
+  "file": "puppy_50_epochs.safetensors",
+  "text": "The video begins with a close-up portrait of {subject}. The background changes and then the pu11y puppy effect begins. They are now surrounded by many puppies and pet the puppies. {details}"
+ },
+ {
+  "id": "steam",
+  "name": "Steam from nose and ears",
+  "file": "wan21_penqi_000003500.safetensors",
+  "text": "p3n91，鼻孔和耳朵冒出白烟。The video shows {subject}, who gets angry as white steam shoots out of their nostrils and ears. {details}"
+ },
+ {
+  "id": "money-rain",
+  "name": "Money rain",
+  "file": "money_000003000.safetensors",
+  "text": "飘落的美钞。The video shows {subject}, smiling as US dollar bills fall from above all around them. {details}"
+ },
+ {
+  "id": "cakeify",
+  "name": "Cakeify",
+  "file": "cakeify_16_epochs.safetensors",
+  "text": "The video opens on {subject}. A knife, held by a hand, is coming into frame and hovering over it. The knife then begins cutting into it to c4k3 cakeify it. As the knife slices it open, the inside is revealed to be cake with chocolate layers. The knife cuts through and the contents are revealed. {details}"
+ },
+ {
+  "id": "crush",
+  "name": "Hydraulic press",
+  "file": "crush_20_epochs.safetensors",
+  "text": "The video begins with {subject}. A hydraulic press positioned above slowly descends towards it. Upon contact, the hydraulic press c5us4 crushes it, deforming and flattening it, causing it to collapse inward until it is no longer recognizable. {details}"
+ },
+ {
+  "id": "deflate",
+  "name": "Deflate",
+  "file": "deflate_20_epochs.safetensors",
+  "text": "The video opens with {subject}. As the video progresses, it begins to d3d1at3 deflate it, gradually shrinking and losing shape, eventually flattening completely into a lifeless, deflated mass on the ground. {details}"
+ },
+ {
+  "id": "electrify",
+  "name": "Electrify",
+  "file": "electrify_50_epochs.safetensors",
+  "text": "The video shows {subject}. The e13c7r1c electricity effect streaks through the scene: bright electric arcs crackle around it, each strike lighting it up for a brief moment. {details}"
+ },
+ {
+  "id": "explode",
+  "name": "Explode",
+  "file": "explode_30_epochs.safetensors",
+  "text": "The video opens with {subject}. Then it 3xp105ion huge explosion that engulfs the entire screen with a bright light. The light is so bright that it obscures everything around. {details}"
+ },
+ {
+  "id": "inflate",
+  "name": "Inflate",
+  "file": "inflate_20_epochs.safetensors",
+  "text": "The video shows {subject}, then infl4t3 inflates it, expanding into a giant, round, inflated figure. {details}"
+ },
+ {
+  "id": "rotate",
+  "name": "Rotate 360°",
+  "file": "rotate_20_epochs.safetensors",
+  "text": "The video shows {subject}. It performs a r0t4tion 360 degrees rotation. {details}"
+ },
+ {
+  "id": "squish",
+  "name": "Squish",
+  "file": "squish_18.safetensors",
+  "text": "In the video, {subject} is presented, held in a person's hands. The person then presses on it, causing a sq41sh squish effect. The person keeps pressing down on it, further showing the sq41sh squish effect. {details}"
+ },
+ {
+  "id": "orbit-360",
+  "name": "360° orbit",
+  "file": "360_Orbit.safetensors",
+  "text": "The video shows {subject}. The camera performs an 0rb4it 360 degree orbit, circling around and showing the surroundings, before returning to the front view. Throughout the 0rb4it 360 degree orbit, the main subject stays in place. {details}"
+ },
+ {
+  "id": "arc-shot",
+  "name": "Arc shot",
+  "file": "Arc_shot.safetensors",
+  "text": "The video shows {subject}. The 34Ar2c arc the camera moves in a smooth curve around the main subject, shifting the perspective around it. {details}"
+ },
+ {
+  "id": "bullet-time",
+  "name": "Bullet time",
+  "file": "Wan21_I2V_rotation_000003750.safetensors",
+  "text": "rw360xz，人物定在空中，相机视角围绕人物向一个方向旋转。The video shows {subject}, frozen in mid-air while the camera circles around them in one direction. {details}"
+ },
+ {
+  "id": "car-chase",
+  "name": "Car chase",
+  "file": "car_chase.safetensors",
+  "text": "The video depicts a dramatic c4r ch4s3 car chase. {subject} speeds along the road, followed closely by a pursuing car, while a helicopter shines a spotlight from above. The camera tracks the pursuit, panning as the car drifts into a turn, emphasizing the ongoing c4r ch4s3 car chase. {details}"
+ },
+ {
+  "id": "crane-down",
+  "name": "Crane down",
+  "file": "crane_down.safetensors",
+  "text": "The video shows {subject}. The cr4n3 crane down camera motion begins high above the scene, slowly lowering the view. The camera continues to move downwards, getting closer. {details}"
+ },
+ {
+  "id": "crane-over-head",
+  "name": "Crane over the head",
+  "file": "crane_overhead.safetensors",
+  "text": "The video shows {subject}. The camera begins a cr4n3 crane over the head movement, rising smoothly upwards. As the cr4n3 crane over the head movement progresses, the camera passes overhead. The cr4n3 crane over the head movement concludes with a high-angle shot looking down. {details}"
+ },
+ {
+  "id": "crane-up",
+  "name": "Crane up",
+  "file": "crane_up.safetensors",
+  "text": "The video shows {subject}. The cr4n3 crane up effect is applied, smoothly lifting the camera's viewpoint higher, revealing more of the surrounding landscape. {details}"
+ },
+ {
+  "id": "crash-zoom-in",
+  "name": "Crash zoom in",
+  "file": "crash_zoom_in.safetensors",
+  "text": "The video shows {subject}. The camera performs a cr34sh crash zoom in effect, rapidly zooming closer to the face. {details}"
+ },
+ {
+  "id": "dolly-zoom",
+  "name": "Dolly zoom",
+  "file": "wan_21_i2v_dolly_zoom.safetensors",
+  "text": "dolly zoom. The video shows {subject}. The camera moves toward them while zooming out: they stay the same size and the background behind them stretches away. {details}"
+ },
+ {
+  "id": "hero-run",
+  "name": "Hero run",
+  "file": "Hero_run.safetensors",
+  "text": "The video shows {subject}, poised in a starting position and facing the camera. Then they explode from the starting position, beginning the 4ct3ion Action Run directly towards the camera, pumping their arms. {details}"
+ }
+]

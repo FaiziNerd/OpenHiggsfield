@@ -1,0 +1,42 @@
+{
+  "name": "openhiggsfield",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs --dev",
+    "build": "npm run build -w @openhiggsfield/web",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:runner": "npm test -w @openhiggsfield/runner",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "notices": "node scripts/notices.mjs",
+    "stubs": "node scripts/stubs.mjs",
+    "snapshot": "node scripts/snapshot-models.mjs",
+    "check": "node scripts/check.mjs",
+    "rooms": "node scripts/rooms.mjs",
+    "test:rooms": "node scripts/check-room.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "ws": "8.23.4"
+  }
+}

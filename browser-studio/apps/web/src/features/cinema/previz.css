@@ -1,0 +1,39 @@
+dialog.modal:has(.previz) { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #101113; }
+.modal:has(.previz) .modal-head { padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.previz { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.pv-toolbar { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.pv-toolbar strong { font-size: 13px; }
+.pv-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(338px, 30vw, 440px); grid-template-rows: minmax(230px, 1fr) auto; overflow: auto; }
+.pv-monitor { padding: 16px; background: #090a0c; min-height: 0; }
+.pv-screen { flex: 1; container-type: size; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: #000; border-radius: 10px; overflow: hidden; position: relative; }
+.pv-screen p { position: absolute; padding: 12px; text-align: center; max-width: 340px; }
+.pv-frame { position: relative; }
+.pv-frame canvas { width: 100%; height: 100%; }
+.pv-thirds { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent calc(100% - 1px), #ffffff80 0) 0 0 / calc(100% / 3) 100%, linear-gradient(transparent calc(100% - 1px), #ffffff80 0) 0 0 / 100% calc(100% / 3); }
+.pv-transport input { flex: 1; min-width: 0; accent-color: var(--lime); }
+.pv-transport span { font-variant-numeric: tabular-nums; }
+.pv-camera, .pv-floor { padding: 16px; border-top: 1px solid var(--line); background: var(--page); }
+.pv-floor { grid-area: 1 / 2 / 3 / 3; border: 0; border-left: 1px solid var(--line); background: var(--panel); overflow: auto; }
+.pv-floor canvas { width: 100%; aspect-ratio: 1; flex: none; border-radius: 10px; background: #141619; touch-action: none; cursor: grab; }
+.pv-floor canvas:active { cursor: grabbing; }
+.pv-add, .pv-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pv-add > span { align-self: center; justify-self: center; }
+.pv-add .btn { flex-direction: column; padding: 0; font-size: 12px; height: 54px; gap: 4px; }
+.previz .input { padding: 7px; min-height: 34px; font-variant-numeric: tabular-nums; }
+.previz select.input { width: auto; padding-right: 26px; }
+.pv-camera select.input { min-width: 142px; }
+.previz .field { gap: 4px; }
+@media (max-width: 1000px) {
+  .board, .board-mid { grid-template-columns: minmax(0, 1fr); }
+  .board-play { flex-wrap: wrap; }
+  .board-stage { grid-template-rows: auto auto auto; }
+}
+@media (max-width: 760px) {
+  .pv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(266px, 43dvh, 440px) auto auto; }
+  .pv-floor { grid-area: auto; overflow: visible; border: 0; }
+  .pv-floor canvas { max-width: 400px; align-self: center; }
+  .pv-toolbar, .pv-monitor, .pv-camera, .pv-floor { padding: 10px 12px; }
+  .pv-toolbar .btn { padding: 0 9px; font-size: 12px; }
+  .pv-toolbar strong { flex-basis: calc(100% - 84px); }
+}
+@media (max-height: 520px) { .previz { overflow: auto; } .pv-body { overflow: visible; } }

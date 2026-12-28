@@ -1,0 +1,133 @@
+import { writeEdit } from './database.ts';
+import { newEdit, pack } from './edit.ts';
+import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
+import { newId } from './store.ts';
+
+// Eight magic bytes, big-endian JSON byte count, UTF-8 timeline, then the unique source files in order.
+const MAGIC = 'OHFEDIT1';
+const MAX_HEADER = 16 * 1024 * 1024;
+const transitions: TransitionKind[] = ['fade', 'black', 'left', 'right', 'up', 'down', 'slide', 'push', 'zoom', 'blur'];
+const invalid = () => new Error('This edit file is incomplete or uses an unsupported timeline format.');
+const positive = (n: unknown, min = 0, max = 86400) => {
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < min || n > max) throw invalid();
+  return n;
+};
+const text = (v: unknown) => { if (typeof v !== 'string') throw invalid(); return v; };
+const object = (v: unknown) => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw invalid();
+  return v as Record<string, unknown>;
+};
+const rows = (v: unknown) => { if (!Array.isArray(v)) throw invalid(); return v.map(object); };
+const mime = (v: unknown) => {
+  if (typeof v !== 'string' || !/^(image\/(png|jpeg|webp|avif|gif)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+)(;[^\r\n]*)?$/i.test(v)) throw new Error('This edit contains an unsupported media type.');
+  return v;
+};
+
+/** Whitelist timeline fields. The file contains no database identifiers or links to browser storage. */
+export async function exportEditBundle(edit: Edit) {
+  const ids = [...new Set([...edit.clips, ...edit.sounds].map(c => c.assetId))];
+  const media: Blob[] = [];
+  for (const id of ids) {
+    const file = await asset(id);
+    if (!file?.size) throw new Error('A source file is missing. Restore or remove the clip before sharing.');
+    media.push(file);
+  }
+  const clip = (c: Clip) => ({
+    source: ids.indexOf(c.assetId), name: c.name, kind: c.kind, start: c.start, from: c.from,
+    full: c.full, length: c.length, volume: c.volume, framing: c.framing,
+    transition: c.transition && { kind: c.transition.kind, length: c.transition.length }
+  });
+  const cue = ({ text, start, length }: Edit['titles'][number]) => ({ text, start, length });
+  const manifest = {
+    name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
+    titles: edit.titles.map(cue), captions: edit.captions?.map(cue) ?? [], captionStyle: edit.captionStyle ?? 'box',
+    files: media.map(file => ({ type: mime(file.type), size: file.size }))
+  };
+  const header = new TextEncoder().encode(JSON.stringify(manifest));
+  if (header.byteLength > MAX_HEADER) throw new Error('The timeline metadata is too large to share.');
+  const size = new DataView(new ArrayBuffer(4));
+  size.setUint32(0, header.byteLength);
+  const bundle = new Blob([MAGIC, size, header, ...media], { type: 'application/octet-stream' });
+  await readEditBundle(bundle);
+  return bundle;
+}
+
+function framing(v: unknown): Framing | undefined {
+  if (v === undefined) return;
+  const f = object(v);
+  if (f.mode !== 'fill' && f.mode !== 'fit' && f.mode !== 'blur') throw invalid();
+  return { mode: f.mode, x: positive(f.x, 0, 100), y: positive(f.y, 0, 100), zoom: positive(f.zoom, 100, 300) };
+}
+
+/** Parse and inspect without writing anything. Large media stay as slices until the user confirms. */
+export async function readEditBundle(file: Blob) {
+  if (file.size < 12 || await file.slice(0, 8).text() !== MAGIC) throw invalid();
+  const size = new DataView(await file.slice(8, 12).arrayBuffer()).getUint32(0);
+  let at = 12 + size;
+  if (size > MAX_HEADER || at > file.size) throw invalid();
+  let data: Record<string, unknown>;
+  try { data = object(JSON.parse(await file.slice(12, at).text())); } catch { throw invalid(); }
+  const media = rows(data.files).map(row => {
+    const bytes = positive(row.size, 1, file.size);
+    if (!Number.isSafeInteger(bytes) || at + bytes > file.size) throw invalid();
+    const blob = file.slice(at, at + bytes, mime(row.type));
+    at += bytes;
+    return blob;
+  });
+  if (at !== file.size) throw invalid();
+  const aspect = text(data.aspect);
+  if (!/^\d{1,3}:\d{1,3}$/.test(aspect)) throw invalid();
+  const [w, h] = aspect.split(':').map(Number);
+  if (!w || !h || w / h > 4 || w / h < 0.25) throw invalid();
+  const style = data.captionStyle;
+  if (style !== 'yellow' && style !== 'outline' && style !== 'box') throw invalid();
+  const used = new Set<number>();
+  const track = (values: unknown, audio: boolean) => {
+    const items = rows(values);
+    const ids = items.map(() => newId('clip'));
+    return items.map((c, i): Clip => {
+      const index = positive(c.source, 0, media.length - 1);
+      const kind = c.kind;
+      if (kind !== 'audio' && kind !== 'image' && kind !== 'video') throw invalid();
+      if (audio !== (kind === 'audio') || !media[index]?.type.startsWith(kind + '/')) throw invalid();
+      used.add(index);
+      const full = positive(c.full, 0.001);
+      const from = positive(c.from);
+      const length = positive(c.length, 0.001);
+      if (kind !== 'image' && from + length > full + 0.002) throw invalid();
+      const item: Clip = {
+        id: ids[i]!, name: text(c.name), kind, assetId: String(index), full, from, length,
+        volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing)
+      };
+      if (c.transition !== undefined) {
+        const t = object(c.transition);
+        const next = ids[i + 1];
+        const kind = transitions.find(value => value === t.kind);
+        if (audio || !next || !kind) throw invalid();
+        item.transition = { to: next, kind, length: positive(t.length, 0.001, length) };
+      }
+      return item;
+    });
+  };
+  const cues = (values: unknown) => rows(values).map(c => ({
+    id: newId('cue'), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
+  }));
+  const timeline: Edit = {
+    ...newEdit(text(data.name)), aspect, clips: pack(track(data.clips, false)), sounds: track(data.sounds, true),
+    titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
+  };
+  if (used.size !== media.length) throw invalid();
+  return {
+    name: timeline.name, aspect, files: media.length, clips: timeline.clips.length, sounds: timeline.sounds.length,
+    captions: timeline.captions!.length, titles: timeline.titles.length,
+    async importCopy() {
+      const assets = media.map(blob => ({ id: newId('asset'), blob, name: timeline.name, createdAt: Date.now() }));
+      const bind = (clip: Clip) => ({ ...clip, assetId: assets[Number(clip.assetId)]!.id });
+      const edit: Edit = { ...timeline, id: newId('edit'), name: 'Remix of ' + (timeline.name || 'Untitled edit'),
+        updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind) };
+      await writeEdit(edit, assets);
+      edits.items.set(list => [edit, ...list]);
+      return edit;
+    }
+  };
+}

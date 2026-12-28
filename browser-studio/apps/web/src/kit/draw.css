@@ -1,0 +1,12 @@
+.draw-stage { background: #090a0c; border-radius: 12px; padding: 6px; }
+.draw-options .range { flex: 1 1 140px; }
+.draw-options .input { flex: 1 1 160px; }
+.draw-colour, .draw-options input[type=color] { width: 24px; height: 24px; padding: 0; border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }
+.draw-colour[aria-pressed=true] { outline: 2px solid white; outline-offset: 2px; }
+.drawing select.input { width: auto; background-color: var(--panel); }
+.drawing .chip[aria-pressed=true] { background: var(--lime); color: var(--ink); }
+.draw-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.drawing { gap: 9px; }
+.drawing textarea.input { min-height: 42px; height: 42px; resize: vertical; }
+@media (max-width: 600px) { .drawing textarea.input { height: 62px; } }

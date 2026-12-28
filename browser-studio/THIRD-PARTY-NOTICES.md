@@ -1,0 +1,56 @@
+# Third-party notices
+
+<!-- Written by "npm run notices". Change scripts/borrowed.json instead. -->
+
+The full licence texts ship with the page as `third-party-notices.txt` and are kept in `licenses/`.
+
+## Copied or adapted
+
+| Project | By | Licence | What |
+| --- | --- | --- | --- |
+| [massless](https://github.com/ChuckGPTX/massless) | Chuck Crawley | MIT | Depth-based camera moves, picture effects and the on-device picture models' worker, in packages/on-device/src/vendor/massless |
+| [freefield (anthonyfuar)](https://github.com/anthonyfuar/freefield) | Freefield contributors | MIT | Camera move, effect and style data, in packages/catalog/src/data |
+| [freefield (neuregex)](https://github.com/neuregex/freefield) | Sammir Femat | MIT | ComfyUI workflows, in packages/providers/src/workflows |
+| [Cheapsfield](https://github.com/dougliell/Cheapsfield) | dougliell | Apache-2.0 | ComfyUI workflows, in packages/providers/src/workflows. The model file names and default values were changed |
+| [openfield](https://github.com/VedSoni-dev/openfield) | openfield contributors | MIT | Camera, lens and film stock presets, in packages/catalog/src/setup.ts |
+| [open-source-canvas](https://github.com/raph651/open-source-canvas) | raph651 | MIT | The way ComfyUI jobs are filled in and followed, in packages/providers/src/adapters/comfyui.ts |
+| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | Xintao Wang | BSD-3-Clause | The enlarging model. It is downloaded when first used, not stored here |
+| [CMUdict](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690) | Carnegie Mellon University | BSD-like | English pronunciation dictionary downloaded for browser speech |
+| [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231) | hexgrad and ONNX Community | Apache-2.0 | English subset of the token vocabulary in packages/on-device/src/voice, plus model and voice files downloaded for browser speech |
+
+## Packages
+
+| Package | Licence |
+| --- | --- |
+| @ffmpeg/ffmpeg 0.12.15 | MIT |
+| @ffmpeg/types 0.12.4 | MIT |
+| @fontsource-variable/inter 6.0.1 | OFL-1.1 |
+| @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
+| @types/dom-webcodecs 0.1.19 | MIT |
+| @types/wicg-file-system-access 2020.9.8 | MIT |
+| isomorphic.js 0.2.5 | MIT |
+| lib0 0.2.121 | MIT |
+| lucide-react 1.96.0 | ISC |
+| mp4-muxer 5.2.2 | MIT |
+| react 19.3.1 | MIT |
+| react-dom 19.3.1 | MIT |
+| scheduler 0.28.0 | MIT |
+| y-protocols 1.0.7 | MIT |
+| y-websocket 3.0.0 | MIT |
+| yjs 13.6.33 | MIT |
+
+## Loaded only when you use them
+
+These are not stored in this repository. The browser downloads them from their own pages when a tool needs them, and checks them against a fixed fingerprint.
+
+| File | Licence | For |
+| --- | --- | --- |
+| [FFmpeg core 0.12.10](https://github.com/ffmpegwasm/ffmpeg.wasm) | GPL-2.0-or-later | Local video export and dubbing |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT | Runs the models below |
+| [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small) | Apache-2.0 | Measure depth |
+| [BiRefNet lite](https://github.com/ZhengPeng7/BiRefNet) | MIT | Cut out |
+| [MODNet](https://github.com/ZHKKKe/MODNet) | Apache-2.0 | Cut out |
+| [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) | MIT | Erase |
+| [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD-3-Clause | Enlarge |
+
+The model files that ComfyUI workflows ask for have their own licences. The app names the file, its size and its page before you download it, and `packages/providers/src/workflows/weights.json` lists all of them.

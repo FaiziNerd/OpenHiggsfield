@@ -1,0 +1,66 @@
+import { providerById } from '@openhiggsfield/providers';
+import { elements } from '@openhiggsfield/studio-core';
+import { Pick, Pop, toast } from '@openhiggsfield/ui';
+import { AtSign, Clock, Dices, Minus, Plus, Proportions, SlidersHorizontal, Sparkles, Volume2, VolumeX, WandSparkles, X } from 'lucide-react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { DrawMedia, usePreview } from './draw.tsx';
+import type { Draft } from './draft.ts';
+import { useLive } from './live.ts';
+import { MediaButton } from './media-pick.tsx';
+import { handle } from './mentions.ts';
+import { ModelChip } from './model-pick.tsx';
+import { chat } from './studio.ts';
+
+const NAMES: Record<string, string> = { adaptive: 'Auto', auto: 'Auto', landscape_16_9: '16:9', portrait_16_9: '9:16', landscape_4_3: '4:3', portrait_4_3: '3:4', square: '1:1', square_hd: '1:1 HD' };
+/** The settings the chosen model has. A model without a setting shows no control for it. */
+export function SettingChips({ draft, only }: { draft: Draft; only?: ('aspect' | 'resolution' | 'duration' | 'sound' | 'more')[] }) {
+  const { model, now, settings, set } = draft; if (!model) return null; const show = (k: 'aspect' | 'resolution' | 'duration' | 'sound' | 'more') => !only || only.includes(k); const more = model.extras.length > 0 || model.seed;
+  return <>
+    {show('duration') && model.duration && <Pick label="Length" value={now.duration} values={model.duration.values} names={Object.fromEntries(model.duration.values.map((v) => [v, /^\d+$/.test(v) ? `${v} s` : v]))} onChange={(duration) => set({ duration })} icon={<Clock size={14} />} />}
+    {show('aspect') && model.aspect && <Pick label="Shape" value={now.aspect} values={model.aspect.values} names={NAMES} onChange={(aspect) => set({ aspect })} icon={<Proportions size={14} />} />}
+    {show('resolution') && model.resolution && <Pick label="Size" value={now.resolution} values={model.resolution.values} onChange={(resolution) => set({ resolution })} icon={<Sparkles size={14} />} />}
+    {show('sound') && model.sound && <button type="button" className="chip" aria-pressed={settings.sound} onClick={() => set({ sound: !settings.sound })}>{settings.sound ? <Volume2 size={14} /> : <VolumeX size={14} />}{settings.sound ? 'Sound on' : 'Sound off'}</button>}
+    {show('more') && more && <Pop label="More settings" width={280} face={<SlidersHorizontal size={14} />}>{() => <div className="stack" style={{ padding: 8 }}>{model.extras.map((e) => <div key={e.key} className="row between"><span className="label">{e.label}</span><Pick label={e.label} value={now.extras[e.key] ?? ''} values={e.values} {...(e.labels ? { names: e.labels } : {})} onChange={(v) => set({ extras: { ...settings.extras, [e.key]: v } })} /></div>)}{model.seed && <label className="field"><span>Seed: the same number gives a similar result</span><span className="row"><input className="input" inputMode="numeric" placeholder="Random" value={settings.seed} onChange={(e) => set({ seed: e.target.value.replace(/\D/g, '').slice(0, 9) })} /><button type="button" className="icon-btn" aria-label="Pick a number" onClick={() => set({ seed: String(Math.floor(Math.random() * 1e8)) })}><Dices size={16} /></button></span></label>}</div>}</Pop>}
+  </>;
+}
+export function CountStepper({ draft, max = 4 }: { draft: Draft; max?: number }) { const n = draft.settings.count; return <div className="stepper" role="group" aria-label="How many"><button type="button" aria-label="Fewer" disabled={n <= 1} onClick={() => draft.set({ count: n - 1 })}><Minus size={13} /></button><span>{n}/{max}</span><button type="button" aria-label="More" disabled={n >= max} onClick={() => draft.set({ count: n + 1 })}><Plus size={13} /></button></div>; }
+
+const REWRITE = 'You improve prompts for image and video models. Keep the idea, names and any @words exactly. Add concrete detail about subject, place, light, lens and motion where it helps. Answer with the new prompt only, at most 90 words, no quotes.';
+/** A prompt box that grows, knows @elements and can ask a text model for better words. */
+export function PromptBox({ draft, placeholder, rows = 2, onSend, className = '', improve = true }: { draft: Pick<Draft, 'prompt' | 'setPrompt'>; placeholder: string; rows?: number; onSend?: () => void; className?: string; improve?: boolean }) {
+  const box = useRef<HTMLTextAreaElement>(null); const [busy, setBusy] = useState(false); const [find, setFind] = useState<string>(); const people = useLive(elements.items); const { prompt, setPrompt } = draft;
+  useLayoutEffect(() => { const el = box.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(260, Math.max(rows * 20 + 4, el.scrollHeight))}px`; }, [prompt, rows]);
+  const near = find === undefined ? [] : people.filter((e) => handle(e.name).toLowerCase().includes(find.toLowerCase())).slice(0, 6);
+  const typed = (text: string, at: number) => { setPrompt(text); setFind(/(?:^|\s)@([\p{L}\p{N}-]*)$/u.exec(text.slice(0, at))?.[1]); };
+  const put = (name: string) => { const el = box.current; const at = el?.selectionStart ?? prompt.length; const start = prompt.slice(0, at).replace(/@[\p{L}\p{N}-]*$/u, ''); setPrompt(`${start}${start && !/\s$/.test(start) ? ' ' : ''}@${handle(name)} ${prompt.slice(at)}`); setFind(undefined); el?.focus(); };
+  const key = (e: KeyboardEvent) => { if (near.length && e.key === 'Enter') { e.preventDefault(); put(near[0]!.name); return; } if (e.key === 'Escape') setFind(undefined); if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && onSend) { e.preventDefault(); onSend(); } };
+  const better = async () => { if (!prompt.trim()) { toast('Write a few words first.'); return; } setBusy(true); try { const answer = await chat([{ role: 'system', content: REWRITE }, { role: 'user', content: prompt }]); if (answer.content.trim()) setPrompt(answer.content.trim()); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(false); } };
+  return <div className={`prompt ${className}`}>{near.length > 0 && <div className="mentions" role="listbox" aria-label="Elements">{near.map((e) => <button key={e.id} type="button" className="menu-item" onMouseDown={(ev) => { ev.preventDefault(); put(e.name); }}><AtSign size={13} />{e.name}<span className="end">{e.kind}</span></button>)}</div>}<textarea ref={box} rows={rows} aria-label="Prompt" placeholder={placeholder} value={prompt} onChange={(e) => typed(e.target.value, e.target.selectionStart)} onKeyDown={key} onBlur={() => setTimeout(() => setFind(undefined), 120)} />{improve && <button type="button" className="icon-btn improve" title="Improve the prompt with your text model" aria-label="Improve the prompt" disabled={busy} onClick={() => void better()}><WandSparkles size={15} className={busy ? 'spin' : ''} /></button>}</div>;
+}
+function Reference({ draft, i }: { draft: Draft; i: number }) {
+  const r = draft.references[i]!; const preview = usePreview(r)!;
+  return <div className="draw-pick"><span><img src={preview.url} alt={r.name} /><button type="button" aria-label={`Remove ${r.name}`} onClick={() => draft.setReferences(draft.references.filter((_, n) => n !== i))}><X size={11} /></button></span>
+    <DrawMedia media={r} change={(m) => draft.setReferences(draft.references.map((a, n) => n === i ? m : a))} /></div>;
+}
+export function ReferenceStrip({ draft }: { draft: Draft }) {
+  if (!draft.references.length) return null;
+  return <div className="ref-strip">{draft.references.map((r, i) => <Reference key={r.url} draft={draft} i={i} />)}</div>;
+}
+export function AddReferences({ draft, label = 'Add reference pictures' }: { draft: Draft; label?: string }) { return <MediaButton accept="image" many label={label} className="chip" onPick={(m) => draft.setReferences([...draft.references, ...m])}><Plus size={15} /></MediaButton>; }
+export function ElementButton({ draft }: { draft: Pick<Draft, 'prompt' | 'setPrompt'> }) { const people = useLive(elements.items); return <Pop label="Use an element" width={230} face={<AtSign size={15} />}>{(close) => <>{people.map((e) => <button key={e.id} type="button" className="menu-item" onClick={() => { draft.setPrompt(`${draft.prompt}${draft.prompt && !/\s$/.test(draft.prompt) ? ' ' : ''}@${handle(e.name)} `); close(); }}>{e.name}<span className="end">{e.kind}</span></button>)}{!people.length && <p className="dim small" style={{ padding: 10 }}>Elements are people, places and things that stay the same.</p>}<a className="menu-item" href="#/character" onClick={close}><Plus size={14} />New element</a></>}</Pop>; }
+export function InputStatus({ draft }: { draft: Draft }) {
+  const { conflict, alternative, unknownModel } = draft;
+  if (!conflict && !unknownModel) return null;
+  return <div className="input-status small" role="status">
+    {unknownModel && <span>The requested model is unavailable. Review the selected model before generating.</span>}
+    {conflict && <span>{conflict}</span>}
+    {alternative && <button type="button" onClick={() => draft.choose(alternative)}>
+      Switch to {alternative.name} · {providerById(alternative.provider)?.name}
+    </button>}
+  </div>;
+}
+export function GenerateButton({ draft, onClick, children = 'Generate', className = '', blocked }: { draft: Pick<Draft, 'sending'>; blocked?: string; onClick: () => void; children?: ReactNode; className?: string }) { return <button type="button" className={`generate ${className}`} disabled={draft.sending || Boolean(blocked)} title={blocked || undefined} onClick={onClick}><span>{children}</span></button>; }
+/** The floating bar used by the image page and the studios. */
+export function Dock({ draft, placeholder, onSend, before, extra, label }: { draft: Draft; placeholder: string; onSend: () => void; before?: ReactNode; extra?: ReactNode; label?: ReactNode }) {
+  return <div className="dock"><div className="dock-main">{before}<InputStatus draft={draft} /><ReferenceStrip draft={draft} /><PromptBox draft={draft} placeholder={placeholder} onSend={onSend} /><div className="row wrap dock-chips">{draft.kind === 'image' || draft.model?.slots.references || draft.model?.slots.start ? <AddReferences draft={draft} /> : null}<ElementButton draft={draft} /><ModelChip draft={draft} /><SettingChips draft={draft} /><CountStepper draft={draft} />{extra}</div></div><GenerateButton draft={draft} onClick={onSend} blocked={draft.conflict}>{label ?? 'Generate'}</GenerateButton></div>;
+}

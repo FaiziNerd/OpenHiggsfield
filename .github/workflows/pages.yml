@@ -1,0 +1,28 @@
+# Publishes the page to GitHub Pages. It runs only when somebody starts it by hand under Actions,
+# and only after Pages is switched on in the repository settings (Source: GitHub Actions).
+name: Publish page
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: browser-studio/package-lock.json }
+      - run: cd browser-studio && npm ci --ignore-scripts
+      - run: cd browser-studio && npm run check
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: browser-studio/apps/web/dist }
+      - id: site
+        uses: actions/deploy-pages@v4

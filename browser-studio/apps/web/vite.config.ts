@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+
+/** The page may only talk to the services below. Keep this list next to packages/providers. */
+const SERVICES = [
+  'https://api.imagine.art', 'https://asset.imagine.art', 'https://cdn.imagine.art', 'https://*.imagine.art', 'https://openrouter.ai', 'https://*.openrouter.ai',
+  'https://fal.run', 'https://*.fal.run', 'https://*.fal.ai', 'https://fal.media', 'https://*.fal.media', 'https://api.elevenlabs.io', 'https://api.openai.com',
+  // Uploads and results are kept in ordinary cloud storage.
+  'https://storage.googleapis.com', 'https://*.googleapis.com', 'https://*.amazonaws.com', 'https://*.r2.cloudflarestorage.com', 'https://*.cloudfront.net',
+  // The small models that run in the browser, each checked against a fixed fingerprint.
+  'https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co', 'https://cdn.jsdelivr.net',
+  // Servers on this computer.
+  'http://localhost:*', 'http://127.0.0.1:*', 'ws://localhost:*', 'ws://127.0.0.1:*',
+];
+const policy = [
+  "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval' blob:", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'", "img-src 'self' blob: data:", "media-src 'self' blob: data:", "font-src 'self' data:",
+  `connect-src 'self' blob: data: ${SERVICES.join(' ')}`, "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+].join('; ');
+const contentPolicy = (): Plugin => ({ name: 'content-policy', apply: 'build', transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }] });
+
+// Include the interactive notebook without exposing the rest of the helper directory.
+function notebookFiles(): Plugin {
+  const paths = new Map<string, URL>();
+  for (const name of ['Studio-Colab.ipynb', 'NOTICE-colab.txt', 'LICENSE-colab.txt']) {
+    paths.set(`notebook/${name}`, new URL(`../../../runtime/${name}`, import.meta.url));
+  }
+  paths.set('notebook/licenses/Fuobe-MIT.txt', new URL('../../../licenses/Fuobe-MIT.txt', import.meta.url));
+  return {
+    name: 'studio-notebook',
+    generateBundle() {
+      for (const [fileName, source] of paths) this.emitFile({ type: 'asset', fileName, source: readFileSync(source) });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = paths.get(req.url?.split('?')[0]?.slice(1) ?? '');
+        if (!file) return next();
+        res.setHeader('Content-Type', file.pathname.endsWith('ipynb') ? 'application/octet-stream' : 'text/plain; charset=utf-8');
+        res.end(readFileSync(file));
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  // Relative links, so the same build works on GitHub Pages, on the local helper and from any folder.
+  define: { 'import.meta.env.VITE_HELPER_PORT': JSON.stringify(process.env.PORT ?? '4747') },
+  base: './', plugins: [react(), contentPolicy(), notebookFiles()],
+  build: { target: 'es2023', chunkSizeWarningLimit: 700 }, worker: { format: 'es' }, server: { port: 5187 },
+});

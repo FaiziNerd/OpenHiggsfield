@@ -1,0 +1,11 @@
+import type { ModelSpec } from '@openhiggsfield/contracts';
+import { to } from './router.ts';
+
+/** Select the workspace that exposes the model's required input slots. */
+export function modelRoute(model: ModelSpec) {
+  if (model.provider === 'comfyui' && model.id === 'lip-sync') return '#/video/lip-sync';
+  const page = model.output === 'video' && model.slots.video?.required ?
+    (model.slots.references || model.slots.start ? 'video/recreate' : 'video/edit') :
+    model.output === 'audio' ? 'audio' : 'ai/' + model.output;
+  return to(page, { model: model.provider + '/' + model.id });
+}

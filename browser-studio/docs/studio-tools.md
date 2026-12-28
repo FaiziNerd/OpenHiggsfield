@@ -1,0 +1,96 @@
+# Studio tools
+
+Open `#/todo` for direct links. The registry tracks screen placeholders. An empty list does not guarantee parity with a hosted service. These are the supported workflows.
+
+| Screen | Implementation and constraints |
+| --- | --- |
+| Image → Train a LoRA | Uses the experimental [ComfyUI training nodes](https://github.com/Comfy-Org/ComfyUI/blob/96cc2d5b09816a0a02693cac72a23558b9aacdf6/comfy_extras/nodes_train.py). Select an SD 1.5 or SDXL checkpoint, 10–30 approved pictures and a shared caption. The connected server receives the pictures. Training uses 512 pixel center crops. Move the resulting safetensors file from ComfyUI output/loras to models/loras for use in ComfyUI. |
+| Video → Recreate | The [LTX audio encoder](https://github.com/Comfy-Org/ComfyUI/blob/96cc2d5b09816a0a02693cac72a23558b9aacdf6/comfy_extras/nodes_lt_audio.py) conditions the existing LTX 2.5 portrait workflow on the supplied recording. Requires compatible model files, GPU memory and permission. The recording is trimmed to the selected duration. Mouth accuracy varies. |
+| Video → Edit | Local interpolation at 30, 48 or 60 fps and Rec. 709 to BT.2020 PQ conversion use [FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) 0.12.15 and its separately downloaded GPL core 0.12.10. The loader checks SHA-256 against the npm release. Use short clips. HDR uses H.264 High 10 and cannot recover lost detail. |
+| Audio → Translate | An explicit paid submission uses [ElevenLabs dubbing](https://elevenlabs.io/docs/api-reference/dubbing/create-project). The app polls the [language target](https://elevenlabs.io/docs/api-reference/dubbing/language-targets/get-language-target), downloads the lossless track and remuxes locally. Picture timing stays intact. Voice matching depends on provider eligibility. Check provider history before resubmitting. |
+| Cinema → Write together | [Yjs](https://github.com/yjs/yjs) 13.6.33 and [y-websocket](https://github.com/yjs/y-websocket) 3.0.0 synchronize titles and shot text in the same browser. Save a copy before the last participant leaves. Camera settings and files stay local. |
+| Contests | Collect entries and distribute one ballot code per judge before submissions close. Use one trusted browser and one tab. Names and totals appear after voting. Local state and the system clock are trusted. This is suitable for private judging only. |
+| Languages | Spanish and Arabic cover navigation and common labels. Arabic enables RTL. Further visible text can use the optional [on-device browser Translator](https://developer.chrome.com/docs/ai/translator-api). Browser support and language packs vary. Input values remain unchanged. |
+
+## Relay and verification
+
+Run `npm run rooms` for the optional [ws](https://github.com/websockets/ws) 8.23.4 relay on 127.0.0.1 port 1234. Connect other computers through a trusted SSH tunnel forwarding that port. Select **Use local relay** on both devices. The room code grants edit access. Keep the relay private. It stores no project history.
+
+Run `npm run check` and `npm run test:rooms` from browser-studio. Tests simulate ComfyUI and paid API responses. GPU training, portrait quality and paid dubbing require separate verification. The browser smoke test used a synthetic 24 fps clip, real FFmpeg core files, two local tabs and the Arabic language switch.
+
+## Storyboards, motion and campaigns
+
+- **Motion Design** opens at `#/motion-design` or `#/ai-motion-design`. Type up to six lines, enter a chart with one to eight nonnegative values, or upload a logo. Change palette, shape, duration, entrance speed and frame rate. Scrub before saving a PNG or rendering a silent clip. The editor reuses the on-device movie writer with [mp4-muxer 5.2.2](https://github.com/Vanilagy/mp4-muxer) and WebCodecs. Browsers without the encoder can record in real time. Downloads also appear in Library, where **Put in the editing room** adds the clip to a timeline. Text settings persist. Reselect the logo after closing this page.
+- **Storyboard Generator** opens at `#/storyboard` or `#/storyboard-generator`. Auto uses the existing script breakdown module to group sentences and propose framing for up to eight views. Manual takes one shot per line. The preview uses locally drawn illustrations. Pick your own still per shot or attach up to four approved cast references. Opening Cinema saves the cast, stills, shot sequence, camera directions and look as a new project. The selected model determines the number of usable references. Creating an animatic instead saves a timed still sequence with editable captions in Editing Room. Draft text and timing persist locally. Save to Cinema before leaving to keep attachments.
+- **Marketing Studio** opens at `#/studios/marketing` or `#/marketing-studio`. Choose a campaign, ad, short or content format. Filter templates, mark favourites and set an optional product photo, presenter and opening message. Each checked aspect ratio becomes a separate Cinema project. History shows these projects in this browser. Building a shot list spends no credits. Check claims, permissions and the selected source before generating.
+- **Canvas** at `#/canvas` has separate templates and personal canvases. Search names and descriptions, duplicate an existing graph or open the copy for editing. Copies share their stored media assets. Deleting a graph requires confirmation.
+
+These launchers use local project storage. They do not publish or upload material. An individual generation requested in Cinema can send inputs to the source selected there.
+
+## Images, video and Library
+
+Open `#/ai/image` or `#/ai/video` for the full composer. The discovery pages at `#/ai-image` and `#/ai-video` offer examples and a shorter form. Opening the full editor from a launcher keeps the current prompt and attachments.
+
+- **Pick a model.** Search by model, maker or provider. Filter to local workflows, connected sources, references, paired video frames or generated sound. A listed ComfyUI workflow still needs the server, files and nodes it uses. Connecting checks server reachability. A render checks its workflow requirements.
+- **Choose settings.** The editor can read `model`, `aspect`, `resolution` and `duration` from a fragment query. For instance, `#/ai/video?model=comfyui%2Fvideo&aspect=9%3A16&duration=8` opens the local LTX workflow in portrait format. Each choice adapts to the model. Opening the link does not change saved defaults or queue a generation.
+- **Use pictures.** Select two images in Library, in order, then choose **Start & end frames**. Swap them or draw on each frame. Changing to an incompatible model keeps both images and blocks generation. Remove incompatible files or use the suggested model. The suggestion prefers connected providers, then available local workflow definitions. Changing modes explicitly can turn a pair of frames into two ordinary references.
+- **Direct the camera.** In Video choose **Camera**, then **Second move**. Combine them or use **In sequence** to apply one instruction per half. Reverse the order and expand **Camera instructions** to check the text. A static shot can only be sequenced with motion. These are prompt instructions. A model may interpret them loosely. The separate **Camera Moves** editor animates a still in the browser.
+- **Review and edit.** Import or drop photos, clips and recordings into `#/assets` or `#/library`. Each file must fit within 100 MB and use a browser-supported format. Select two pictures for a draggable comparison. Select any combination of files and choose **New edit** to reorder them, choose a shape, time the stills and add transitions. Sound files play sequentially from zero on their own track. Opening Editing Room saves a new edit and reuses the existing files. `#/editing-room` opens the latest edit.
+
+Library references use local creation IDs. Links with those IDs only work with the same site data in the same browser profile. Export finished work before deleting site data. Switching browsers, origins or devices does not carry the files over.
+
+## GPU setup and model checks
+
+Choose **GPU** in the navigation or **Explore GPUs** on the homepage to open `#/gpu`. The page supports a ComfyUI server, the paired local runner and the interactive Google Colab notebook. GPU rental and cloud provisioning are unavailable.
+
+- **ComfyUI** uses the address and connection controls shared with Sources. **Refresh devices** reads the server's [system statistics](https://docs.comfy.org/development/comfyui-server/comms_routes). Numbers describe the machine running ComfyUI, which may differ from the computer running the browser.
+- **Explore local workflows** lists the default graph for each of nine local models. Select a model to see node counts, weight names and available licence links. **Check installation** reads node metadata from the connected server. It matches filenames inside nested folders. *Unverified* means the server did not supply a usable file list. The check never uploads inputs, downloads weights or queues work. It cannot guarantee available memory, compatible versions or a successful render. Frame count, references and effect choices can change the required nodes or files.
+- **Local runner** checks the paired computer and displays its model recommendation. Review the licence, download size and space requirements before requesting installation. **Google Colab** uses the manual file exchange below.
+
+Open **Video → Lip sync** at `#/video/lip-sync` or select a portrait in Library and choose **Lip sync**. Pick a recording, preview it, select an aspect ratio and duration and confirm permission. The browser rejects clips shorter than the selected duration when it can read the audio metadata. Changing either input clears the permission checkbox. ComfyUI runs the LTX workflow on submission. Speech movements are approximate and result quality has not been verified on a GPU.
+
+## Discover and remix films
+
+Open `#/community` to browse four local film exercises. Use the arrows or thumbnails to change films. **Watch & Explore** plays a bundled preview. **Remix in Cinema Studio** saves a new three-shot project. **Recreate shot** transfers a prompt, camera move and timing to Video. Review the model and settings before generating.
+
+| Address | Available work |
+|---|---|
+| `#/community/projects` | Search local Cinema projects, edits and canvases. Import a Cinema file or editable timeline. Share a storyboard link or save a project with media. |
+| `#/community/creators` | Explore the people and open-source projects behind the studio. |
+| `#/community/originals` | Browse the example films and remix their original shot lists. |
+| `#/community/generations` | Review local images and clips or open one of twelve shot ideas in Image or Video. |
+| `#/community/saved` | Return to examples marked with the heart button in this browser. |
+
+These pages do not publish work, sync accounts or simulate social statistics. Use **Ctrl+K** or **⌘K** in the main studio header to search for tools, styles, local work, examples and image or video models. Move through results with the arrow keys and press Enter to open one.
+
+## Move an edit between browsers
+
+1. Open an edit in Editing Room. Use the **Share editable timeline** button by the project name, or choose **Edits → Share or import timeline**. This opens `#/community/projects` with the edit selected.
+2. Review the selection and choose **Save editable timeline**. The `.ohfedit` file includes complete source images, clips and recordings, even material trimmed or muted in the edit. Send it only to people who may access those originals. For a finished movie, use **Export** in Editing Room.
+3. In another browser open **Community → Projects → Open project file** and select the file. Review its name and track counts. **Cancel import** leaves storage unchanged. **Remix in Editing Room** saves a new independent edit and its media together.
+
+Editable files preserve trims, crop and zoom, overlap transitions, audio timing and levels, titles, caption styling and the screen shape. Repeated uses of one source share a single embedded copy. Missing source files stop export. The receiving browser needs storage for the complete sources and support for their codecs. The timeline metadata limit is 16 MiB. This is a studio-specific binary format. Cinema Studio continues to use `.openhiggsfield.json` for its editable storyboards with media.
+
+## Interactive GPU notebook
+
+1. In **Sources → Google GPU** choose **Download notebook**. The same option appears in the connection dialog. The static build packages [the notebook](../../runtime/Studio-Colab.ipynb) with its licence files.
+2. Choose **Open Colab**, then **File → Upload notebook**. Select a GPU runtime. Step 1 lists the proposed model, GPU estimate, download size and licence. Review them before running the setup cell. Availability and charges depend on the Google account.
+3. Run a render interactively. Download the output in step 3, stop the runtime and return to **Sources → Import result** to choose the local file. This opens `#/assets?import=colab`.
+
+The notebook and the browser exchange files manually. This path opens no public tunnel. The browser does not sign into Google, upload prompts, start a runtime or accept model licences.
+
+## Reframe and export
+
+Open `#/ai/video/reframe` or `#/reframe` from Video → Reframe. To work on a saved result, open an image or video in Library and choose **Reframe**. Choose a shape and preview the crop. The initial example shows the shape guide. Position and zoom apply to the file you select.
+
+| Mode | Result |
+|---|---|
+| Fill | Cover the frame and crop the excess. Move the horizontal or vertical position to keep a subject in view. |
+| Fit | Show the full source at 100% zoom, with black borders where needed. |
+| Blur | Place a second enlarged, darkened copy of the source behind the fitted image. Browsers with a canvas blur filter soften that background. |
+
+Zoom ranges from 100% to 300%. The position controls use percentages of the available crop or border. Moving a control has no visible effect along an axis with no excess space.
+
+**Open in Editing Room** creates a separate timeline with the reframed clip selected. A still starts at three seconds. Select any picture or video on a timeline to adjust its framing, reset it to automatic fit or split it into independently framed sections. The preview and export use the same drawing function. The framing belongs to each clip and stays fixed until a cut. Existing timelines without framing settings keep their original automatic fit. No subject tracking, generative fill or model download is involved.
+
+Chrome at 1440 and 390 pixels verified playback, mode changes, saved position and zoom after a reload, export and reuse of the exported video through Library. Two short 9:16 MP4s decoded at 1080 × 1920. The desktop check also sampled the selected side of a two-colour still before and after export. These checks cover local browser rendering. Codec and device support vary.

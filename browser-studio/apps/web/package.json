@@ -1,0 +1,29 @@
+{
+  "name": "@openhiggsfield/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@openhiggsfield/catalog": "*",
+    "@openhiggsfield/contracts": "*",
+    "@openhiggsfield/on-device": "*",
+    "@openhiggsfield/providers": "*",
+    "@openhiggsfield/scenes": "*",
+    "@openhiggsfield/studio-core": "*",
+    "@openhiggsfield/ui": "*",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "y-websocket": "3.0.0",
+    "yjs": "13.6.33"
+  }
+}

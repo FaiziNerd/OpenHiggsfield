@@ -1,0 +1,27 @@
+.frame-site:has(.gpu-page){background:#000}
+.gpu-hero,.gpu-note{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 50% 115%,#56630a,transparent 52%),linear-gradient(150deg,#09090a,#202123 55%,#060606)}
+.gpu-hero::before,.gpu-note::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 92px);mask-image:linear-gradient(90deg,#000,transparent 42%,transparent 58%,#000)}
+.gpu-hero{display:grid;justify-items:center;align-content:center;text-align:center;gap:18px;min-height:clamp(310px,34vw,570px);padding:24px 12px}
+.gpu-hero>span{display:flex;align-items:center;gap:8px;color:var(--lime)}
+.gpu-hero h1{font-size:clamp(42px,7vw,118px);line-height:1}
+.gpu-hero em{font-style:normal;color:var(--lime)}
+.gpu-hero p,.gpu-note p{color:#ccc}
+.gpu-hero .row{justify-content:center}
+#gpu-setup{scroll-margin-top:74px}
+.gpu-setup,.gpu-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:18px;overflow-wrap:anywhere}
+.gpu-note{padding:26px;display:grid;gap:12px;align-content:center;background:linear-gradient(125deg,#111,#26262b)}
+.gpu-note svg{color:var(--lime)}
+.gpu-setup meter{width:100%}
+.gpu-report{align-self:start}
+.gpu-layout{grid-template-columns:minmax(240px,1fr) minmax(0,2fr)}
+.gpu-list{display:flex;flex-direction:column;gap:6px}
+.gpu-list button,.gpu-file{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.gpu-list button{padding:14px 16px;background:#131313;border-radius:12px}
+.gpu-list button[aria-pressed=true],.gpu-list button:hover{background:#262628;color:var(--lime)}
+.gpu-list button span,.gpu-file small{display:block;font-size:12px;color:var(--dim)}
+.gpu-file{border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.gpu-file span{flex:none}
+.gpu-file [data-status=installed],.gpu-file a:hover{color:var(--lime)}
+.gpu-file [data-status=missing]{color:#ffac82}
+.gpu-file a{text-decoration:underline}
+@media(max-width:760px){.gpu-setup,.gpu-layout{grid-template-columns:minmax(0,1fr)}.gpu-list{flex-direction:row;overflow-x:auto}.gpu-list button{flex:none;display:block}.gpu-note{display:none}.gpu-page .seg{max-width:100%;overflow:auto}}

@@ -1,0 +1,1 @@
+.todo { display: grid; gap: 8px; } .todo h2 { font-size: 16px; } .todo-on { box-shadow: 0 0 0 2px var(--lime); }

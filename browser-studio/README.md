@@ -1,0 +1,52 @@
+# OpenHiggsfield browser studio
+
+Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Generative work requires a compatible model connection or a separate notebook session.
+
+![Homepage with video previews, GPU setup and model choices](../docs/screens/preview/home-1440.jpg)
+
+## Run locally
+
+From the repository root with Node.js 22.18 or later and npm installed, run
+
+```sh
+cd browser-studio
+npm ci --ignore-scripts
+npm start
+```
+
+The launcher builds the app, starts the local helper and opens the studio. For a static deployment run `npm run build` and serve `apps/web/dist` over HTTP or HTTPS. Build from the checkout so the notebook and licences in the parent directory are available. Keep the local helper on your own computer.
+
+## Edit one area of a photo
+
+![Image editing entry screen with the photo chooser](../docs/screens/preview/image-editing-1440.jpg)
+
+Open **Image → Edit image** or select **Edit a region** on a Library image. Paint the area, draw a box or subtract from the selection. **Adjust** changes brightness, contrast and saturation. **Remove** borrows nearby texture. Both run locally. **AI edit** sends the image, selection guide and instruction to your connected ComfyUI server. Compare the preview and save a new copy before continuing to Video or Layers.
+
+## Create and animate a portrait
+
+| Choose a look | Start with a portrait |
+|---|---|
+| ![Three selectable portrait presets](../docs/screens/preview/ai-influencer-390.jpg) | ![Portrait upload and motion options](../docs/screens/preview/ai-influencer-studio-mode-photo-390.jpg) |
+
+Use **AI Influencer** to select a styling preset or start with your own photo. Confirm permission for the portrait and any motion reference. Save a reusable character or open Camera Moves, Recreate, Lip sync or Video. The destination opens for review before rendering.
+
+## Choose where to generate
+
+- **In the browser** you can plan shots, apply local adjustments, animate a camera and edit video. Some optional tools download model files on first use.
+- **GPU** checks local ComfyUI node types and model files. The [local runner](../runtime/README.md) can check hardware and recommend an image model.
+- **Google Colab** uses a manual notebook workflow. Review licences and costs there, then import the resulting file in Library.
+- **Sources** accepts supported provider connections. Review provider pricing before generating.
+
+![GPU setup with local runner and Google Colab options](../docs/screens/preview/gpu-1440.jpg)
+
+## Keep and share work
+
+Library and projects use local browser storage. Export work before clearing site data. In **Community → Projects**, save a Cinema storyboard with media or a portable Editing Room timeline. A timeline includes the full originals, including trimmed footage and muted audio. Check permission before sharing.
+
+![Community film selector and controls for exploring and remixing a storyboard](../docs/screens/preview/community-1440.jpg)
+
+## Verification and limits
+
+Run `npm run check` and `npm run test:rooms` from this folder. See the [studio tools guide](docs/studio-tools.md), [desktop and mobile screenshots](../docs/local-screen-check.md), [workflow checks](../docs/browser-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Screenshots show the local implementation. Hosted GPU rental, public account feeds and access to proprietary models are outside this browser build.
+
+The example reel uses sample media from the local [Fuobe](https://github.com/workingprototype/Fuobe) project checkout. See the [upstream notice](../licenses/Fuobe-MIT.txt). Example media illustrate the editor. Use your own cleared material when publishing projects.

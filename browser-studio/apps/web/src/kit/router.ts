@@ -1,0 +1,17 @@
+/** Addresses after the # sign, so the app works from any folder on any static host. */
+import { useMemo, useSyncExternalStore } from 'react';
+const read = () => window.location.hash.replace(/^#\/?/, '');
+export interface Route { full: string; path: string[]; query: URLSearchParams }
+const destinations = new Map([
+  ['ai/video/reframe','reframe'], ['ai/image','image/create'], ['ai/video','video/create'], ['assets','library'], ['editing-room','editor'],
+  ['ai-image','image'], ['ai-video','video'], ['ai-influencer','influencer'],
+  ['ai/image/edit','image-editing'], ['ai-influencer-studio','influencer/studio'], ['ai/video/edit','video/edit'],
+  ['ai/video/recreate','video/recreate'], ['supercomputer','agent'], ['academy','learn'], ['community/contests','contests'],
+  ['anime-studio','studios/anime'], ['shorts-studio','studios/shorts'], ['faceless-studio','studios/faceless'], ['generate','cinema'], ['marketing-studio','studios/marketing'],
+  ['ai-motion-design','motion-design'], ['storyboard-generator','storyboard']
+]);
+export function parse(hash: string): Route { const [original = '', query = ''] = hash.split('?'); const path = destinations.get(original) ?? original; return { full: path, path: path.split('/').filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } }), query: new URLSearchParams(query) }; }
+export function useRoute(): Route { const hash = useSyncExternalStore((l) => { window.addEventListener('hashchange', l); return () => window.removeEventListener('hashchange', l); }, read); return useMemo(() => parse(hash), [hash]); }
+export function to(path: string, query: Record<string, string | undefined> = {}) { const q = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1]))).toString(); return `#/${path}${q ? `?${q}` : ''}`; }
+export const go = (path: string, query?: Record<string, string | undefined>) => { window.location.hash = to(path, query).slice(1); };
+export const back = () => { if (window.history.length > 1) window.history.back(); else go(''); };

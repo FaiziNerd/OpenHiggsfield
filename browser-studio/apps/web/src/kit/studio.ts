@@ -1,0 +1,98 @@
+/** What pages use to make things. Pages never talk to a service directly. */
+import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
+import { browserSpeech, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { creations, elements, flows, boards, edits, generate, isRunning, live, projects, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
+import { toast } from '@openhiggsfield/ui';
+import snapshot from '../data/models.json';
+
+export interface ModelList { models: ModelSpec[]; text?: string[]; state: 'listed' | 'loading' | 'ready' | 'failed'; error?: string }
+const listed = [browserSpeech, ...LOCAL_MODELS, ...(snapshot.models as unknown as ModelSpec[])];
+export const LISTED_ON = snapshot.taken;
+export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
+const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
+export const contextOf = (id: string): ProviderContext => {
+  if (id === browserSpeech.provider) return { key: '', url: '', speak: async (options) => {
+    const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Could not load browser speech. Reload the page and try again.'); });
+    return kit.speak(options);
+  } };
+  const s = sources.get()[id]; return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? '') };
+};
+export const isOn = (id: string) => providerById(id)?.needs === 'none' || Boolean(sources.get()[id]?.on);
+export const anySource = (all: Record<string, Source> = sources.get()) => Object.values(all).some((s) => s.on);
+
+/** Opened when something needs a source, with the reason as its first line. */
+export const sourceDialog = live<{ open: boolean; reason: string }>({ open: false, reason: '' });
+export const askForSource = (reason = '') => sourceDialog.set({ open: true, reason });
+
+async function refresh(id: string): Promise<void> {
+  const provider = providerById(id); if (!provider) return; const before = modelLists.get()[id]; setList(id, { models: before?.models ?? [], state: 'loading' });
+  try {
+    let text: string[] | undefined;
+    const models = await provider.models(contextOf(id), (ids) => { text = ids; });
+    setList(id, { models, text, state: 'ready' });
+  } catch (error) { setList(id, { models: before?.models ?? [], state: 'failed', error: error instanceof Error ? error.message : 'It did not answer.' }); throw error; }
+}
+/** Tries a source and keeps it only when it answers. */
+export async function connect(id: string, source: Omit<Source, 'on'>): Promise<void> { const before = sources.get()[id]; saveSource(id, { ...source, on: false }); try { await refresh(id); saveSource(id, { ...source, on: true }); } catch (error) { saveSource(id, before); throw error; } }
+export function disconnect(id: string) { saveSource(id, undefined); setList(id, { models: listed.filter((m) => m.provider === id), state: 'listed' }); }
+
+/** Publish exactly the checkpoint list that was verified with this pairing token. */
+export function applyDeviceStatus(key: string, status: Device) {
+  if (!status.comfy || status.installing || !status.models.length) {
+    if (sources.get().device) disconnect('device');
+    return;
+  }
+  setList('device', { models: deviceModels(status), state: 'ready' });
+  saveSource('device', { key, url: '', remember: false, on: true });
+}
+
+const order = (m: ModelSpec) => (isOn(m.provider) ? 0 : 1);
+/** Every known model of one kind, the ones that can run now first. */
+export const modelsOf = (kind: MediaKind, lists = modelLists.get()) => Object.values(lists).flatMap((l) => l.models).filter((m) => m.output === kind).sort((a, b) => order(a) - order(b));
+/** Respect a connected source first, then offer the local workflow before a cloud signup. */
+export function suggestedModel(models: ModelSpec[]) {
+  return models.find((m) => isOn(m.provider)) ?? models.find((m) => providerById(m.provider)?.local) ?? models[0];
+}
+export async function describe(model: ModelSpec): Promise<ModelSpec> { const p = providerById(model.provider); if (!model.partial || !p?.describe || !isOn(model.provider)) return model; const full = await p.describe(model, contextOf(model.provider)); const { partial: _partial, ...rest } = full; setList(model.provider, { ...modelLists.get()[model.provider]!, models: modelLists.get()[model.provider]!.models.map((m) => (m.id === model.id ? rest : m)) }); return rest; }
+
+/** Puts pictures where this model takes them: some have a start frame, others only references. */
+export function fit(r: GenerateRequest): GenerateRequest {
+  const { start, references } = r.model.slots; const { start: first, references: many, ...rest } = r;
+  if (first && !start && references) return { ...rest, references: [first, ...(many ?? [])] };
+  if (many?.length === 1 && !references && start && !first) return { ...rest, start: many[0]! };
+  return r;
+}
+/** Starts a generation. Returns undefined when something is missing, after telling the user what. */
+export function run(request: GenerateRequest, from: string, options?: { id?: string; signal?: AbortSignal }): Promise<Creation> | undefined {
+  const provider = providerById(request.model.provider); if (!provider) return undefined;
+  request = fit(request); const lack = missing(request); if (lack) { toast(lack, { bad: true }); return undefined; }
+  if (!isOn(provider.id)) { askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`); return undefined; }
+  return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal }, from, options?.id).then((c) => { if (c.status === 'failed') toast(c.error ?? 'That did not work.', { bad: true }); return c; });
+}
+export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
+
+export const talkers = (): Provider[] => PROVIDERS.filter((p) => p.chat && isOn(p.id));
+export const canChat = () => talkers().length > 0;
+export async function chat(messages: ChatMessage[], tools: ChatTool[] = [], signal?: AbortSignal): Promise<ChatMessage> { const p = talkers()[0]; if (!p) { askForSource('This needs a text model. Connect OpenRouter, or a chat server on your computer such as Ollama.'); throw new PlainError('Connect a text model first.'); } return p.chat!(messages, tools, sources.get()[p.id]?.chat || p.chatModel || '', { ...contextOf(p.id), ...(signal ? { signal } : {}) }); }
+
+let begun = false;
+/** Reads saved work, refreshes the connected sources and picks up jobs that were still running. */
+export async function begin() {
+  if (begun) return; begun = true; trouble.subscribe(() => { if (trouble.get()) toast(trouble.get(), { bad: true }); });
+  await Promise.all([creations, elements, boards, projects, flows, edits].map((s) => s.load()));
+  await Promise.all(Object.entries(sources.get()).filter(([, s]) => s.on).map(([id]) => refresh(id).catch((e) => toast(`${providerById(id)?.name}: ${(e as Error).message}`, { bad: true }))));
+  for (const c of creations.items.get()) if ((c.status === 'waiting' || c.status === 'running') && !isRunning(c.id) && (isOn(c.provider) || !c.handle)) { const p = providerById(c.provider); if (p) void resume(c, p, contextOf(p.id)); }
+}
+
+/** A temporary local proposal. Only an accepted, masked composite belongs in the library. */
+export async function previewImageEdit(source: Blob, mask: Blob, instruction: string, signal: AbortSignal, onStatus: (text: string) => void) {
+  const provider = providerById('comfyui')!;
+  const model = LOCAL_MODELS.find(m => m.id === 'edit')!;
+  if (!isOn(provider.id)) throw new PlainError('Connect ComfyUI to use an instruction.');
+  const prompt = 'Edit the first image. The white area of the second image marks the editable region. Keep the composition, background and all other details fixed. ' + instruction.trim();
+  const results = await provider.generate({ model, prompt, references: [{ blob: source }, { blob: mask }] },
+    { ...contextOf(provider.id), signal, onStatus });
+  const output = results.find(result => result.kind === 'image');
+  if (!output) throw new PlainError('ComfyUI did not return an edited image.');
+  return output.blob;
+}

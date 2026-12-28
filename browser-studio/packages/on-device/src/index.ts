@@ -1,0 +1,17 @@
+/**
+ * What this computer can do by itself: move a camera through a photo, run picture effects, cut out a subject,
+ * enlarge, erase, transcribe English speech and write a video file. Nothing here talks to a paid service or uploads a picture.
+ */
+import { runJob } from './vendor/massless/image-ai.js';
+import type { SpeechLine } from './speech.ts';
+import type { Progress } from './stage.ts';
+
+export { PhotoStage, measureDepth, guessDepth, FINISHES, LOCAL_EFFECTS, type Depth } from './stage.ts';
+export { cutOut, enlarge, eraseArea, enlargeLimit, firstUse, clearModels, type LocalModel } from './pictures.ts';
+export { writeMovie, movieSize, type Movie } from './movie.ts';
+export { speak } from './voice/client.ts';
+
+/** Transfers mono 16 kHz PCM to the shared worker. */
+export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Progress) {
+  return runJob<SpeechLine[]>('transcribe', { samples }, { transfer: [samples.buffer], onProgress });
+}

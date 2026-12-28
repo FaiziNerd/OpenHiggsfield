@@ -1,0 +1,14 @@
+.layers { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.layers-ask { max-width: 640px; margin: 28px auto 0; } .layers-ask .slot { min-height: 180px; }
+.layers .panel { margin: 0; border: 0; min-width: 0; } .layers h1 { font-size: 24px; }
+.layers-stage { position: sticky; top: 68px; min-width: 0; } .layers-stage .range { max-width: 380px; }
+.layers-mat { position: relative; background: #060709; border-radius: 16px; padding: 12px; }
+.layers-mat .paint-surface { cursor: inherit; }
+.layer-list { display: grid; gap: 4px; }
+.layer-list .row { gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft); }
+.layer-list .grow { height: 32px; }
+.layer-list [data-selected=true] { box-shadow: inset 0 0 0 1px var(--lime); }
+.checker { background: conic-gradient(#33363b 25%, #22252a 0 50%, #33363b 0 75%, #22252a 0) 0 0 / 20px 20px; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; } .swatches button { width: 32px; height: 32px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-2); } .swatches [aria-pressed='true'] { outline: 2px solid #fff; outline-offset: 2px; }
+.layers-progress { position: absolute; inset: auto 12px 12px; padding: 14px; border-radius: 12px; background: rgb(20 21 24 / 0.95); display: grid; gap: 8px; }
+@media (max-width: 900px) { .layers { grid-template-columns: minmax(0, 1fr); } .layers-stage { position: static; } .layers-stage .row { gap: 4px; } }

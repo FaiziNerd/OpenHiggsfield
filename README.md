@@ -1,126 +1,56 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
-    <img src="docs/brand/logo-on-light.svg" alt="OpenHiggsfield" width="350">
-  </picture>
-</p>
+# OpenHiggsfield browser studio
 
-<h1 align="center">OpenHiggsfield: The Free, Open-Source Alternative to Higgsfield AI</h1>
+Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Generative work requires a compatible model connection or a separate notebook session.
 
-<div align="center">
+![Homepage with video previews, GPU setup and model choices](docs/screens/preview/home-1440.jpg)
 
-[![100% Free Forever](https://img.shields.io/badge/Price-%240_Forever-D1FE17?style=flat-square&labelColor=050507)](#openhiggsfield-vs-higgsfield-ai-why-pay-19-to-375month)
-[![Open Source Apache-2.0](https://img.shields.io/badge/Open_Source-Apache_2.0-FFFFFF?style=flat-square&labelColor=050507)](LICENSE)
-[![Local GPU or Any API](https://img.shields.io/badge/Run-Your_GPU_%7C_Any_Video_API-D1FE17?style=flat-square&labelColor=111116)](#run-on-your-own-gpu-for-free-or-plug-in-any-video-api)
-[![Building in the Open](https://img.shields.io/badge/Status-Building_v1_in_Public-24242E?style=flat-square&labelColor=050507)](#get-notified-when-v1-drops)
-[![Discord](https://img.shields.io/badge/Discord-Join_Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/ETFn9MzWvG)
+## Let your computer choose an image model
 
-</div>
+The [optional local runner](runtime/README.md) reads available GPU or unified memory, free space and installed checkpoints. Choose **Sources → Find a model for my computer**. If SDXL Base or SD 1.5 fits, review the license and download size, approve the transfer and wait for verification before opening Image.
 
-<p align="center">
-  <strong>The entire Higgsfield AI cinematic video studio, open-sourced and completely free forever.</strong><br>
-  Direct 50+ real camera moves, lock one consistent character across every scene, build multi-shot films, add lip-sync, and switch video models freely. No $59 to $375/month subscription, no locked credits, and no watermarks.
-</p>
+## Run locally
 
-<p align="center">
-  <a href="#the-whole-higgsfield-ai-platform-open-sourced"><strong>Full Platform Vision</strong></a> ·
-  <a href="#multi-shot-cinema-example-the-signal">Multi-Shot Demo</a> ·
-  <a href="#openhiggsfield-vs-higgsfield-ai-why-pay-19-to-375month">Free vs. Paid</a> ·
-  <a href="#get-notified-when-v1-drops">Follow Launch</a> ·
-  <a href="#faq">FAQ</a>
-</p>
+From the repository root with Node.js 22.18 or later and npm installed, run
 
-<p align="center">
-  <img src="docs/brand/hero-banner.webp" alt="OpenHiggsfield: The entire Higgsfield platform open-sourced. Cinema Studio free forever, 50+ camera moves, Character ID, multi-shot, lipsync, draw to video, VFX." width="100%">
-</p>
+```sh
+cd browser-studio
+npm ci --ignore-scripts
+npm start
+```
 
-> [!NOTE]
-> **Building v1 in public:** OpenHiggsfield is actively being designed and built in the open by [ImagineArt](https://oss.imagine.art). There is no app download yet. Click **Watch → Custom → Releases** at the top right to get v1 the moment it ships, or [vote on what you want first](https://github.com/imagine-art/OpenHiggsfield/issues/new).
+The launcher builds the app, starts the local helper and opens the studio. For a static deployment run `npm run build` and serve `apps/web/dist` over HTTP or HTTPS. Build from the checkout so the notebook and licences in the parent directory are available. Keep the local helper on your own computer.
 
----
+## Edit one area of a photo
 
-## The Whole Higgsfield AI Platform, Open-Sourced
+![Image editing entry screen with the photo chooser](docs/screens/preview/image-editing-1440.jpg)
 
-Creators love Higgsfield AI because it turns random AI video prompts into real filmmaking: Cinema Studio, Soul ID character consistency, 50+ director camera controls, Higgsfield Speak lip-sync, Draw-to-Video, VFX, and multi-model access across Kling, Seedance, and Wan. **OpenHiggsfield is open-sourcing that entire creative cinema suite so anyone can own it for free:**
+Open **Image → Edit image** or select **Edit a region** on a Library image. Paint the area, draw a box or subtract from the selection. **Adjust** changes brightness, contrast and saturation. **Remove** borrows nearby texture. Both run locally. **AI edit** sends the image, selection guide and instruction to your connected ComfyUI server. Compare the preview and save a new copy before continuing to Video or Layers.
 
-- **Cinema Studio & 50+ Camera Moves:** Direct real cinematography instead of fighting text prompts. Pick Dolly Zoom, Bullet Time, Crash Zoom, FPV Drone, Snorricam, 360° Orbit, Crane Up, Robot Arm, Rack Focus, and Handheld, and stack camera moves across a single shot.
-- **Character Consistency (Soul-ID Style):** Create a reusable digital character from reference photos so the exact same person, face, wardrobe, and vibe stay locked across every shot, angle, and campaign.
-- **Multi-Shot Storyboard Directing:** Build a full scene shot by shot with exact durations, re-shoot one angle with a slower push-in, and keep the rest of your edit untouched.
-- **Speak & Lip-Sync Studio:** Make characters deliver dialogue with realistic lip-sync, acting direction, and audio timing.
-- **Draw-to-Video, Start/End Frames & Film Looks:** Guide motion paths visually, lock opening and closing frames, relight shots, apply cinematic color grades, and add VFX.
-- **Every Top Video Model in One Studio:** Never get trapped in one closed model. Run open video models locally on your own GPU (Wan, HunyuanVideo, LTX) or connect Kling, Seedance, Veo, ImagineArt, fal, and Replicate with your own API key.
+## Create and animate a portrait
 
----
+| Choose a look | Start with a portrait |
+|---|---|
+| ![Three selectable portrait presets](docs/screens/preview/ai-influencer-390.jpg) | ![Portrait upload and motion options](docs/screens/preview/ai-influencer-studio-mode-photo-390.jpg) |
 
-## Multi-Shot Cinema Example: The Signal
+Use **AI Influencer** to select a styling preset or start with your own photo. Confirm permission for the portrait and any motion reference. Save a reusable character or open Camera Moves, Recreate, Lip sync or Video. The destination opens for review before rendering.
 
-<p align="center">
-  <img src="docs/brand/storyboard.webp" alt="OpenHiggsfield Multi-Shot Storyboard: 01 Wide 4s, 02 Close-Up 3s with dolly-in camera guides, 03 Insert 3s. 50+ Camera Moves, Locked Character ID, Run on Your GPU or Any API Key." width="100%">
-</p>
+## Choose where to generate
 
-A field engineer walks toward a silent radio telescope. Halfway down the beach, she hears her own voice on the radio.
+- **In the browser** you can plan shots, apply local adjustments, animate a camera and edit video. Some optional tools download model files on first use.
+- **GPU** checks local ComfyUI node types and model files. The [local runner](runtime/README.md) can check hardware and recommend an image model.
+- **Google Colab** uses a manual notebook workflow. Review licences and costs there, then import the resulting file in Library.
+- **Sources** accepts supported provider connections. Review provider pricing before generating.
 
-| Shot | Duration | Camera Move | Scene Action |
-| :--- | ---: | :--- | :--- |
-| **`01 · Wide`** | `4 s` | `TRACKING` | Track slowly behind the engineer at shoulder height along wet black sand toward the radio dish. |
-| **`02 · Close-up`** | `3 s` | `DOLLY IN` | Push in on her profile while keeping the dish out of focus as she stops and looks up. |
-| **`03 · Insert`** | `3 s` | `HANDHELD` | Hold on the handheld field radio with subtle drift as the amber dial lights up: *"Turn back."* |
+![GPU setup with local runner and Google Colab options](docs/screens/preview/gpu-1440.jpg)
 
-Want a slower push-in on Shot `02`? Swap only Shot `02`, compare both takes side by side, and keep the exact same character, orange technical jacket, and twilight lighting locked across Shots `01` and `03`.
+## Keep and share work
 
----
+Library and projects use local browser storage. Export work before clearing site data. In **Community → Projects**, save a Cinema storyboard with media or a portable Editing Room timeline. A timeline includes the full originals, including trimmed footage and muted audio. Check permission before sharing.
 
-## OpenHiggsfield vs. Higgsfield AI: Why Pay $19 to $375/Month?
+![Community film selector and controls for exploring and remixing a storyboard](docs/screens/preview/community-1440.jpg)
 
-| Feature | Higgsfield AI (Paid SaaS) | **OpenHiggsfield (Free & Open Source)** |
-| :--- | :--- | :--- |
-| **Monthly cost** | Starter $19/mo (limited tools), Plus $59/mo, Ultra $129 to $375/mo, Team $79 to $215/seat/mo | **$0/month forever** (Apache-2.0 open source) |
-| **Free plan rights** | Free trial has no commercial rights and locks out advanced studio tools | **Full commercial rights, zero locked tiers** |
-| **Run locally on your own GPU** | Cloud only | **Run open video models locally at $0** |
-| **Bring your own API key** | Locked to Higgsfield monthly credit packs | **Connect ImagineArt, Kling, Seedance, fal, Replicate, or any API directly** |
-| **Ownership & customization** | Closed cloud platform | **100% open source. Self-host, modify, and own your studio** |
+## Verification and limits
 
----
+Run `npm run check` and `npm run test:rooms` from this folder. See the [studio tools guide](browser-studio/docs/studio-tools.md), [desktop and mobile screenshots](docs/local-screen-check.md), [workflow checks](docs/browser-review.md) and [third-party notices](browser-studio/THIRD-PARTY-NOTICES.md). Screenshots show the local implementation. Hosted GPU rental, public account feeds and access to proprietary models are outside this browser build.
 
-## Run on Your Own GPU for Free, or Plug In Any Video API
-
-| Mode | How It Works | Cost |
-| :--- | :--- | :--- |
-| **On Your Own Computer / GPU** | Connect local open-source video models (Wan, HunyuanVideo, LTX-Video, ComfyUI) privately on your own hardware. | **100% Free** |
-| **With Your Own API Key** | No local GPU? Plug in your own API key for ImagineArt, fal, Replicate, Kling, or Seedance and pay only raw model cost. | **Pay only what you use** |
-
----
-
-## Get Notified When v1 Drops
-
-- Click **Watch → Custom → Releases** at the top of this repo so GitHub alerts you the second v1 launches.
-- [Open an issue with the camera move, shot list, or workflow you want first](https://github.com/imagine-art/OpenHiggsfield/issues/new).
-- Join builders and filmmakers in the [ImagineArt Discord](https://discord.gg/ETFn9MzWvG).
-
----
-
-## FAQ
-
-**Is OpenHiggsfield really free and open source?**
-Yes. OpenHiggsfield is licensed under Apache-2.0. You will never pay a monthly subscription, seat fee, or credit markup to use the studio.
-
-**Can I run OpenHiggsfield locally without paying for cloud video credits?**
-Yes, that is a core goal of v1. You will be able to connect open local video models on your own GPU, or switch to your own cloud API keys whenever you want hosted models like Kling or Seedance.
-
-**Does OpenHiggsfield cover camera controls and character consistency like Higgsfield AI?**
-Yes. Camera motion presets, multi-shot storyboarding, consistent character identity, lip-sync, and multi-model support are the core pillars of OpenHiggsfield.
-
----
-
-<p align="center">
-  Part of the <strong><a href="https://oss.imagine.art">ImagineArt Open-Source Ecosystem</a></strong>:
-  <a href="https://github.com/imagine-art/OpenHeyGen">OpenHeyGen</a> ·
-  <a href="https://github.com/imagine-art/OpenHiggsfield"><strong>OpenHiggsfield</strong></a> ·
-  <a href="https://github.com/imagine-art/OpenKrea">OpenKrea</a> ·
-  <a href="https://github.com/imagine-art/OpenFal">OpenFal</a> ·
-  <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents">CreativeWorkshop</a>
-</p>
-
-<p align="center">
-  <sub>Licensed under <a href="LICENSE">Apache-2.0</a>. Independent open-source project by ImagineArt, not affiliated with Higgsfield AI. Brand kit in <a href="docs/brand/README.md">docs/brand/</a>.</sub>
-</p>
+The example reel uses sample media from the local [Fuobe](https://github.com/workingprototype/Fuobe) project checkout. See the [upstream notice](licenses/Fuobe-MIT.txt). Example media illustrate the editor. Use your own cleared material when publishing projects.

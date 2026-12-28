@@ -1,0 +1,8 @@
+.app-page .btn-plain { margin: 0 0 12px -8px; } .app-split { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; } .app-split h1 { font-size: 30px; } .app-media { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; } .app-media .slot { min-height: 140px; } .choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .choices legend { padding: 0 0 6px; } .choices .chip[aria-pressed='true'], .chip[aria-pressed='true'].on { background: #fff; color: #111; } .app-art { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 11; } .app-art p { position: absolute; left: 20px; bottom: 16px; padding: 6px 12px; border-radius: 99px; background: rgb(0 0 0 / 0.6); font-size: 13px; } @media (max-width: 900px) { .app-split { grid-template-columns: 1fr; } }
+.app-directory.page{padding:56px 5.45vw 80px;background:radial-gradient(ellipse 26% 560px at top right,#222,transparent)}
+.app-directory h1{margin:18px 0 12px;font-size:clamp(30px,3.4vw,52px)}
+.app-filters{display:grid;grid-template-columns:19% 1fr;gap:30px;align-items:center;margin:32px 0}
+.app-filters .pills{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:#151515;padding:4px;border-radius:12px}
+.app-filters .pill{border:none;background:none;color:#aaa;flex:auto;white-space:nowrap;border-radius:8px;font-size:13px}
+.app-filters .pill[aria-pressed=true]{background:#333;color:white}
+@media(max-width:1060px){.app-filters{grid-template-columns:minmax(0,1fr);gap:12px}.app-directory.page{padding:28px 16px}}

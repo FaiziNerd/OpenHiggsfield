@@ -1,0 +1,6 @@
+.paint-frame { position: relative; margin: auto; max-width: 100%; }
+.paint-surface, .paint-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paint-surface { cursor: crosshair; touch-action: none; }
+.paint-cursor { display: none; position: absolute; width: 13px; height: 13px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px black, inset 0 0 0 1px black; pointer-events: none; }
+.paint-surface[data-keyboard=false] { outline: none; }
+.paint-surface[data-keyboard=true]:focus-visible + .paint-cursor { display: block; }

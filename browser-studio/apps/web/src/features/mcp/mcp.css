@@ -1,0 +1,1 @@
+.mcp { max-width: 780px; overflow-wrap: anywhere; } .mcp h2 { font-size: 16px; } .mcp-code { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .mcp-code pre { margin: 0; padding: 14px; border-radius: 10px; background: #08090a; font: 12px/19px ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }

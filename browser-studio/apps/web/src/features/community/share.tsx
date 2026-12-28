@@ -1,0 +1,128 @@
+import { edits, exportBundle, exportEditBundle, importBundle, projects, readEditBundle } from '@openhiggsfield/studio-core';
+import { Button, LinkButton, toast } from '@openhiggsfield/ui';
+import { Copy, Download, Link2, Upload } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { useLive } from '../../kit/live.ts';
+import { save } from '../../kit/media.ts';
+import { go } from '../../kit/router.ts';
+import { readRemix, remixLink } from './remix.ts';
+
+const count = (n: number, noun: string) => n + ' ' + noun + (n === 1 ? '' : 's');
+
+export function Share({ incoming, editId }: { incoming: string | null; editId?: string | null }) {
+  const timelines = useLive(edits.items);
+  const [selectedEdit, setEdit] = useState(editId ?? '');
+  const edit = timelines.find(e => e.id === selectedEdit) ?? timelines[0];
+  const [pending, review] = useState<Awaited<ReturnType<typeof readEditBundle>>>();
+  const list = useLive(projects.items);
+  const [selection, select] = useState('');
+  const project = list.find(p => p.id === selection) ?? list[0];
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  const preview = useMemo(() => {
+    if (incoming === null) return;
+    try { return readRemix(incoming); } catch { return; }
+  }, [incoming]);
+
+  async function run(task: () => Promise<void>) {
+    setBusy(true);
+    setError('');
+    try { await task(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not open this project.'); }
+    finally { setBusy(false); }
+  }
+
+  function open(input: File | string) {
+    void run(async () => {
+      review(undefined);
+      if (typeof input !== 'string' && (/\.ohfedit$/i.test(input.name) || await input.slice(0, 8).text() === 'OHFEDIT1')) {
+        review(await readEditBundle(input));
+        return;
+      }
+      const copy = typeof input === 'string' ? readRemix(input) : await importBundle(await input.text());
+      copy.title = 'Remix of ' + (copy.title || 'Untitled');
+      await projects.save(copy);
+      go('cinema/' + copy.id);
+    });
+  }
+
+  return <section className="panel stack com-share" aria-label="Project sharing">
+    {incoming !== null && <div className="stack com-preview">
+      {preview ? <>
+        <h2>{preview.title || 'Untitled'}</h2>
+        <p className="dim">Shared storyboard · {preview.shots.length} shots · {preview.aspect}</p>
+        <ol>{preview.shots.map(s => <li key={s.id}><strong>{s.title}</strong> · {s.durationSec}s <span className="dim">{s.action}</span></li>)}</ol>
+        <div className="row wrap">
+          <Button tone="lime" disabled={busy} onClick={() => open(incoming)}>Remix in Cinema Studio</Button>
+          <LinkButton href="#/community">Dismiss</LinkButton>
+        </div>
+      </> : <p role="alert">This remix link is invalid or incomplete. Ask the sender for the project file.</p>}
+    </div>}
+    <div className="row between wrap"><h2>Share your work</h2>
+      <Button size="small" disabled={busy} onClick={() => file.current?.click()}><Upload size={14} />Open project file</Button>
+      <input hidden ref={file} type="file" accept="application/json,.json,.ohfedit" aria-label="Open a Cinema or Editing Room file" onChange={e => {
+        const chosen = e.target.files?.[0];
+        e.target.value = '';
+        if (chosen) open(chosen);
+      }} />
+    </div>
+    {pending && <section className="com-preview stack" aria-label="Review edit" aria-live="polite">
+      <h3>{pending.name || 'Untitled edit'} · {pending.aspect}</h3>
+      <p>{count(pending.clips, 'picture clip')} · {count(pending.sounds, 'audio clip')} · {count(pending.titles, 'title')} · {count(pending.captions, 'caption')}</p>
+      <p className="dim">This saves a new timeline and {count(pending.files, 'source file')} in this browser. Existing projects stay intact.</p>
+      <div className="row wrap">
+        <Button disabled={busy} tone="lime" onClick={() => void run(async () => {
+          const imported = await pending.importCopy();
+          go('editor/' + imported.id);
+        })}>Remix in Editing Room</Button>
+        <Button disabled={busy} onClick={() => review(undefined)}>Cancel import</Button>
+      </div>
+    </section>}
+    {!pending && <p className="small dim">Open a Cinema storyboard (.json) or an Editing Room timeline (.ohfedit).</p>}
+    {edit && <div className="stack com-preview">
+      <h3>Editing Room</h3>
+      <p className="dim">Send an editable timeline with the complete source files, including any trimmed footage and muted audio. Share only media you have permission to send.</p>
+      <div className="row wrap">
+        <select className="input grow" aria-label="Timeline to share" disabled={busy} value={edit.id}
+          onChange={e => { setEdit(e.target.value); setError(''); }}>
+          {timelines.map(t => <option key={t.id} value={t.id}>{t.name || 'Untitled edit'} · {count(t.clips.length, 'clip')} · {t.aspect}</option>)}
+        </select>
+        <Button tone="lime" disabled={busy} onClick={() => void run(async () => {
+          const file = await exportEditBundle(edit);
+          save(file, (edit.name.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'timeline') + '.ohfedit');
+        })}><Download size={15}/>Save editable timeline</Button>
+      </div>
+    </div>}
+    {project ? <>
+      <h3>Cinema Studio</h3>
+      <p className="dim">Anyone with a link can read and remix your shots, cast details and camera settings. Download a project file to include saved pictures and clips.</p>
+      <div className="row wrap">
+        <select className="input grow" aria-label="Project to share" disabled={busy} value={project.id}
+          onChange={e => { select(e.target.value); setLink(''); setError(''); }}>
+          {list.map(p => <option key={p.id} value={p.id}>{p.title || 'Untitled'} · {p.shots.length} shots</option>)}
+        </select>
+        <Button tone="lime" disabled={busy} onClick={() => void run(async () => setLink(remixLink(project, location.href)))}>
+          <Link2 size={15} />Create remix link
+        </Button>
+        <Button disabled={busy} onClick={() => void run(async () => {
+          const { file, missing } = await exportBundle(project);
+          save(file, (project.title.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'film') + '.openhiggsfield.json');
+          if (missing) toast(`Missing media files omitted from download · ${missing}`, { bad: true });
+        })}><Download size={15} />Download with media</Button>
+      </div>
+      {link && <>
+        <div className="row wrap">
+          <input className="input grow" aria-label="Remix link" value={link} readOnly onFocus={e => e.target.select()} />
+          <Button onClick={async () => {
+            try { await navigator.clipboard.writeText(link); toast('Remix link copied'); }
+            catch { setError('Select the link and copy it manually.'); }
+          }}><Copy size={15} />Copy link</Button>
+        </div>
+        {['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && <p className="dim small">This link points to your local server. Send the project file to someone on another computer.</p>}
+      </>}
+    </> : !edit && <div className="row between wrap"><p className="dim">Open an example below or start a film to share it here.</p><LinkButton href="#/cinema">Cinema Studio</LinkButton></div>}
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}
