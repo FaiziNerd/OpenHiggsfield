@@ -54,11 +54,11 @@ export function DeviceCard({ onDone }: { onDone?: () => void }) {
   const busy = checking || starting;
   return <section className="source stack">
     <h3>Find a model for my computer</h3>
-    <p className="dim small">Start ComfyUI. In the project folder run <code>npm ci --prefix runtime</code> once, then <code>node runtime/server.mjs</code>. Paste the token printed by the runner. It stays in memory until you disconnect or reload.</p>
-    {!saved && <Field label="Pairing token"><input className="input" type="password" autoComplete="off" disabled={busy} value={key} onChange={e => { setKey(e.target.value.trim()); setStatus(undefined); setError(''); }} /></Field>}
+    {!status && <p className="dim small">Start ComfyUI. In the project folder run <code>npm ci --prefix runtime</code> once, then <code>node runtime/server.mjs</code>. Paste the token printed by the runner. It stays in memory until you disconnect or reload.</p>}
+    {!saved && !status && <Field label="Pairing token"><input className="input" type="password" autoComplete="off" disabled={busy} value={key} onChange={e => { setKey(e.target.value.trim()); setStatus(undefined); setError(''); }} /></Field>}
     <div className="row wrap">
       <Button size="small" disabled={!key || busy} onClick={() => { setError(''); setChecking(true); }}>Check computer</Button>
-      {saved && <Button size="small" tone="line" onClick={() => { disconnect('device'); setChecking(false); setKey(''); setStatus(undefined); setError(''); }}>Disconnect</Button>}
+      {(saved || status) && <Button size="small" tone="line" onClick={() => { disconnect('device'); setChecking(false); setKey(''); setStatus(undefined); setError(''); }}>Disconnect</Button>}
     </div>
     {status && <div className="stack small" aria-live="polite">
       <strong>{status.gpu} · {status.memoryGB} GB RAM{status.diskGB !== null && ' · ' + status.diskGB + ' GB free disk'}</strong>

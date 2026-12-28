@@ -1,6 +1,6 @@
 # OpenHiggsfield screen map
 
-The public edition identifies the parity studio by route. Original links are recorded in the local research checkout under `data/research/`. GitHub source links remain in the public edition.
+**Which code is here?** The [browser studio](../browser-studio/README.md) contains the static application. Start with the [verified routes](local-screen-check.md) and [runner guide](../runtime/README.md). The server research below covers a separate Next.js checkout. Source links for that checkout point to matching paths in [Fuobe at bad7364](https://github.com/workingprototype/Fuobe/tree/bad7364c8a70495e61ce4323b824b45e78428db1). Local additions are shown as file paths. The two implementations can differ at the same path.
 
 [Public layout measurements, controls and outstanding routes](public-screen-inventory.md)
 
@@ -63,7 +63,7 @@ These are implementation sketches based on the tool guides `/creator-hub/help-ce
 | Ads, shorts and product workflows | Source, target ratio and template on the left, variant grid centrally, copy and brand on the right. | Review claims, update a hook across ratios, export approved variations only. |
 | Agent and automation | Conversation plus references beside a proposed shot plan and spend estimate. | Pause for approval before transfers or paid actions. Link each completed step to an editable project object. |
 
-For exact local routes, working components, tool-by-tool gaps and the branch comparison, use the [main implementation map](reuse-research.md). The [catalog index](reuse-sources.md) links individual apps, effects and mixed-media presets.
+For server integration candidates and a comparison with the static client, use the [reuse plan](reuse-research.md). The [catalog index](reuse-sources.md) links individual apps, effects and mixed-media presets.
 
 ## Screen review checklist
 
@@ -72,112 +72,112 @@ For exact local routes, working components, tool-by-tool gaps and the branch com
 - On a narrow viewport, collapse secondary navigation and inspectors before shrinking the primary preview. Preserve keyboard order, named controls, visible focus and status announcements.
 - Track layout, actions, persisted data, output quality and rights independently. Mark an inaccessible state unverified. A visible control alone cannot close a workflow gap.
 
-## Local route index
+## Next.js server route index
 
 The `fuobe-base` checkout at `1ab3d09d` contains 103 page entry points including internal, link, account and sharing routes. Parenthesized Next.js route groups are removed in the URL column. Brackets identify dynamic segments. Check redirects, mode values and authorization before counting a page as a distinct working screen. Use the parity studio’s public API guide `/quick-start` separately for vendor endpoint behavior.
 
 | Local route pattern | File to inspect |
 |---|---|
-| `/ads/[brandId]` | [`src/app/(studio)/ads/[brandId]/page.tsx`](../src/app/%28studio%29/ads/%5BbrandId%5D/page.tsx) |
-| `/ads/multiplier` | [`src/app/(studio)/ads/multiplier/page.tsx`](../src/app/%28studio%29/ads/multiplier/page.tsx) |
-| `/ads` | [`src/app/(studio)/ads/page.tsx`](../src/app/%28studio%29/ads/page.tsx) |
-| `/ads/start/[id]` | [`src/app/(studio)/ads/start/[id]/page.tsx`](../src/app/%28studio%29/ads/start/%5Bid%5D/page.tsx) |
-| `/apps/[id]` | [`src/app/(studio)/apps/[id]/page.tsx`](../src/app/%28studio%29/apps/%5Bid%5D/page.tsx) |
-| `/apps` | [`src/app/(studio)/apps/page.tsx`](../src/app/%28studio%29/apps/page.tsx) |
-| `/audio/[mode]` | [`src/app/(studio)/audio/[mode]/page.tsx`](../src/app/%28studio%29/audio/%5Bmode%5D/page.tsx) |
-| `/audio` | [`src/app/(studio)/audio/page.tsx`](../src/app/%28studio%29/audio/page.tsx) |
-| `/canvas/[id]` | [`src/app/(studio)/canvas/[id]/page.tsx`](../src/app/%28studio%29/canvas/%5Bid%5D/page.tsx) |
-| `/canvas/draft/[id]` | [`src/app/(studio)/canvas/draft/[id]/page.tsx`](../src/app/%28studio%29/canvas/draft/%5Bid%5D/page.tsx) |
-| `/canvas` | [`src/app/(studio)/canvas/page.tsx`](../src/app/%28studio%29/canvas/page.tsx) |
-| `/canvas/saved/[id]` | [`src/app/(studio)/canvas/saved/[id]/page.tsx`](../src/app/%28studio%29/canvas/saved/%5Bid%5D/page.tsx) |
-| `/canvas/start/[id]` | [`src/app/(studio)/canvas/start/[id]/page.tsx`](../src/app/%28studio%29/canvas/start/%5Bid%5D/page.tsx) |
-| `/canvas/try/[id]` | [`src/app/(studio)/canvas/try/[id]/page.tsx`](../src/app/%28studio%29/canvas/try/%5Bid%5D/page.tsx) |
-| `/character-sheet` | [`src/app/(studio)/character-sheet/page.tsx`](../src/app/%28studio%29/character-sheet/page.tsx) |
-| `/character-swap/[id]` | [`src/app/(studio)/character-swap/[id]/page.tsx`](../src/app/%28studio%29/character-swap/%5Bid%5D/page.tsx) |
-| `/character-swap` | [`src/app/(studio)/character-swap/page.tsx`](../src/app/%28studio%29/character-swap/page.tsx) |
-| `/chat/make` | [`src/app/(studio)/chat/(make)/make/page.tsx`](../src/app/%28studio%29/chat/%28make%29/make/page.tsx) |
-| `/chat/make/start/[id]` | [`src/app/(studio)/chat/(make)/make/start/[id]/page.tsx`](../src/app/%28studio%29/chat/%28make%29/make/start/%5Bid%5D/page.tsx) |
-| `/chat/memory` | [`src/app/(studio)/chat/(make)/memory/page.tsx`](../src/app/%28studio%29/chat/%28make%29/memory/page.tsx) |
-| `/chat/projects/[id]` | [`src/app/(studio)/chat/(make)/projects/[id]/page.tsx`](../src/app/%28studio%29/chat/%28make%29/projects/%5Bid%5D/page.tsx) |
-| `/chat/scheduled` | [`src/app/(studio)/chat/(make)/scheduled/page.tsx`](../src/app/%28studio%29/chat/%28make%29/scheduled/page.tsx) |
-| `/chat/skills` | [`src/app/(studio)/chat/(make)/skills/page.tsx`](../src/app/%28studio%29/chat/%28make%29/skills/page.tsx) |
-| `/chat/[id]` | [`src/app/(studio)/chat/[id]/page.tsx`](../src/app/%28studio%29/chat/%5Bid%5D/page.tsx) |
-| `/chat` | [`src/app/(studio)/chat/page.tsx`](../src/app/%28studio%29/chat/page.tsx) |
-| `/cinema/[id]` | [`src/app/(studio)/cinema/[id]/page.tsx`](../src/app/%28studio%29/cinema/%5Bid%5D/page.tsx) |
-| `/cinema` | [`src/app/(studio)/cinema/page.tsx`](../src/app/%28studio%29/cinema/page.tsx) |
-| `/cinema/start/[id]` | [`src/app/(studio)/cinema/start/[id]/page.tsx`](../src/app/%28studio%29/cinema/start/%5Bid%5D/page.tsx) |
-| `/color-grade` | [`src/app/(studio)/color-grade/page.tsx`](../src/app/%28studio%29/color-grade/page.tsx) |
-| `/connect` | [`src/app/(studio)/connect/page.tsx`](../src/app/%28studio%29/connect/page.tsx) |
-| `/content-factory/[id]` | [`src/app/(studio)/content-factory/[id]/page.tsx`](../src/app/%28studio%29/content-factory/%5Bid%5D/page.tsx) |
-| `/content-factory` | [`src/app/(studio)/content-factory/page.tsx`](../src/app/%28studio%29/content-factory/page.tsx) |
-| `/content-factory/start/[id]` | [`src/app/(studio)/content-factory/start/[id]/page.tsx`](../src/app/%28studio%29/content-factory/start/%5Bid%5D/page.tsx) |
-| `/create` | [`src/app/(studio)/create/page.tsx`](../src/app/%28studio%29/create/page.tsx) |
-| `/edit` | [`src/app/(studio)/edit/page.tsx`](../src/app/%28studio%29/edit/page.tsx) |
-| `/editor` | [`src/app/(studio)/editor/page.tsx`](../src/app/%28studio%29/editor/page.tsx) |
-| `/effects` | [`src/app/(studio)/effects/page.tsx`](../src/app/%28studio%29/effects/page.tsx) |
-| `/elements/[id]` | [`src/app/(studio)/elements/[id]/page.tsx`](../src/app/%28studio%29/elements/%5Bid%5D/page.tsx) |
-| `/elements` | [`src/app/(studio)/elements/page.tsx`](../src/app/%28studio%29/elements/page.tsx) |
-| `/elements/start/[id]` | [`src/app/(studio)/elements/start/[id]/page.tsx`](../src/app/%28studio%29/elements/start/%5Bid%5D/page.tsx) |
-| `/explainer/[id]` | [`src/app/(studio)/explainer/[id]/page.tsx`](../src/app/%28studio%29/explainer/%5Bid%5D/page.tsx) |
-| `/explainer` | [`src/app/(studio)/explainer/page.tsx`](../src/app/%28studio%29/explainer/page.tsx) |
-| `/explainer/start/[id]` | [`src/app/(studio)/explainer/start/[id]/page.tsx`](../src/app/%28studio%29/explainer/start/%5Bid%5D/page.tsx) |
-| `/extend` | [`src/app/(studio)/extend/page.tsx`](../src/app/%28studio%29/extend/page.tsx) |
-| `/faceless/[id]/[episode]` | [`src/app/(studio)/faceless/[id]/[episode]/page.tsx`](../src/app/%28studio%29/faceless/%5Bid%5D/%5Bepisode%5D/page.tsx) |
-| `/faceless/[id]/new` | [`src/app/(studio)/faceless/[id]/new/page.tsx`](../src/app/%28studio%29/faceless/%5Bid%5D/new/page.tsx) |
-| `/faceless/[id]` | [`src/app/(studio)/faceless/[id]/page.tsx`](../src/app/%28studio%29/faceless/%5Bid%5D/page.tsx) |
-| `/faceless` | [`src/app/(studio)/faceless/page.tsx`](../src/app/%28studio%29/faceless/page.tsx) |
-| `/faceless/start/[id]` | [`src/app/(studio)/faceless/start/[id]/page.tsx`](../src/app/%28studio%29/faceless/start/%5Bid%5D/page.tsx) |
-| `/fashion-factory` | [`src/app/(studio)/fashion-factory/page.tsx`](../src/app/%28studio%29/fashion-factory/page.tsx) |
-| `/fx` | [`src/app/(studio)/fx/page.tsx`](../src/app/%28studio%29/fx/page.tsx) |
-| `/genjutsu` | [`src/app/(studio)/genjutsu/page.tsx`](../src/app/%28studio%29/genjutsu/page.tsx) |
-| `/image-to-3d` | [`src/app/(studio)/image-to-3d/page.tsx`](../src/app/%28studio%29/image-to-3d/page.tsx) |
-| `/image` | [`src/app/(studio)/image/page.tsx`](../src/app/%28studio%29/image/page.tsx) |
-| `/image/small-gpu` | [`src/app/(studio)/image/small-gpu/page.tsx`](../src/app/%28studio%29/image/small-gpu/page.tsx) |
-| `/influencer` | [`src/app/(studio)/influencer/page.tsx`](../src/app/%28studio%29/influencer/page.tsx) |
-| `/inpaint` | [`src/app/(studio)/inpaint/page.tsx`](../src/app/%28studio%29/inpaint/page.tsx) |
-| `/katana` | [`src/app/(studio)/katana/page.tsx`](../src/app/%28studio%29/katana/page.tsx) |
-| `/kinetic` | [`src/app/(studio)/kinetic/page.tsx`](../src/app/%28studio%29/kinetic/page.tsx) |
-| `/layers/[id]` | [`src/app/(studio)/layers/[id]/page.tsx`](../src/app/%28studio%29/layers/%5Bid%5D/page.tsx) |
-| `/layers` | [`src/app/(studio)/layers/page.tsx`](../src/app/%28studio%29/layers/page.tsx) |
-| `/library` | [`src/app/(studio)/library/page.tsx`](../src/app/%28studio%29/library/page.tsx) |
-| `/lipsync` | [`src/app/(studio)/lipsync/page.tsx`](../src/app/%28studio%29/lipsync/page.tsx) |
-| `/live-edit` | [`src/app/(studio)/live-edit/page.tsx`](../src/app/%28studio%29/live-edit/page.tsx) |
-| `/marketing/click-to-ad` | [`src/app/(studio)/marketing/click-to-ad/page.tsx`](../src/app/%28studio%29/marketing/click-to-ad/page.tsx) |
-| `/marketing/click-to-ad/start/[id]` | [`src/app/(studio)/marketing/click-to-ad/start/[id]/page.tsx`](../src/app/%28studio%29/marketing/click-to-ad/start/%5Bid%5D/page.tsx) |
-| `/marketing` | [`src/app/(studio)/marketing/page.tsx`](../src/app/%28studio%29/marketing/page.tsx) |
-| `/marketing/start/[id]` | [`src/app/(studio)/marketing/start/[id]/page.tsx`](../src/app/%28studio%29/marketing/start/%5Bid%5D/page.tsx) |
-| `/mixed-media` | [`src/app/(studio)/mixed-media/page.tsx`](../src/app/%28studio%29/mixed-media/page.tsx) |
-| `/moodboards` | [`src/app/(studio)/moodboards/page.tsx`](../src/app/%28studio%29/moodboards/page.tsx) |
-| `/motion-control` | [`src/app/(studio)/motion-control/page.tsx`](../src/app/%28studio%29/motion-control/page.tsx) |
-| `/motions-and-effects` | [`src/app/(studio)/motions-and-effects/page.tsx`](../src/app/%28studio%29/motions-and-effects/page.tsx) |
-| `/motions` | [`src/app/(studio)/motions/page.tsx`](../src/app/%28studio%29/motions/page.tsx) |
-| `/` | [`src/app/(studio)/page.tsx`](../src/app/%28studio%29/page.tsx) |
-| `/photodump` | [`src/app/(studio)/photodump/page.tsx`](../src/app/%28studio%29/photodump/page.tsx) |
-| `/privacy` | [`src/app/(studio)/privacy/page.tsx`](../src/app/%28studio%29/privacy/page.tsx) |
-| `/reframe` | [`src/app/(studio)/reframe/page.tsx`](../src/app/%28studio%29/reframe/page.tsx) |
-| `/settings/licences` | [`src/app/(studio)/settings/licences/page.tsx`](../src/app/%28studio%29/settings/licences/page.tsx) |
-| `/settings/models` | [`src/app/(studio)/settings/models/page.tsx`](../src/app/%28studio%29/settings/models/page.tsx) |
-| `/settings` | [`src/app/(studio)/settings/page.tsx`](../src/app/%28studio%29/settings/page.tsx) |
-| `/settings/runs/[id]` | [`src/app/(studio)/settings/runs/[id]/page.tsx`](../src/app/%28studio%29/settings/runs/%5Bid%5D/page.tsx) |
-| `/settings/runs` | [`src/app/(studio)/settings/runs/page.tsx`](../src/app/%28studio%29/settings/runs/page.tsx) |
-| `/settings/workers` | [`src/app/(studio)/settings/workers/page.tsx`](../src/app/%28studio%29/settings/workers/page.tsx) |
-| `/shorts/[id]` | [`src/app/(studio)/shorts/[id]/page.tsx`](../src/app/%28studio%29/shorts/%5Bid%5D/page.tsx) |
-| `/shorts` | [`src/app/(studio)/shorts/page.tsx`](../src/app/%28studio%29/shorts/page.tsx) |
-| `/storyboard` | [`src/app/(studio)/storyboard/page.tsx`](../src/app/%28studio%29/storyboard/page.tsx) |
-| `/storyboard/start/[id]` | [`src/app/(studio)/storyboard/start/[id]/page.tsx`](../src/app/%28studio%29/storyboard/start/%5Bid%5D/page.tsx) |
-| `/studios` | [`src/app/(studio)/studios/page.tsx`](../src/app/%28studio%29/studios/page.tsx) |
-| `/terms` | [`src/app/(studio)/terms/page.tsx`](../src/app/%28studio%29/terms/page.tsx) |
-| `/upscale/[mode]` | [`src/app/(studio)/upscale/[mode]/page.tsx`](../src/app/%28studio%29/upscale/%5Bmode%5D/page.tsx) |
-| `/upscale` | [`src/app/(studio)/upscale/page.tsx`](../src/app/%28studio%29/upscale/page.tsx) |
-| `/video-edit` | [`src/app/(studio)/video-edit/page.tsx`](../src/app/%28studio%29/video-edit/page.tsx) |
-| `/video-tools/[mode]` | [`src/app/(studio)/video-tools/[mode]/page.tsx`](../src/app/%28studio%29/video-tools/%5Bmode%5D/page.tsx) |
-| `/video-tools` | [`src/app/(studio)/video-tools/page.tsx`](../src/app/%28studio%29/video-tools/page.tsx) |
-| `/video` | [`src/app/(studio)/video/page.tsx`](../src/app/%28studio%29/video/page.tsx) |
-| `/virality` | [`src/app/(studio)/virality/page.tsx`](../src/app/%28studio%29/virality/page.tsx) |
-| `/c/[token]` | [`src/app/c/[token]/page.tsx`](../src/app/c/%5Btoken%5D/page.tsx) |
-| `/dev/kinetic-covers` | [`src/app/dev/kinetic-covers/page.tsx`](../src/app/dev/kinetic-covers/page.tsx) |
-| `/link/allow` | [`src/app/link/allow/page.tsx`](../src/app/link/allow/page.tsx) |
-| `/link/code` | [`src/app/link/code/page.tsx`](../src/app/link/code/page.tsx) |
-| `/login` | [`src/app/login/page.tsx`](../src/app/login/page.tsx) |
-| `/s/[token]` | [`src/app/s/[token]/page.tsx`](../src/app/s/%5Btoken%5D/page.tsx) |
-| `/s/gone` | [`src/app/s/gone/page.tsx`](../src/app/s/gone/page.tsx) |
+| `/ads/[brandId]` | [`src/app/(studio)/ads/[brandId]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/ads/%5BbrandId%5D/page.tsx) |
+| `/ads/multiplier` | [`src/app/(studio)/ads/multiplier/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/ads/multiplier/page.tsx) |
+| `/ads` | [`src/app/(studio)/ads/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/ads/page.tsx) |
+| `/ads/start/[id]` | [`src/app/(studio)/ads/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/ads/start/%5Bid%5D/page.tsx) |
+| `/apps/[id]` | [`src/app/(studio)/apps/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/apps/%5Bid%5D/page.tsx) |
+| `/apps` | [`src/app/(studio)/apps/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/apps/page.tsx) |
+| `/audio/[mode]` | [`src/app/(studio)/audio/[mode]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/audio/%5Bmode%5D/page.tsx) |
+| `/audio` | [`src/app/(studio)/audio/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/audio/page.tsx) |
+| `/canvas/[id]` | [`src/app/(studio)/canvas/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/%5Bid%5D/page.tsx) |
+| `/canvas/draft/[id]` | [`src/app/(studio)/canvas/draft/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/draft/%5Bid%5D/page.tsx) |
+| `/canvas` | [`src/app/(studio)/canvas/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/page.tsx) |
+| `/canvas/saved/[id]` | [`src/app/(studio)/canvas/saved/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/saved/%5Bid%5D/page.tsx) |
+| `/canvas/start/[id]` | [`src/app/(studio)/canvas/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/start/%5Bid%5D/page.tsx) |
+| `/canvas/try/[id]` | [`src/app/(studio)/canvas/try/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/canvas/try/%5Bid%5D/page.tsx) |
+| `/character-sheet` | [`src/app/(studio)/character-sheet/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/character-sheet/page.tsx) |
+| `/character-swap/[id]` | [`src/app/(studio)/character-swap/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/character-swap/%5Bid%5D/page.tsx) |
+| `/character-swap` | [`src/app/(studio)/character-swap/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/character-swap/page.tsx) |
+| `/chat/make` | [`src/app/(studio)/chat/(make)/make/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/make/page.tsx) |
+| `/chat/make/start/[id]` | [`src/app/(studio)/chat/(make)/make/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/make/start/%5Bid%5D/page.tsx) |
+| `/chat/memory` | [`src/app/(studio)/chat/(make)/memory/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/memory/page.tsx) |
+| `/chat/projects/[id]` | [`src/app/(studio)/chat/(make)/projects/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/projects/%5Bid%5D/page.tsx) |
+| `/chat/scheduled` | [`src/app/(studio)/chat/(make)/scheduled/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/scheduled/page.tsx) |
+| `/chat/skills` | [`src/app/(studio)/chat/(make)/skills/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%28make%29/skills/page.tsx) |
+| `/chat/[id]` | [`src/app/(studio)/chat/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/%5Bid%5D/page.tsx) |
+| `/chat` | [`src/app/(studio)/chat/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/chat/page.tsx) |
+| `/cinema/[id]` | [`src/app/(studio)/cinema/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/cinema/%5Bid%5D/page.tsx) |
+| `/cinema` | [`src/app/(studio)/cinema/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/cinema/page.tsx) |
+| `/cinema/start/[id]` | [`src/app/(studio)/cinema/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/cinema/start/%5Bid%5D/page.tsx) |
+| `/color-grade` | [`src/app/(studio)/color-grade/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/color-grade/page.tsx) |
+| `/connect` | [`src/app/(studio)/connect/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/connect/page.tsx) |
+| `/content-factory/[id]` | [`src/app/(studio)/content-factory/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/content-factory/%5Bid%5D/page.tsx) |
+| `/content-factory` | [`src/app/(studio)/content-factory/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/content-factory/page.tsx) |
+| `/content-factory/start/[id]` | [`src/app/(studio)/content-factory/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/content-factory/start/%5Bid%5D/page.tsx) |
+| `/create` | [`src/app/(studio)/create/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/create/page.tsx) |
+| `/edit` | [`src/app/(studio)/edit/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/edit/page.tsx) |
+| `/editor` | `src/app/(studio)/editor/page.tsx` |
+| `/effects` | [`src/app/(studio)/effects/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/effects/page.tsx) |
+| `/elements/[id]` | [`src/app/(studio)/elements/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/elements/%5Bid%5D/page.tsx) |
+| `/elements` | [`src/app/(studio)/elements/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/elements/page.tsx) |
+| `/elements/start/[id]` | [`src/app/(studio)/elements/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/elements/start/%5Bid%5D/page.tsx) |
+| `/explainer/[id]` | [`src/app/(studio)/explainer/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/explainer/%5Bid%5D/page.tsx) |
+| `/explainer` | [`src/app/(studio)/explainer/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/explainer/page.tsx) |
+| `/explainer/start/[id]` | [`src/app/(studio)/explainer/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/explainer/start/%5Bid%5D/page.tsx) |
+| `/extend` | [`src/app/(studio)/extend/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/extend/page.tsx) |
+| `/faceless/[id]/[episode]` | [`src/app/(studio)/faceless/[id]/[episode]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/faceless/%5Bid%5D/%5Bepisode%5D/page.tsx) |
+| `/faceless/[id]/new` | [`src/app/(studio)/faceless/[id]/new/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/faceless/%5Bid%5D/new/page.tsx) |
+| `/faceless/[id]` | [`src/app/(studio)/faceless/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/faceless/%5Bid%5D/page.tsx) |
+| `/faceless` | [`src/app/(studio)/faceless/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/faceless/page.tsx) |
+| `/faceless/start/[id]` | [`src/app/(studio)/faceless/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/faceless/start/%5Bid%5D/page.tsx) |
+| `/fashion-factory` | [`src/app/(studio)/fashion-factory/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/fashion-factory/page.tsx) |
+| `/fx` | [`src/app/(studio)/fx/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/fx/page.tsx) |
+| `/genjutsu` | [`src/app/(studio)/genjutsu/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/genjutsu/page.tsx) |
+| `/image-to-3d` | [`src/app/(studio)/image-to-3d/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/image-to-3d/page.tsx) |
+| `/image` | [`src/app/(studio)/image/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/image/page.tsx) |
+| `/image/small-gpu` | [`src/app/(studio)/image/small-gpu/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/image/small-gpu/page.tsx) |
+| `/influencer` | [`src/app/(studio)/influencer/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/influencer/page.tsx) |
+| `/inpaint` | [`src/app/(studio)/inpaint/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/inpaint/page.tsx) |
+| `/katana` | [`src/app/(studio)/katana/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/katana/page.tsx) |
+| `/kinetic` | [`src/app/(studio)/kinetic/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/kinetic/page.tsx) |
+| `/layers/[id]` | [`src/app/(studio)/layers/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/layers/%5Bid%5D/page.tsx) |
+| `/layers` | [`src/app/(studio)/layers/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/layers/page.tsx) |
+| `/library` | [`src/app/(studio)/library/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/library/page.tsx) |
+| `/lipsync` | [`src/app/(studio)/lipsync/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/lipsync/page.tsx) |
+| `/live-edit` | [`src/app/(studio)/live-edit/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/live-edit/page.tsx) |
+| `/marketing/click-to-ad` | [`src/app/(studio)/marketing/click-to-ad/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/marketing/click-to-ad/page.tsx) |
+| `/marketing/click-to-ad/start/[id]` | [`src/app/(studio)/marketing/click-to-ad/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/marketing/click-to-ad/start/%5Bid%5D/page.tsx) |
+| `/marketing` | [`src/app/(studio)/marketing/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/marketing/page.tsx) |
+| `/marketing/start/[id]` | [`src/app/(studio)/marketing/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/marketing/start/%5Bid%5D/page.tsx) |
+| `/mixed-media` | [`src/app/(studio)/mixed-media/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/mixed-media/page.tsx) |
+| `/moodboards` | [`src/app/(studio)/moodboards/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/moodboards/page.tsx) |
+| `/motion-control` | [`src/app/(studio)/motion-control/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/motion-control/page.tsx) |
+| `/motions-and-effects` | [`src/app/(studio)/motions-and-effects/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/motions-and-effects/page.tsx) |
+| `/motions` | [`src/app/(studio)/motions/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/motions/page.tsx) |
+| `/` | [`src/app/(studio)/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/page.tsx) |
+| `/photodump` | [`src/app/(studio)/photodump/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/photodump/page.tsx) |
+| `/privacy` | [`src/app/(studio)/privacy/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/privacy/page.tsx) |
+| `/reframe` | [`src/app/(studio)/reframe/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/reframe/page.tsx) |
+| `/settings/licences` | [`src/app/(studio)/settings/licences/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/licences/page.tsx) |
+| `/settings/models` | [`src/app/(studio)/settings/models/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/models/page.tsx) |
+| `/settings` | [`src/app/(studio)/settings/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/page.tsx) |
+| `/settings/runs/[id]` | [`src/app/(studio)/settings/runs/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/runs/%5Bid%5D/page.tsx) |
+| `/settings/runs` | [`src/app/(studio)/settings/runs/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/runs/page.tsx) |
+| `/settings/workers` | [`src/app/(studio)/settings/workers/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/settings/workers/page.tsx) |
+| `/shorts/[id]` | [`src/app/(studio)/shorts/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/shorts/%5Bid%5D/page.tsx) |
+| `/shorts` | [`src/app/(studio)/shorts/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/shorts/page.tsx) |
+| `/storyboard` | [`src/app/(studio)/storyboard/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/storyboard/page.tsx) |
+| `/storyboard/start/[id]` | [`src/app/(studio)/storyboard/start/[id]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/storyboard/start/%5Bid%5D/page.tsx) |
+| `/studios` | [`src/app/(studio)/studios/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/studios/page.tsx) |
+| `/terms` | [`src/app/(studio)/terms/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/terms/page.tsx) |
+| `/upscale/[mode]` | [`src/app/(studio)/upscale/[mode]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/upscale/%5Bmode%5D/page.tsx) |
+| `/upscale` | [`src/app/(studio)/upscale/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/upscale/page.tsx) |
+| `/video-edit` | [`src/app/(studio)/video-edit/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/video-edit/page.tsx) |
+| `/video-tools/[mode]` | [`src/app/(studio)/video-tools/[mode]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/video-tools/%5Bmode%5D/page.tsx) |
+| `/video-tools` | [`src/app/(studio)/video-tools/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/video-tools/page.tsx) |
+| `/video` | [`src/app/(studio)/video/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/video/page.tsx) |
+| `/virality` | [`src/app/(studio)/virality/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/%28studio%29/virality/page.tsx) |
+| `/c/[token]` | [`src/app/c/[token]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/c/%5Btoken%5D/page.tsx) |
+| `/dev/kinetic-covers` | [`src/app/dev/kinetic-covers/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/dev/kinetic-covers/page.tsx) |
+| `/link/allow` | [`src/app/link/allow/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/link/allow/page.tsx) |
+| `/link/code` | [`src/app/link/code/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/link/code/page.tsx) |
+| `/login` | [`src/app/login/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/login/page.tsx) |
+| `/s/[token]` | [`src/app/s/[token]/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/s/%5Btoken%5D/page.tsx) |
+| `/s/gone` | [`src/app/s/gone/page.tsx`](https://github.com/workingprototype/Fuobe/blob/bad7364c8a70495e61ce4323b824b45e78428db1/src/app/s/gone/page.tsx) |

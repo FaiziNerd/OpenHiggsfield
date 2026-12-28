@@ -39,6 +39,9 @@ afterEach(() => {
 it('checks hardware, asks once, polls to verification and waits for the checkpoint to appear', async () => {
   reply(initial);
   await check();
+  expect(screen.queryByLabelText('Pairing token')).toBeNull();
+  expect(get('Disconnect')).toBeTruthy();
+  expect(sources.get().device?.on).toBeFalsy();
   expect(screen.getByText(/Test GPU/).textContent).toContain('30 GB free disk');
   expect(screen.getByText(choice.license).closest('a')?.href).toBe(choice.url);
   expect(request).toHaveBeenCalledTimes(1);

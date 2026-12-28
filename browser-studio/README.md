@@ -4,11 +4,21 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 ![Homepage with video previews, GPU setup and model choices](../docs/screens/preview/home-1440.jpg)
 
+## Let your computer choose an image model
+
+The [optional local runner](../runtime/README.md) reads available GPU or unified memory, free space and installed checkpoints. Under **Sources**, choose **Find a model for my computer**. If SDXL Base or SD 1.5 fits, review the license and download size, approve the transfer and wait for verification before opening Image.
+
+![Example of Find a model for my computer showing the suggested SDXL model and license](../docs/screens/model-picker.png)
+
+*Example with a sample hardware report. A separate live check on a Mac with 24 GB of unified memory also suggested SDXL Base. The check stopped before downloading the weights.*
+
 ## Run locally
 
-From the repository root with Node.js 22.18 or later and npm installed, run
+Use Node.js 22.18 or later and npm. These commands open the preview pictured above. From an existing preview checkout, start at `cd browser-studio`.
 
 ```sh
+git clone --branch studio-preview-20261229 --single-branch https://github.com/imagine-art/OpenHiggsfield.git
+cd OpenHiggsfield
 cd browser-studio
 npm ci --ignore-scripts
 npm start
@@ -47,6 +57,6 @@ Library and projects use local browser storage. Export work before clearing site
 
 ## Verification and limits
 
-Run `npm run check` and `npm run test:rooms` from this folder. See the [studio tools guide](docs/studio-tools.md), [desktop and mobile screenshots](../docs/local-screen-check.md), [workflow checks](../docs/browser-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Screenshots show the local implementation. Hosted GPU rental, public account feeds and access to proprietary models are outside this browser build.
+Run `npm run check` and `npm run test:rooms` from `browser-studio/`. See the [studio tools guide](docs/studio-tools.md), [desktop and mobile screenshots](../docs/local-screen-check.md), [workflow checks](../docs/browser-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Screenshots show the local implementation. Hosted GPU rental, public account feeds and access to proprietary models are outside this browser build.
 
 The example reel uses sample media from the local [Fuobe](https://github.com/workingprototype/Fuobe) project checkout. See the [upstream notice](../licenses/Fuobe-MIT.txt). Example media illustrate the editor. Use your own cleared material when publishing projects.

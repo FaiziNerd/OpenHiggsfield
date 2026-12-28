@@ -4,7 +4,9 @@
 
 **Ship the useful browser experience on GitHub Pages.** Keep projects usable without a GPU or account. When a step needs compute, show the supported engines for that step, the files that would leave the machine, and any cost before starting it. The four choices here are browser, local models, Colab and provider keys. A person may mix them within a project.
 
-**OpenHiggsfield.** The current Fuobe-based branch needs a local server. Keep its API, project storage and workers there. Reuse the earlier `old-joined` static shell at `b8717d86` for a Pages client after reconciling project formats. Publish the catalog, shot plan, camera preview, local media and export controls there first. Review [the local notebook](../notebooks/OpenHiggsfield-Colab.ipynb) and [its test plan](run-on-google-colab.md) before adding workflows. Test a still, camera move, video take and edit through the same project. Keep face replacement out of managed Colab.
+**Browser studio.** The [static client](../browser-studio/README.md) opens projects in browser storage. It supports local media, shot planning, camera moves and exports. The optional [runner](../runtime/README.md) supports model checks and provider connections. For Google GPUs, download the [interactive notebook](../runtime/Studio-Colab.ipynb) and follow the [import steps](../runtime/README.md#google-gpu). This edition uses file transfer. Keep the notebook attended and review model terms and Colab restrictions.
+
+The separate Fuobe-derived Next.js studio keeps its API, project storage and workers on the server. Its experimental Colab connection and project format are outside this browser release.
 
 ## What the connection screen needs
 
