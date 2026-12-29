@@ -1,5 +1,7 @@
 # OpenHiggsfield browser studio
 
+[**Open the studio**](https://imagine-art.github.io/OpenHiggsfield/) · [Browse desktop and mobile screens](https://imagine-art.github.io/OpenHiggsfield/screen-guide/)
+
 Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Generative work requires a compatible model connection or a separate notebook session.
 
 ![Homepage with video previews, GPU setup and model choices](docs/screens/preview/home-1440.jpg)
@@ -19,7 +21,7 @@ The [optional local runner](runtime/README.md) reads available GPU or unified me
 Use Node.js 22.18 or later and npm. These commands open the preview pictured above. From an existing preview checkout, start at `cd browser-studio`.
 
 ```sh
-git clone --branch studio-preview-20261229 --single-branch https://github.com/imagine-art/OpenHiggsfield.git
+git clone https://github.com/imagine-art/OpenHiggsfield.git
 cd OpenHiggsfield
 cd browser-studio
 npm ci --ignore-scripts
@@ -50,6 +52,14 @@ Use **AI Influencer** to select a styling preset or start with your own photo. C
 - **Sources** accepts supported provider connections. Review provider pricing before generating.
 
 ![GPU setup with local runner and Google Colab options](docs/screens/preview/gpu-1440.jpg)
+
+## Edit a canvas together
+
+![Live Canvas with starting graph, connection and room code controls](docs/screens/preview/canvas-room-1440.jpg)
+
+In **Canvas → Work together**, open a blank room or start from a copy. Share the **Invite** link with a second tab in the same browser profile. Select **Join room** to edit the prompts, boxes and connections together. On a phone, use **Go to a box** and **Edit connections** to connect cards without dragging.
+
+Use **Save & exit** to keep your copy before everyone leaves. Attachments and results stay with each editor. An [optional local relay](browser-studio/docs/studio-tools.md#relay-and-verification) lets trusted collaborators use separate browser profiles. Anyone with the code and connection can edit.
 
 ## Keep and share work
 

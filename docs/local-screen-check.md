@@ -1,6 +1,6 @@
 # Static build screen check
 
-29 December 2026 · 51 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
+29 December 2026 · 52 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
 
 Chrome loaded the production build from a project subdirectory on a loopback server. The images show the first viewport at the listed CSS widths. The check flags empty pages, uncaught JavaScript exceptions and horizontal document overflow. It uses an empty browser profile without pairing or provider accounts. Empty, permission and setup states are expected. The captures do not verify all interactions, paid services, account-only screens or visual equivalence.
 
@@ -12,7 +12,7 @@ The Pages workflow also includes the guide under `screen-guide/`, with a button 
 
 ## Workflow checks and limits
 
-237 checks passed across 201 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
+243 checks passed across 207 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
 
 ### Hardware recommendation
 
@@ -51,6 +51,7 @@ node docs/check-screens.mjs '#/ai/video/reframe'
 | `#/reframe` | [1440](screens/preview/reframe-1440.jpg) | [390](screens/preview/reframe-390.jpg) | Rendered |
 | `#/editor` | [1440](screens/preview/editor-1440.jpg) | [390](screens/preview/editor-390.jpg) | Rendered |
 | `#/canvas` | [1440](screens/preview/canvas-1440.jpg) | [390](screens/preview/canvas-390.jpg) | Rendered |
+| `#/canvas/room` | [1440](screens/preview/canvas-room-1440.jpg) | [390](screens/preview/canvas-room-390.jpg) | Rendered |
 | `#/agent` | [1440](screens/preview/agent-1440.jpg) | [390](screens/preview/agent-390.jpg) | Rendered |
 | `#/upscale` | [1440](screens/preview/upscale-1440.jpg) | [390](screens/preview/upscale-390.jpg) | Rendered |
 | `#/layers` | [1440](screens/preview/layers-1440.jpg) | [390](screens/preview/layers-390.jpg) | Rendered |

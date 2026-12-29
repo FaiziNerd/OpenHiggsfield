@@ -14,7 +14,7 @@ The [current review](browser-review.md) covers image and video composers, mixed-
 
 ### Creation and navigation review, 29 December 2026
 
-The signed-out reference and the static production build were compared in Chrome at 1440 × 900 and 390 × 844. The current screen table covers 51 routes and states. The app uses different artwork, its own identity and actual provider connections. Account-only views, hosted offers and model quality remain unverified.
+The signed-out reference and the static production build were compared in Chrome at 1440 × 900 and 390 × 844. The current screen table covers 52 routes and states. The app uses different artwork, its own identity and actual provider connections. Account-only views, hosted offers and model quality remain unverified.
 
 | Public entry | Browser destination and behavior |
 |---|---|
@@ -40,7 +40,7 @@ Return       My generations → inspect take → save element / edit / export
 | Image `/ai-image` | Full background example, centered explanation and dark horizontal composer. Attachment on the left, model and aspect below, bright action at right. | Allow prompt, image or both according to model. Surface incompatible reference counts before submitting. Return variations to history. |
 | Video `/ai-video` | Similar composer with a duration chip between model and ratio. Large video sample behind. | Update duration, resolution, audio and frame slots when switching models. Do not discard an unsupported last frame without warning. |
 | Cinema Studio `/generate` | Separate workspace. Narrow left rail for home, generations, elements, favorites, community and searchable projects. Centered overlapping covers and composer placeholder. | Create project → choose references → compose hero still → motion → generate a take. Keep the still if motion fails. Loaded editor internals were not visible. |
-| Canvas `/canvas` | Dotted blue spatial background, floating cards, tabs for personal canvases and templates above a large sign-in area. | Let local users open a sample, duplicate a graph and supply input media. Shared boards require access checks. |
+| Canvas `/canvas` | Dotted blue spatial background, floating cards, tabs for personal canvases and templates above a large sign-in area. | Open a template, duplicate a graph or join Live Canvas at `#/canvas/room`. Trusted editors share graph edits and cursors in local tabs or through the optional loopback relay. Each editor keeps local media. Hosted teams and account permissions remain unavailable. |
 | Marketing Studio `/marketing-studio` | Magenta header, central input placeholder, templates/favorites/history controls. Search and category rail beside portrait example cards with small badges. | Choose a template → attach product → revise hook and presenter → review cost → save variants. Return to the same filtered list. |
 | Influencer `/ai-influencer` | Full-height subject with selectable example portraits overlaid, explanation and launch button left. | Create or select an authorized character, preview variations, send an approved reference to the motion tool. |
 | Popcorn `/storyboard-generator` | Centered storyboard launcher followed by a large demonstration area. | Expand a brief into ordered scene cards. Regenerate one card while holding the other characters and locations fixed. |

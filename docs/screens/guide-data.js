@@ -121,6 +121,12 @@ globalThis.screenGuide = [
   ],
   [
     "OpenHiggsfield",
+    "#/canvas/room",
+    "preview/canvas-room-1440.jpg",
+    "preview/canvas-room-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
     "#/agent",
     "preview/agent-1440.jpg",
     "preview/agent-390.jpg"

@@ -19,12 +19,17 @@ const timer = setTimeout(() => { relay.kill(); process.exit(1); }, 6000);
 const peers = [];
 try {
   await once(relay.stdout, 'data');
-  const a = new Y.Doc(), b = new Y.Doc();
-  for (const d of [a,b]) peers.push(new WebsocketProvider('ws://127.0.0.1:' + port, 'studio-00000000-0000-0000-0000-000000000000', d, { disableBc: true }));
-  a.getText('t').insert(0, 'hello');
-  for (let i = 0; i < 50 && !b.getText('t').length; i++) await wait(50);
-  assert.equal(b.getText('t').toString(), 'hello');
-  console.log('Relay sync passed.');
+  const script = new Y.Doc(), board = new Y.Doc();
+  for (const [prefix, a] of [['studio', script], ['canvas', board]]) {
+    const b = new Y.Doc();
+    for (const d of [a,b]) peers.push(new WebsocketProvider('ws://127.0.0.1:' + port, prefix + '-00000000-0000-0000-0000-000000000000', d, { disableBc: true }));
+    a.getText('t').insert(0, prefix);
+    for (let i = 0; i < 50 && !b.getText('t').length; i++) await wait(50);
+    assert.equal(b.getText('t').toString(), prefix);
+  }
+  assert.equal(script.getText('t').toString(), 'studio');
+  assert.equal(board.getText('t').toString(), 'canvas');
+  console.log('Relay sync and room separation passed.');
 } finally {
   for (const p of peers) { p.destroy(); p.awareness.destroy(); }
   relay.kill();

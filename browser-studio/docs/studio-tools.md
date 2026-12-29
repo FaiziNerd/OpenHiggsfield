@@ -9,14 +9,22 @@ Open `#/todo` for direct links. The registry tracks screen placeholders. An empt
 | Video → Edit | Local interpolation at 30, 48 or 60 fps and Rec. 709 to BT.2020 PQ conversion use [FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) 0.12.15 and its separately downloaded GPL core 0.12.10. The loader checks SHA-256 against the npm release. Use short clips. HDR uses H.264 High 10 and cannot recover lost detail. |
 | Audio → Translate | An explicit paid submission uses [ElevenLabs dubbing](https://elevenlabs.io/docs/api-reference/dubbing/create-project). The app polls the [language target](https://elevenlabs.io/docs/api-reference/dubbing/language-targets/get-language-target), downloads the lossless track and remuxes locally. Picture timing stays intact. Voice matching depends on provider eligibility. Check provider history before resubmitting. |
 | Cinema → Write together | [Yjs](https://github.com/yjs/yjs) 13.6.33 and [y-websocket](https://github.com/yjs/y-websocket) 3.0.0 synchronize titles and shot text in the same browser. Save a copy before the last participant leaves. Camera settings and files stay local. |
+| Canvas → Work together | At `#/canvas/room`, Yjs shares cursors, names, graph layout, prompts, notes, model choices and connections. Each editor controls their own files, generated results and runs. |
 | Contests | Collect entries and distribute one ballot code per judge before submissions close. Use one trusted browser and one tab. Names and totals appear after voting. Local state and the system clock are trusted. This is suitable for private judging only. |
 | Languages | Spanish and Arabic cover navigation and common labels. Arabic enables RTL. Further visible text can use the optional [on-device browser Translator](https://developer.chrome.com/docs/ai/translator-api). Browser support and language packs vary. Input values remain unchanged. |
 
 ## Relay and verification
 
-Run `npm run rooms` for the optional [ws](https://github.com/websockets/ws) 8.23.4 relay on 127.0.0.1 port 1234. Connect other computers through a trusted SSH tunnel forwarding that port. Select **Use local relay** on both devices. The room code grants edit access. Keep the relay private. It stores no project history.
+Run `npm run rooms` for the optional [ws](https://github.com/websockets/ws) 8.23.4 relay on 127.0.0.1 port 1234. Connect other computers through a trusted SSH tunnel forwarding that port. Serve the app over HTTP on localhost. Select **Use local relay** in Cinema or **Local relay** in Canvas on both devices. The room code grants edit access. Keep the relay private. It stores no project history.
 
 Run `npm run check` and `npm run test:rooms` from browser-studio. Tests simulate ComfyUI and paid API responses. GPU training, portrait quality and paid dubbing require separate verification. The browser smoke test used a synthetic 24 fps clip, real FFmpeg core files, two local tabs and the Arabic language switch.
+
+## Live Canvas
+
+1. Open **Work together** in Canvas. The people icon in an existing graph starts from that graph. Choose a display name, connection and starting copy, then select **Start room**.
+2. Open **Invite** and copy the link or code. **Local tabs** works in the same browser profile on the same origin. To share across profiles, start the optional relay above and choose it on each computer. Opening a link leaves the visitor in the lobby until they select **Join room**.
+3. Use **Go to a box** to center a card or **Show everything** to inspect the layout. Drag between ports or choose **Edit connections** and select the source for each input. Shared prompts and settings update while you type. Each editor supplies their own pictures. Check the wiring and model before running any box. Running a graph with a connected provider may upload inputs and incur charges.
+4. Select **Save & exit** to keep an independent local graph with your own files and results. Closing the last tab ends the session. Room links carry the code and connection hint only. Share them with trusted collaborators.
 
 ## Storyboards, motion and campaigns
 

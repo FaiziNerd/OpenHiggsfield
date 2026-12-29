@@ -12,6 +12,12 @@ Chrome at 1440 and 390 pixels verified the dedicated motion editor, storyboard p
 
 The browser also understands the fragment routes `#/ai-image`, `#/ai-video`, `#/ai-influencer`, `#/image-editing`, `#/generate`, `#/marketing-studio`, `#/ai-motion-design` and `#/storyboard-generator`. See [studio tools](../browser-studio/docs/studio-tools.md) for output formats, storage and limitations.
 
+## Live Canvas
+
+The public Canvas guide describes simultaneous editing. The browser studio uses its own Yjs room at `#/canvas/room`. Chrome opened a saved template at 1440 × 900 and joined the room through an invite at 390 × 844. Two tabs synchronized without a WebSocket connection. Separate profiles repeated the check through the local relay. Editors saw each other's cursors, edited the name and prompt concurrently, added a note and saved distinct copies. The phone copy survived reload, later edits stayed separate and the starting canvas remained unchanged.
+
+Graph tests also cover simultaneous rewiring, cycles, deleted boxes, private media and model replies. An editor must confirm a run in a shared room. No live model was invoked. This check used one computer. There is no hosted room history, account access control or shared media storage.
+
 ## Creation and import checks
 
 The production build ran from a project subdirectory under Chrome at 1440 × 900 and 390 × 844. The public image editor showed a centered group of four overlapping pictures. The video editor exposed a left input panel and a three-step guide. The signed-out asset and editing pages showed only a shell during the comparison. Signed-in layouts and model output equivalence remain unverified.
@@ -25,7 +31,7 @@ The production build ran from a project subdirectory under Chrome at 1440 × 900
 | Open Image | An example filled the prompt. A portrait aspect produced an 864 × 1152 request in the simulated local workflow. |
 | Make a new edit | Reordered pictures, a clip, a sound track, the edit name, a vertical shape and two fades survived reload. Playback advanced the playhead. |
 
-Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 201 Vitest tests in 38 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
+Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 207 Vitest tests in 39 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
 
 ## Reframe
 
@@ -112,6 +118,7 @@ These earlier local renders predate the GPU and Community changes. See the [curr
 | `#/ai-influencer-studio?mode=photo` | Pass | Pass |
 | `#/editor` | Pass | Pass |
 | `#/canvas` | Pass | Pass |
+| `#/canvas/room` | Pass | Pass |
 | `#/agent` | Pass | Pass |
 | `#/upscale` | Pass | Pass |
 | `#/layers` | Pass | Pass |
