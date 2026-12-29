@@ -18,7 +18,7 @@ test('New voice is ready on a fresh install and returns the saved WAV to the sel
   const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
   const page = render(<AudioPage path={[]} query={new URLSearchParams({ edit: edit.id, model: 'kokoro-82m' })} />);
   expect(isOn('browser-voice')).toBe(true);
-  expect(screen.getByText(/US English only/).textContent).toMatch(/117 MB/);
+  expect(screen.getByText(/US English only/).textContent).toMatch(/124 MB/);
   expect(speak).not.toHaveBeenCalled();
   fireEvent.click(screen.getByLabelText(/Voice: Heart/));
   fireEvent.click(screen.getByText(/Michael/));

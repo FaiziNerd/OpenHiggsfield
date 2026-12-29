@@ -33,7 +33,7 @@ function Box({ node, kind, state, onChange, onRemove, onRun, onGrab, onStartLine
         <select className="input" aria-label="Speed" value={node.data.speed ?? '1'} onChange={e => set({ speed: e.target.value })}>
           {browserSpeech.extras[0]!.values.map(value => <option key={value} value={value}>{value}× speed</option>)}
         </select>
-        <small className="dim">Kokoro · English · Up to 117 MB on first use</small>
+        <small className="dim">Kokoro · English · Up to 124 MB on first use</small>
       </>}
       {node.type === 'level' && <>
         <select className="input" aria-label="Target peak" value={node.data.peak ?? '-3'} onChange={e => set({ peak: e.target.value })}>

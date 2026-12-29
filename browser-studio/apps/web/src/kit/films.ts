@@ -9,25 +9,25 @@ export interface Film {
 /** Original planning exercises. Bundled clips are visual references only. */
 export const FILMS: Film[] = [
   {
-    id: 'after-the-storm', title: 'After the Storm', cover: 'reel-sand-storm-1024', move: 'arc-left',
+    id: 'after-the-storm', title: 'After the Storm', cover: 'amber-dunes', move: 'arc-left',
     description: 'A traveller crosses the dunes looking for the source of a light that only appears at dusk.',
     look: 'Copper dunes, ochre silk, high desert light and fine film grain.',
     shots: ['A traveller in an ochre dress climbs a ridge above a sea of dunes.', 'Wind whips her scarf past the lens as a distant light flickers on.', 'She shields her eyes and the light resolves into a ship on the sand.']
   },
   {
-    id: 'five-minutes', title: 'Five Minutes Late', cover: 'motion-action-run', move: 'tracking',
+    id: 'five-minutes', title: 'Five Minutes Late', cover: 'after-hours', move: 'tracking',
     description: 'The best man has the rings, a city to cross and five minutes left.',
     look: 'Bright autumn colours, high noon, a crisp black tuxedo and a slightly frantic pace.',
     shots: ['A man in a tuxedo checks the time at an empty tram stop.', 'He sprints down a tree-lined avenue, brushing yellow leaves from his jacket.', 'Two gold rings glint in his open palm as a door swings wide.']
   },
   {
-    id: 'low-tide', title: 'Low Tide', cover: 'app-burning-sunset', move: 'dolly-out',
+    id: 'low-tide', title: 'Low Tide', cover: 'ember-tide', move: 'dolly-out',
     description: 'A letter washes ashore at the very place it was written thirty years ago.',
     look: 'Hazy light, warm shadows and distant clouds against the evening sea.',
     shots: ['A lone figure waits on a darkening beach.', 'Foam rolls back from an old glass bottle on the sand.', 'Salt-stained hands unfold a letter and uncover a familiar signature.']
   },
   {
-    id: 'two-strangers', title: 'Two Strangers', cover: 'genjutsu-couple-1024', move: 'dolly-in',
+    id: 'two-strangers', title: 'Two Strangers', cover: 'night-crossing', move: 'dolly-in',
     description: 'Two people on the last train discover they have been drawing the same place.',
     look: 'Rain on glass, reflections in the city at night and soft backlight.',
     shots: ['The last two passengers sit opposite each other as streetlights flicker past.', 'Their sketchbooks slide to the floor when the train stops.', 'They hold the matching drawings side by side and smile.']

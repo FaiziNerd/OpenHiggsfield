@@ -13,14 +13,14 @@ import { modelLists, modelsOf } from '../../kit/studio.ts';
 import './home.css';
 
 const LAUNCH = [
-  ['Camera moves: action run', '#/motion?move=tracking', 'motion-action-run'],
-  ['AI Influencer: animate a portrait', '#/ai-influencer', 'app-comic-book'],
-  ['Cinema Studio: direct your film', '#/cinema', 'reel-sand-storm-1024'],
-  ['Bring your product to life', '#/studios/ads', 'rotation-1024'],
-  ['Storyboard Generator', '#/storyboard', 'app-burning-sunset'],
-  ['AI image editing and inpainting', '#/image-editing', 'reel-sand-storm-1024'],
-  ['Motion Design', '#/motion-design', 'rotation-1024'],
-  ['Create a cinematic video', '#/video', 'genjutsu-couple-1024'],
+  ['Camera moves · Night drive', '#/motion?move=tracking', 'after-hours'],
+  ['AI Influencer: animate a portrait', '#/ai-influencer', 'violet-gate'],
+  ['Cinema Studio: direct your film', '#/cinema', 'amber-dunes'],
+  ['Bring your product to life', '#/studios/ads', 'studio-arc'],
+  ['Storyboard Generator', '#/storyboard', 'ember-tide'],
+  ['AI image editing and inpainting', '#/image-editing', 'amber-dunes'],
+  ['Motion Design', '#/motion-design', 'studio-arc'],
+  ['Create a cinematic video', '#/video', 'night-crossing'],
 ] as const;
 const PORTALS = [
   { id: 'cinema', title: ['Direct it.', 'Shot by shot.'], about: 'Lock the cast, the lens and the light once. Every shot follows.', href: '#/cinema', scene: { world: 'car', mood: 'neon', seed: 0.4 }, move: 'tracking' }, { id: 'motion', title: ['A photo.', 'A real camera.'], about: 'Dolly, orbit and crane through any picture. No key, no upload.', href: '#/motion', scene: { world: 'temple', mood: 'golden', seed: 0.7 }, move: 'dolly-in' },
@@ -72,7 +72,7 @@ export default function Home() {
           <MakerMark name={m.maker || m.name} size={36} /><Badge>{m.output}</Badge><span><strong>{m.name}</strong><small>{m.maker || 'Open model'} · {m.output === 'video' ? 'Create video' : 'Generate images'}</small></span>
         </a>)}
       </section>
-      <Rail title="OpenHiggsfield MCP" href="#/mcp"><a className="model-feature" href="#/mcp"><video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src="./reel/app-burning-sunset.mp4" poster="./reel/app-burning-sunset.jpg"/><div><h3>Connect your AI assistant</h3><p className="dim">Explore available models and create directly from your chat.</p><span className="btn btn-soft">Set up MCP</span></div></a></Rail>
+      <Rail title="OpenHiggsfield MCP" href="#/mcp"><a className="model-feature" href="#/mcp"><video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src="./reel/ember-tide.mp4" poster="./reel/ember-tide.jpg"/><div><h3>Connect your AI assistant</h3><p className="dim">Explore available models and create directly from your chat.</p><span className="btn btn-soft">Set up MCP</span></div></a></Rail>
       {mine.length > 0 && <Rail title="Your latest" href="#/library"><Results list={mine} /></Rail>}
       <Rail title="What will you make?" about="Each studio asks a few questions and hands you a finished shot list." href="#/studios"><div className="grid grid-5 keep-2">{STUDIOS.slice(0, 5).map((s) => <Card key={s.id} href={`#/studios/${s.id}`} name={s.name} about={s.card} art={STUDIO_ART[s.id]!} action="Open" />)}</div></Rail>
       <section className="section banners">{[{ t: ['Move the camera', 'after the photo'], a: 'Works in this browser. Your picture never leaves it.', h: '#/motion', s: { world: 'ocean', mood: 'rose', seed: 0.33 }, m: 'crane-up' }, { t: ['Keep one face', 'through the film'], a: 'Save a person, place or thing once and call it with @.', h: '#/character', s: { world: 'portrait', mood: 'teal', seed: 0.66 }, m: 'arc-left' }].map((b) => <a key={b.h} href={b.h} className="banner"><Art name={b.a} scene={b.s as never} move={b.m} /><div><h2 className="display">{b.t[0]}<br />{b.t[1]}</h2><p>{b.a}</p></div></a>)}</section>

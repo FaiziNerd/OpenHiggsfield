@@ -58,8 +58,8 @@ function Composer({ path, query }: PageProps) {
       <p className="dim">From references to a finished video</p>
       <div className="grid grid-3 keep-1">{[
         ['Choose a reference', 'Pick a photo from your library or bring a clip to edit.', 'start-end', '#/assets', 'Open library'],
-        ['Direct the shot', 'Pair camera moves and choose how the scene unfolds.', 'motion-action-run', '#/motion', 'Try camera moves'],
-        ['Review and export', 'Trim the best take, add a soundtrack and export the cut.', 'reel-sand-storm-1024', '#/editing-room', 'Open Editing Room']
+        ['Direct the shot', 'Pair camera moves and choose how the scene unfolds.', 'after-hours', '#/motion', 'Try camera moves'],
+        ['Review and export', 'Trim the best take, add a soundtrack and export the cut.', 'amber-dunes', '#/editing-room', 'Open Editing Room']
       ].map(([title, about, cover, href, action], i) =>
         <a key={cover} href={href} className="how-card"><img alt="" src={`./reel/${cover}.jpg`} /><b>{i + 1}</b>
           <h3>{title}</h3><p>{about}</p><span>{action} ↗</span></a>)}

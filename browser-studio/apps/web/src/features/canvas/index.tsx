@@ -13,7 +13,7 @@ const CanvasRoom = lazy(() => import('./room.tsx'));
 const n = (type: string, x: number, y: number, data: Record<string, string> = {}): Omit<FlowNode, 'id'> & { id: string } => ({ id: newId('box'), type, x, y, data });
 const link = (a: FlowNode, b: FlowNode, input: string) => ({ id: newId('line'), from: a.id, to: b.id, input });
 const START: { name: string; about: string; build: () => Pick<Flow, 'nodes' | 'edges'> }[] = [
-  { name: 'Local voiceover', about: 'Script → English speech → level and fades. Kokoro · up to 117 MB', build: () => {
+  { name: 'Local voiceover', about: 'Script → English speech → level and fades. Kokoro · up to 124 MB', build: () => {
     const script = n('prompt', 40, 70, { text: 'Every winter, our neighbors build a tiny library from reclaimed wood.' });
     const voice = n('speech', 380, 70, { voice: 'af_heart', speed: '1' });
     const mix = n('level', 720, 70, { peak: '-3' });

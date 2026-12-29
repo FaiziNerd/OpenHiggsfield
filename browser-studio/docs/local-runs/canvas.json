@@ -1,9 +1,9 @@
 {
-  "model": "Kokoro-82M v1.0 ONNX q8f16",
+  "model": "Kokoro-82M v1.0 ONNX Q8",
   "licence": "Apache-2.0",
   "screen": "Canvas",
   "input": "Every winter, our neighbors build a tiny library from reclaimed wood.",
-  "seconds": 17.444,
+  "seconds": 8.374,
   "saved": [
     {
       "modelName": "Kokoro · Browser voice",
@@ -14,17 +14,17 @@
   ],
   "files": [
     "/__models/kokoro/cmudict.dict",
-    "/__models/kokoro/onnx/model_q8f16.onnx",
+    "/__models/kokoro/onnx/model_quantized.onnx",
     "/__models/kokoro/voices/af_heart.bin"
   ],
   "dimensions": {
-    "duration": 5.66,
+    "duration": 4.775,
     "sampleRate": 24000,
-    "peak": 0.707916259765625,
-    "rms": 0.07320693417842114
+    "peak": 0.7079378366470337,
+    "rms": 0.07164808203396804
   },
   "file": "canvas.wav",
-  "bytes": 271724,
-  "sha256": "fb0d955a12c8b4804b087f87a275232c6f9e0117604f5c261cfe13d27834b10a",
-  "captured": "2026-12-29T01:43:19.096Z"
+  "bytes": 229244,
+  "sha256": "842bb5b23af05ba099522d5c3fa289d84420524808be4284da41198db0d05706",
+  "captured": "2026-12-29T01:53:24.263Z"
 }

@@ -45,7 +45,7 @@ export function Header({ current }: { current: string }) {
       {open && <div className="mega-shade" onClick={() => setOpen(undefined)} />}
       {mobile && <nav className="drawer" aria-label="Menu">
         <button className="btn btn-soft" onClick={() => { setMobile(false); setSearch(true); }}><Search size={16}/>Search all tools</button>
-        <div className="drawer-tools">{[['Image','ai/image','headshot'],['Video','ai/video','motion-action-run'],['Edit image','image-editing','relight'],['AI Influencer','ai-influencer','older']].map(([name,href,cover]) =>
+        <div className="drawer-tools">{[['Image','ai/image','headshot'],['Video','ai/video','after-hours'],['Edit image','image-editing','relight'],['AI Influencer','ai-influencer','older']].map(([name,href,cover]) =>
           <a href={'#/' + href} key={name}><img src={'./reel/'+cover+'.jpg'} alt=""/><span>{name}</span></a>)}</div>
         {[...NAV.filter(n=>!['more','image','video'].includes(n.id)), { id:'studio-list',name:'All studios',href:'#/studios' },
           ...FEATURES.filter(f=>!f.hidden && !['image-editing','influencer','cinema'].includes(f.id) && !NAV.some(n=>n.id===f.id)).map(f=>({id:f.id,name:f.name,href:'#/'+f.id}))]

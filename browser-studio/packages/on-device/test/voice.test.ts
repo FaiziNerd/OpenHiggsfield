@@ -172,7 +172,11 @@ it('checks launcher files in place and falls back only for a missing file', asyn
   const { speechFiles } = await import('../src/voice/files.ts');
   const speech = speechFiles('af_heart', true);
   expect(speech.voice).toMatchObject({ localPath: '/__models/kokoro/voices/af_heart.bin' });
-  expect(speech.kokoro.files.wasm).toMatchObject({ localPath: '/__models/kokoro/onnx/model_q8f16.onnx' });
+  expect(speech.kokoro.files.wasm).toMatchObject({
+    localPath: '/__models/kokoro/onnx/model_quantized.onnx',
+    size: 92361116, sha256: 'fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478'
+  });
+  expect(speech.kokoro.files.webgpu).toBe(speech.kokoro.files.wasm);
   expect(speechFiles('af_heart').voice).not.toHaveProperty('localPath');
   const cache = { match: vi.fn(), put: vi.fn() };
   const load = vi.fn(async () => new Response('abc'));

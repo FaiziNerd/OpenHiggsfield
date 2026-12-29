@@ -14,7 +14,7 @@ const catalog=types.flatMap(id=>{
   const studio=STUDIOS.find(s=>s.id===id)!;
   return studio.formats.map(format=>({id:id+'/'+format.id,studio,format}));
 });
-const cards=['billboard','cover','rotation-1024','reel-sand-storm-1024','headshot','character-sheet','hair','game-intro','app-burning-sunset'];
+const cards=['billboard','cover','studio-arc','amber-dunes','headshot','character-sheet','hair','game-intro','ember-tide'];
 const first={product:'A weekend pottery class',message:'Make something with your hands',mood:'warm',buyer:'First-time makers',who:'A pottery teacher in a linen apron'};
 export function Campaign(){
   const [brief,write]=useKept('campaign.brief',first);

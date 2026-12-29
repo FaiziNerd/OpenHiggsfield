@@ -18,8 +18,8 @@ import './image.css';
 
 const IDEAS = [
   ['headshot', 'A naturally lit studio portrait with a soft grey backdrop, fine grain and crisp detail'],
-  ['reel-sand-storm-1024', 'A traveller walking between desert dunes at golden hour, filmed from far away'],
-  ['genjutsu-couple-1024', 'A couple meeting in a city at dusk, warm neon light reflected in their eyes'],
+  ['amber-dunes', 'A traveller walking between desert dunes at golden hour, filmed from far away'],
+  ['night-crossing', 'A couple meeting in a city at dusk, warm neon light reflected in their eyes'],
   ['product-shot', 'A beauty product on glass, dramatic sidelight, razor sharp lettering and a bold shadow'],
 ] as const;
 function StyleDialog({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
@@ -40,13 +40,14 @@ export default function ImagePage({ path, query }: PageProps) {
     <div className="image-top"><Trainer />{made.length ? <Button size="small" tone="line" onClick={() => setWall(!show)}><LayoutGrid size={13} />{show ? 'Back to start' : `View ${made.length}`}</Button> : <a className="btn btn-line" href="#/assets"><LayoutGrid size={14} />View</a>}</div>
     {show && made.length ? <div className="image-results"><div className="row between" style={{ marginBottom: 14 }}><h1 className="section-title">Your images</h1><Button size="small" tone="plain" onClick={() => setAll(!all)}>{all ? 'Only from this page' : 'Show all images'}</Button></div><Results list={made} /></div>
       : <div className="image-hero center">
-        {sprite ? <div className="row wrap">{['Purple lantern', 'Red mushroom', 'Silver compass'].map(idea =>
-          <button key={idea} type="button" className="chip" onClick={() => draft.setPrompt(idea)}>{idea}</button>)}</div>
-        : <div className="image-ideas">{IDEAS.map(([cover, idea]) =>
+        <div className="image-ideas">{(sprite ? [
+          ['new-angle', 'Red car'], ['ember-tide', 'Orange lighthouse'],
+          ['product-shot', 'Blue bottle'], ['violet-gate', 'Stone arch']
+        ] as const : IDEAS).map(([cover, idea]) =>
           <button key={cover} type="button" aria-label={`Use prompt · ${idea}`} title={idea} onClick={() => draft.setPrompt(idea)}>
             <img src={`./reel/${cover}.jpg`} alt="" />
-          </button>)}</div>}
-        <h1 className="display page-title">Start creating with<br /><span className="title-lime">{draft.model?.name ?? 'Image Studio'}</span></h1>
+          </button>)}</div>
+        <h1 className="display page-title">Make a picture with<br /><span className="title-lime">{draft.model?.name ?? 'Image Studio'}</span></h1>
         <p>{sprite ? pixelArt.about : 'Describe a scene, character or style, or choose an example above.'}</p>
       </div>}
     <div className="dock-place"><Dock draft={draft} before={!sprite && !draft.references.length ? <div><MediaButton accept="image" label="Draw on a picture" onPick={([m]) => setDraw(m)}><Pencil size={14} />Draw on a picture</MediaButton></div> : null} placeholder={sprite ? "Describe an object in up to 12 English words" : "Describe the picture"} onSend={send} extra={sprite ? <small className="dim">16 × 16 PNG</small> : look ? <span className="chip"><Palette size={14} /><button type="button" onClick={() => setChoosing(true)}>{look.name}</button><button type="button" aria-label="Remove style" onClick={() => setStyle('')}><X size={13} /></button></span> : <button type="button" className="chip" onClick={() => setChoosing(true)}><Palette size={14} />Style</button>} /></div>

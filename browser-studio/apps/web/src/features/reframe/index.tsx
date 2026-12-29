@@ -101,7 +101,7 @@ export default function Reframe({ query }: PageProps) {
     <section className="reframe-stage" aria-label="Preview">
       {source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
         <div className="reframe-example">
-          <img src="./reel/motion-action-run.jpg" alt="" />
+          <img src="./reel/after-hours.jpg" alt="" />
           <div style={{ aspectRatio: String(ratioOf(aspect)), width: `min(88cqw, ${88 * ratioOf(aspect)}cqh)` }}><Crop size={24} />{aspect}</div>
         </div>}
       <span className="small cut">{source ? source.name : 'Choose a video or image to start'}</span>

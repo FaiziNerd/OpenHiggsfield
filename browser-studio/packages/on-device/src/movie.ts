@@ -3,7 +3,7 @@
  * sound and the shared fallback were added here.
  */
 export interface Movie {
-  canvas: HTMLCanvasElement; seconds: number; fps?: number;
+  canvas: HTMLCanvasElement; seconds: number; fps?: number; bitrate?: number;
   /** Draws one moment. `t` runs from 0 to 1. */
   draw(t: number, seconds: number): void | Promise<void>;
   sound?: AudioBuffer | null; onProgress?: (fraction: number) => void; signal?: AbortSignal;
@@ -13,10 +13,10 @@ const breathe = () => new Promise<void>((resolve) => { const c = new MessageChan
 /** Video files need even sides. */
 export const movieSize = (aspect: number, long: number) => { const even = (v: number) => Math.max(2, Math.round(v / 2) * 2); return aspect >= 1 ? { width: even(long), height: even(long / aspect) } : { width: even(long * aspect), height: even(long) }; };
 
-async function videoSettings(width: number, height: number, fps: number) {
+async function videoSettings(width: number, height: number, fps: number, bitrate: number) {
   if (typeof VideoEncoder === 'undefined') return null;
   for (const codec of CODECS) {
-    const config: VideoEncoderConfig = { codec, width, height, bitrate: 10_000_000, framerate: fps, avc: { format: 'avc' } };
+    const config: VideoEncoderConfig = { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
     if ((await VideoEncoder.isConfigSupported(config).catch(() => null))?.supported) return config;
   }
   return null;
@@ -30,9 +30,9 @@ async function soundSettings(sound: AudioBuffer) {
   return null;
 }
 
-export async function writeMovie({ canvas, seconds, fps = 24, draw, sound, onProgress, signal }: Movie): Promise<Blob> {
+export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_000, draw, sound, onProgress, signal }: Movie): Promise<Blob> {
   const stop = () => { if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError'); };
-  const config = await videoSettings(canvas.width, canvas.height, fps); const audio = sound ? await soundSettings(sound) : null;
+  const config = await videoSettings(canvas.width, canvas.height, fps, bitrate); const audio = sound ? await soundSettings(sound) : null;
   if (!config || (sound && !audio)) return inRealTime({ canvas, seconds, fps, draw, ...(sound ? { sound } : {}), ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) });
   const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
   const target = new ArrayBufferTarget();

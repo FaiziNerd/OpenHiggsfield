@@ -116,14 +116,14 @@ export function Sample({ add }: { add: (source: { blob: Blob; name: string; kind
   async function open() {
     wait(true);
     try {
-      const res = await fetch('./reel/motion-action-run.mp4');
+      const res = await fetch('./reel/after-hours.mp4');
       if (!res.ok) throw new Error('Sample unavailable. Choose your own video.');
       await add({ blob: await res.blob(), name: 'Action run', kind: 'video' });
     } catch (e) { toast((e as Error).message, { bad: true }); }
     finally { wait(false); }
   }
   return <div className="moment-demo">
-    <img src="./reel/motion-action-run.jpg" alt="Running shot in a park" />
+    <img src="./reel/after-hours.jpg" alt="Camera drifting around a car" />
     <div><span>Demo · 2 edits</span><Button tone="lime" busy={loading} onClick={() => void open()}><Film size={14} />Use sample</Button></div>
   </div>;
 }

@@ -7,7 +7,7 @@ export const BOXES: BoxKind[] = [
   { type: 'image', name: 'Make image', about: 'An image model', inputs: [{ id: 'text', name: 'Prompt', port: 'text' }, { id: 'image', name: 'Reference', port: 'image' }], output: 'image' },
   { type: 'video', name: 'Make video', about: 'A video model', inputs: [{ id: 'text', name: 'Prompt', port: 'text' }, { id: 'image', name: 'Start frame', port: 'image' }], output: 'video' },
   { type: 'cutout', name: 'Remove background', about: 'Runs in this browser', inputs: [{ id: 'image', name: 'Picture', port: 'image' }], output: 'image' }, { type: 'enlarge', name: 'Enlarge', about: 'Runs in this browser', inputs: [{ id: 'image', name: 'Picture', port: 'image' }], output: 'image' },
-  { type: 'speech', name: 'Make speech', about: 'Kokoro · English · 117 MB', inputs: [{ id: 'text', name: 'Script', port: 'text' }], output: 'audio' },
+  { type: 'speech', name: 'Make speech', about: 'Kokoro · English · 124 MB', inputs: [{ id: 'text', name: 'Script', port: 'text' }], output: 'audio' },
   { type: 'level', name: 'Voice level', about: 'Adjust the peak and fade the edges', inputs: [{ id: 'audio', name: 'Speech', port: 'audio' }], output: 'audio' },
   { type: 'camera', name: 'Camera move', about: 'Moves through a photo, in this browser', inputs: [{ id: 'image', name: 'Picture', port: 'image' }], output: 'video' }, { type: 'note', name: 'Note', about: 'A reminder for yourself', inputs: [] },
 ];

@@ -10,9 +10,9 @@ export const covers: Record<string, string> = {
   '#/ai/image': 'headshot', '#/ai/video': 'video-scene', '#/ai-influencer': 'older',
   '#/ai/video/edit': 'video-restyle', '#/generate': 'start-end',
   '#/image': 'headshot', '#/image-editing': 'relight', '#/character': 'character-sheet', '#/layers': 'packshots', '#/upscale': 'repair',
-  '#/video': 'video-scene', '#/motion': 'motion-action-run', '#/effects': 'reel-sand-storm-1024', '#/video/recreate': 'video-face',
-  '#/cinema': 'start-end', '#/studios/anime': 'app-comic-book', '#/studios/ads': 'product-shot',
-  '#/studios/marketing': 'billboard', '#/studios/musical': 'soundscape', '#/studios/short-drama': 'genjutsu-couple-1024',
+  '#/video': 'video-scene', '#/motion': 'after-hours', '#/effects': 'amber-dunes', '#/video/recreate': 'video-face',
+  '#/cinema': 'start-end', '#/studios/anime': 'violet-gate', '#/studios/ads': 'product-shot',
+  '#/studios/marketing': 'billboard', '#/studios/musical': 'soundscape', '#/studios/short-drama': 'night-crossing',
   '#/studios/shorts': 'ugc', '#/editor': 'storyboard-sheet'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }

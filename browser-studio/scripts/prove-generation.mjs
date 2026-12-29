@@ -54,7 +54,7 @@ try {
     const status = await page.evaluate(async () => {
       const { origin, token } = window.__OPEN_STUDIO__;
       const { comfy, recommendation, installing, progress, models } = await fetch(origin + '/status', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
-      const urls = ['cmudict.dict', 'onnx/model_q8f16.onnx', 'voices/af_heart.bin'];
+      const urls = ['cmudict.dict', 'onnx/model_quantized.onnx', 'voices/af_heart.bin'];
       const audio = await Promise.all(urls.map(async file => [file, (await fetch('/__models/kokoro/' + file, { method: 'HEAD' })).status]));
       return { comfy, model: recommendation?.name, installed: recommendation?.installed, listed: models.includes('Z-Image Turbo'), installing, progress, audio };
     });
@@ -173,7 +173,7 @@ try {
       assert.equal(await page.getByPlaceholder('Random').inputValue(), '137');
     }
     assert.deepEqual(issues, []);
-    const report = { model: sprite ? 'Mini Pixel Art L-P1' : image ? 'Z-Image Turbo' : 'Kokoro-82M v1.0 ONNX q8f16', licence: sprite ? 'MIT' : 'Apache-2.0', screen: canvas ? 'Canvas' : image ? 'Image' : 'Audio',
+    const report = { model: sprite ? 'Mini Pixel Art L-P1' : image ? 'Z-Image Turbo' : 'Kokoro-82M v1.0 ONNX Q8', licence: sprite ? 'MIT' : 'Apache-2.0', screen: canvas ? 'Canvas' : image ? 'Image' : 'Audio',
       input, seconds, saved, files: [...files].sort(), dimensions, file, bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'), captured: new Date().toISOString() };
     await writeFile(output + name + '.json', JSON.stringify(report, null, 2) + '\n');

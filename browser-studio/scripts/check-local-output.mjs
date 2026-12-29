@@ -8,8 +8,8 @@ const name = process.argv[2];
 const models = {
   sprite: ['Image', 'Mini Pixel Art L-P1', 'MIT'],
   image: ['Image', 'Z-Image Turbo', 'Apache-2.0'],
-  speech: ['Audio', 'Kokoro-82M v1.0 ONNX q8f16', 'Apache-2.0'],
-  canvas: ['Canvas', 'Kokoro-82M v1.0 ONNX q8f16', 'Apache-2.0']
+  speech: ['Audio', 'Kokoro-82M v1.0 ONNX Q8', 'Apache-2.0'],
+  canvas: ['Canvas', 'Kokoro-82M v1.0 ONNX Q8', 'Apache-2.0']
 };
 if (!Object.hasOwn(models, name)) throw Error('Choose an evidence set from ' + Object.keys(models).join(', '));
 const read = file => readFile(new URL('../docs/local-runs/' + file, import.meta.url));
@@ -59,7 +59,7 @@ if (image) {
     await browser.close();
   }
 } else {
-  assert.deepEqual(report.files, ['cmudict.dict', 'onnx/model_q8f16.onnx', 'voices/af_heart.bin'].map(path => '/__models/kokoro/' + path));
+  assert.deepEqual(report.files, ['cmudict.dict', 'onnx/model_quantized.onnx', 'voices/af_heart.bin'].map(path => '/__models/kokoro/' + path));
   assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
   assert.equal(bytes.toString('ascii', 8, 16), 'WAVEfmt ');
   assert.equal(bytes.toString('ascii', 36, 40), 'data');

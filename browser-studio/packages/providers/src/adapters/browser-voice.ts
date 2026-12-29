@@ -4,7 +4,7 @@ const labels = { af_heart: 'Heart · Female', af_bella: 'Bella · Female', am_mi
 const speeds = ['0.75', '0.9', '1', '1.1', '1.25', '1.5'];
 export const browserSpeech: ModelSpec = {
   id: 'kokoro-82m', provider: 'browser-voice', name: 'Kokoro · Browser voice', maker: 'Hexgrad', output: 'audio',
-  about: 'US English only. Your text stays in this browser. First use downloads 117 MB, including the 86 MB model. Each new voice adds 0.5 MB.',
+  about: 'US English only. Your text stays in this browser. First use needs up to 124 MB, including the 92 MB model. Each new voice adds 0.5 MB.',
   promptKey: 'text', promptRequired: true, promptMax: 5000, slots: {},
   voice: { key: 'voice', values: Object.keys(labels), labels, initial: 'af_heart' },
   extras: [{ key: 'speed', label: 'Speed', numeric: true, values: speeds, initial: '1', labels: Object.fromEntries(speeds.map((s) => [s, s + '×'])) }],

@@ -15,7 +15,7 @@ const browserTools = [
   ['Edit a photo', 'Brush, remove or adjust a region', '#/image-editing', 'relight'],
   ['Edit a video', 'Cut, brighten and change perspective', '#/editing-room?tool=moments', 'video-restyle'],
   ['Make an animatic', 'Turn a story and your audio into video', '#/storyboard-generator?mode=animatic', 'storyboard-sheet'],
-  ['Design motion', 'Animate titles, logos and charts', '#/motion-design', 'app-burning-sunset']
+  ['Design motion', 'Animate titles, logos and charts', '#/motion-design', 'ember-tide']
 ] as const;
 type Page = 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud';
 
@@ -156,7 +156,7 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       </div>}
       {page === 'choose' && <>
         <a href={modelRoute(pixelArt)} onClick={close} className="btn btn-soft">Mini Pixel Art · 16 × 16 · 50 MB</a>
-        <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 117 MB</a>
+        <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 124 MB</a>
       </>}
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>

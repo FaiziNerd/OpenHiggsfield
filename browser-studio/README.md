@@ -12,7 +12,7 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 On a first visit the studio offers two choices. To return to them later, open **GPU** or **Sources**.
 
-- **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. **Make speech** opens Kokoro in Audio. The first speech job needs up to 117 MB.
+- **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. **Make speech** opens Kokoro in Audio. The first speech job needs up to 124 MB.
 - **Make pixel art** opens Mini Pixel Art in Image. Describe one object in up to 12 English words, then choose **Generate**. The first use needs up to 50 MB. This model draws a 16 × 16 PNG. The viewer enlarges the preview and preserves the original pixels in the download. See the [actual result](docs/local-runs/sprite.jpg), [PNG](docs/local-runs/sprite.png) and [run details](docs/local-runs/sprite.json).
 - **Choose a model** shows which supported local models are ready. The check reads the installed tools and files without generating.
 - **Use browser tools** opens local editors for photos, video, motion and storyboards. **Use the cloud** opens a separate Google Colab notebook for review. Availability and charges depend on your account.
@@ -87,7 +87,7 @@ Open **Canvas → Local voiceover**. Replace the example with a short English se
 
 To make an unedited line, open **Audio → Speech**. [Listen to the sample WAV](docs/local-runs/speech.wav) or view its [Audio screen](docs/local-runs/speech.jpg).
 
-The [completed local workflow](docs/local-runs/canvas.jpg) took 17.444 seconds on an M4 Pro. [Listen to its final WAV](docs/local-runs/canvas.wav) or [inspect the run](docs/local-runs/canvas.json).
+The [completed local workflow](docs/local-runs/canvas.jpg) took 8.374 seconds on an M4 Pro. [Listen to its final WAV](docs/local-runs/canvas.wav) or [inspect the run](docs/local-runs/canvas.json).
 
 The progress panel lists each step. Select a failed step, fix the input or connection and choose **Retry**. Unchanged earlier results saved in this browser can be reused. **Stop** interrupts speech and prevents later steps from starting. Check any external job before submitting again. [Workflow instructions and test coverage](docs/studio-tools.md#run-a-canvas).
 
@@ -109,4 +109,4 @@ Library and projects use local browser storage. Export work before clearing site
 
 Run `npm run check` and `npm run test:rooms` from `browser-studio/`. See the [studio tools guide](docs/studio-tools.md), [desktop and mobile screenshots](../docs/local-screen-check.md), [workflow checks](../docs/browser-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Screenshots show the local implementation. Hosted GPU rental, public account feeds and access to proprietary models are outside this browser build.
 
-The example reel uses sample media from the local [Fuobe](https://github.com/workingprototype/Fuobe) project checkout. See the [upstream notice](../licenses/Fuobe-MIT.txt). Example media illustrate the editor. Use your own cleared material when publishing projects.
+The studio draws its 58 example stills and six silent preview loops with its [procedural 3D renderer](packages/scenes/src/shader.ts). They illustrate the controls. See [scene settings and file hashes](docs/preview-media.json). Run `node scripts/render-previews.mjs --check` to verify the shipped files or `node scripts/render-previews.mjs preview-build` to rebuild the examples in a separate directory with Chrome. Encoded bytes can vary across browser versions.
