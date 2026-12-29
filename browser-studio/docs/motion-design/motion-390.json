@@ -1,0 +1,29 @@
+{
+  "savedVersions": 2,
+  "restoredLogo": true,
+  "exactPng": true,
+  "recoveredInvalidData": true,
+  "cancelledAndRetried": true,
+  "frames": 180,
+  "seconds": 6,
+  "fps": 30,
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "codec": "avc1.64001f",
+  "exactMovieDownload": true,
+  "bytes": 573856,
+  "maxMeanChannelDeltaByFrame": {
+    "0": 1,
+    "20": 1.27,
+    "59": 1.313,
+    "60": 0.859,
+    "70": 0.476,
+    "91": 0.57,
+    "119": 0.598,
+    "120": 1,
+    "133": 1.055,
+    "179": 1.094
+  }
+}

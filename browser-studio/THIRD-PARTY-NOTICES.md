@@ -40,6 +40,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @types/node 26.6.12 | MIT |
 | @types/wicg-file-system-access 2020.9.8 | MIT |
 | audiobuffer-to-wav 1.0.0 | MIT |
+| bezier-easing 3.2.0 | MIT |
 | embla-carousel 8.6.0 | MIT |
 | embla-carousel-react 8.6.0 | MIT |
 | embla-carousel-reactive-utils 8.6.0 | MIT |
@@ -47,6 +48,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | flatbuffers 25.9.23 | Apache-2.0 |
 | glfx 0.0.4 | MIT |
 | guid-typescript 1.0.9 | ISC |
+| idb-keyval 6.3.0 | Apache-2.0 |
 | isomorphic.js 0.2.5 | MIT |
 | lib0 0.2.121 | MIT |
 | long 5.3.2 | Apache-2.0 |

@@ -9,7 +9,7 @@ const destinations = new Map([
   ['ai/image/edit','image-editing'], ['ai-influencer-studio','influencer/studio'], ['ai/video/edit','video/edit'],
   ['ai/video/recreate','video/recreate'], ['supercomputer','agent'], ['academy','learn'], ['community/contests','contests'],
   ['anime-studio','studios/anime'], ['shorts-studio','studios/shorts'], ['faceless-studio','studios/faceless'], ['generate','cinema'], ['marketing-studio','studios/marketing'],
-  ['ai-motion-design','motion-design'], ['storyboard-generator','storyboard']
+  ['ai-motion-design','motion-design'], ['ai-motion-designer','motion-design'], ['storyboard-generator','storyboard']
 ]);
 export function parse(hash: string): Route { const [original = '', query = ''] = hash.split('?'); const path = destinations.get(original) ?? original; return { full: path, path: path.split('/').filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } }), query: new URLSearchParams(query) }; }
 export function useRoute(): Route { const hash = useSyncExternalStore((l) => { window.addEventListener('hashchange', l); return () => window.removeEventListener('hashchange', l); }, read); return useMemo(() => parse(hash), [hash]); }
