@@ -25,6 +25,19 @@ Choose **Edit a tracked or masked section** or open an existing **Linked timelin
 
 To keep the effects editable on another computer, choose **Edits → Share or import timeline → Save editable timeline**. See [Share or import projects](projects.md) to reopen the `.ohfedit` file.
 
+## Finish a linked timeline in another editor
+
+Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolve, Premiere Pro, Kdenlive or another tool. The download is a zip with the original files in `media/`, the timeline as `timeline.otio` ([OpenTimelineIO](https://opentimeline.io/)) and `timeline.xml` (Final Cut Pro 7 XML), and `captions.srt` when there are captions. Unzip everything, import one of the two timeline files and, if asked, point your editor to `media/`.
+
+| Carried over | Not carried over |
+| --- | --- |
+| Clip order, trims and timing at 30 frames per second | Framing: crop, pan and zoom |
+| Fades and dips to black, as transitions with handles | Slide, push, zoom and blur transitions, which become marked dissolves |
+| Clip sound and separate sounds on their own tracks | Moments, which leave a marker |
+| Volume and mute (volume in the XML only) | The look of titles, which become markers and `titles.srt` |
+
+WebP and AVIF pictures are saved as PNG. Premiere Pro cannot read WebM, so convert those files first. Multitrack projects use **Download project** instead. The originals together must be under 4 GB.
+
 ## Copy a linked timeline into a multitrack project
 
 Choose **Edits → All projects**. Next to your linked timeline, **Copy tracks** keeps simple cuts and sound tracks separate. If the timeline uses titles, captions, framing, transitions, linked sound or Moments, **Copy as one clip** renders the changes into a single clip. Use **Original timeline** in the copy to return to the editable source.

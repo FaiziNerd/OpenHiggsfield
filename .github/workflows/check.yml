@@ -80,6 +80,11 @@ jobs:
         env:
           SCREEN_BROWSER: chromium
         run: node scripts/check-backup.mjs
+      - name: Export a timeline for another editor
+        if: matrix.screen == 'desktop'
+        env:
+          SCREEN_BROWSER: chromium
+        run: node scripts/check-interchange.mjs
       - name: Save screenshots
         if: always()
         uses: actions/upload-artifact@v4

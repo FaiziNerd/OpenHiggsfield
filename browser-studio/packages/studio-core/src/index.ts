@@ -18,3 +18,4 @@ export * from './drawing.ts';
 export { exportEditBundle, readEditBundle } from './edit-bundle.ts';
 export * from './moments.ts';
 export { createBackup, readBackup, storageHealth, protectStorage, DRAFT_STORES, type BackupSummary, type Restored, type RestoreMode, type StorageHealth } from './backup.ts';
+export { interchange, FPS as INTERCHANGE_FPS, type Interchange, type InterchangeMedia } from './interchange.ts';
