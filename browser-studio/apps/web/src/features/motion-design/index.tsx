@@ -6,7 +6,8 @@ import { fileName, picture, save, toMedia, type Media } from '../../kit/media.ts
 import { ratioOf } from '../../kit/local.ts';
 import { Results, useMade } from '../../kit/results.tsx';
 import { first, paint, type Design } from './paint.ts';
-import { draft, dropVersion, frames, history, initial, issue, keepVersion, locate, saveDraft, scene, startOf, templates, type Composition, type Scene, type Version } from './project.ts';
+import { newerDraft } from '../../kit/shared-draft.ts';
+import { designDraft, dropVersion, frames, history, initial, issue, keepVersion, locate, scene, startOf, templates, type Composition, type Scene, type Version } from './project.ts';
 import { Layers, Timing } from './controls.tsx';
 import './style.css';
 
@@ -27,6 +28,7 @@ const previousDesign = () => {
 };
 export default function MotionDesign() {
   const [project, update] = useState(() => initial(previousDesign() ?? first));
+  const [shared] = useState(designDraft);
   const [ready, open] = useState(false);
   const [versions, list] = useState<Version[]>([]);
   const [warning, warn] = useState('');
@@ -67,7 +69,8 @@ export default function MotionDesign() {
   }
   useEffect(() => {
     let here = true;
-    void Promise.all([draft(), history()]).then(([p, saved]) => {
+    const stop = shared.follow(p => { play(false); update(p); });
+    void Promise.all([shared.load(), history()]).then(([p, saved]) => {
       if (!here) return;
       const project = p ?? initial(previousDesign() ?? first);
       restore(project); list(saved);
@@ -75,12 +78,12 @@ export default function MotionDesign() {
     }).catch(() => {
       if (here) warn('The saved designs could not be opened. Check storage and reload before editing.');
     }).finally(() => { if (here) open(true); });
-    return () => { here = false; active.current?.abort(); };
-  }, []);
+    return () => { here = false; stop(); active.current?.abort(); };
+  }, [shared]);
   useEffect(() => {
     if (!ready || warning) return;
-    void saveDraft(project).catch(() => warn('The draft could not be saved on this device. Free space or save a render before leaving.'));
-  }, [project,ready,warning]);
+    void shared.save(project).then(saved => { if (!saved) toast(newerDraft, { bad: true }); }).catch(() => warn('The draft could not be saved on this device. Free space or save a render before leaving.'));
+  }, [project,ready,warning,shared]);
   useEffect(() => {
     const marks = new Set(project.scenes.flatMap(d => d.mark ? [d.mark.blob] : []));
     let cancelled = false;
