@@ -1,12 +1,32 @@
-# OpenHiggsfield browser studio
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/studio-dark.webp">
+    <img src="docs/brand/studio-light.webp" width="100%" alt="OpenHiggsfield">
+  </picture>
+</h1>
 
-[**Open the studio**](https://imagine-art.github.io/OpenHiggsfield/) · [Browse desktop and mobile screens](https://imagine-art.github.io/OpenHiggsfield/screen-guide/)
+<p align="center">Plan shots, edit photos and cut video in ImagineArt’s open-source browser studio.</p>
 
-Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Pixel art and English speech run in this browser. Other generative tools require a compatible model connection or a separate notebook session.
+<p align="center">
+  <a href="https://github.com/imagine-art/OpenHiggsfield/actions/workflows/pages.yml"><img alt="Pages build" src="https://img.shields.io/github/actions/workflow/status/imagine-art/OpenHiggsfield/pages.yml?branch=main&amp;label=pages%20build"></a>
+  <a href="https://github.com/imagine-art/OpenHiggsfield/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/imagine-art/OpenHiggsfield?color=d1fe17"></a>
+  <a href="LICENSE"><img alt="Apache 2.0 licence" src="https://img.shields.io/badge/licence-Apache_2.0-d1fe17"></a>
+  <a href="https://discord.gg/ETFn9MzWvG"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&amp;logoColor=white"></a>
+</p>
 
-![Homepage with video previews, GPU setup and model choices](docs/screens/preview/home-1440.jpg)
+<p align="center">
+  <strong><a href="https://imagine-art.github.io/OpenHiggsfield/">Open the studio</a> &nbsp; · &nbsp; <a href="https://github.com/imagine-art/OpenHiggsfield/releases/latest">Download</a> &nbsp; · &nbsp; <a href="docs/">Docs</a></strong>
+</p>
 
-**Search the screens.** Open [the offline guide](docs/screens/guide.html) from your checkout to compare desktop and phone views. On the packaged site, open `screen-guide/` to jump straight into a screen.
+[![Editing Room with a sample car clip and controls for colour, focus and camera motion](docs/screens/preview/editing-room-tool-moments-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments)
+
+## What you can make
+
+| [![Film references in Cinema Studio](docs/screens/preview/cinema-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/cinema) | [![Camera path and strength controls beside a still](docs/screens/preview/motion-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion) |
+| --- | --- |
+| [**Short films**](https://imagine-art.github.io/OpenHiggsfield/#/cinema) · Plan a scene shot by shot. | [**Moving photos**](https://imagine-art.github.io/OpenHiggsfield/#/motion) · Add a slow push into a still. |
+| [![A portrait crop over a wide video frame](docs/screens/preview/reframe-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/reframe) | [![Title and animation controls in Motion Design](docs/screens/preview/motion-design-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) |
+| [**Vertical clips**](https://imagine-art.github.io/OpenHiggsfield/#/reframe) · Crop a wide shot for a phone. | [**Animated titles**](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) · Make a title or logo move. |
 
 ## Choose a model or start in the browser
 
