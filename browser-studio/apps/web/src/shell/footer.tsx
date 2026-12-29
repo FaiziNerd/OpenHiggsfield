@@ -23,8 +23,8 @@ export function Footer() {
             ]}/>
           </div>
           <div>
-            <Group title="Video models" links={makers('video',12).map(m=>[m.name, m.href])}/>
-            <Group title="Image models" links={makers('image',8).map(m=>[m.name, m.href])}/>
+            <Group title="Video models" links={makers('video',12,true).map(m=>[m.name, m.href])}/>
+            <Group title="Image models" links={makers('image',8,true).map(m=>[m.name, m.href])}/>
           </div>
           <div>
             <Group title="Studios" links={[

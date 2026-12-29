@@ -19,7 +19,22 @@ export const covers: Record<string, string> = {
   '#/pricing': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }
-export const makers = (kind: 'image' | 'video', count: number): Link[] => { const seen = new Set<string>(); const out: ModelSpec[] = []; for (const m of modelsOf(kind)) { const key = m.maker || m.name; if (!seen.has(key)) { seen.add(key); out.push(m); } } return out.slice(0, count).map((m) => ({ name: m.name, about: m.maker, href: modelRoute(m) })); };
+export function makers(kind:'image'|'video', count:number, catalogueOnly=false): Link[] {
+  const list=modelsOf(kind);
+  // Paired models already have a setup entry. Avoid linking to another provider's
+  // variant of the same name from the public directory.
+  const paired=new Set(catalogueOnly?list.filter(m=>m.provider==='device').map(m=>m.name):[]);
+  const seen=new Set<string>();
+  const out:ModelSpec[]=[];
+  for(const m of list){
+    const key=m.maker||m.name;
+    if(seen.has(key)||paired.has(m.name))continue;
+    seen.add(key);
+    out.push(m);
+    if(out.length===count)break;
+  }
+  return out.map(m=>({name:m.name,about:m.maker,href:modelRoute(m)}));
+}
 export const studioLinks: Link[] = [{ name: 'Cinema Studio', href: '#/cinema', about: 'Direct a film shot by shot', art: { world: 'signal', mood: 'dusk', seed: 0.31 } }, ...STUDIOS.map((s) => ({ name: s.name, href: `#/studios/${s.id}`, about: s.card, art: STUDIO_ART[s.id]! })), { name: 'Editing Room', href: '#/editor', about: 'Cut, sound, titles', scene: 'Editing room stage' }];
 // Keep all working destinations available when the compact header is open.
 studioLinks.splice(7,0,studioLinks.pop()!);
