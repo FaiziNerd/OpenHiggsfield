@@ -87,6 +87,8 @@ Open **Canvas → Local voiceover**. Replace the example with a short English se
 
 To make an unedited line, open **Audio → Speech**. [Listen to the sample WAV](docs/local-runs/speech.wav) or view its [Audio screen](docs/local-runs/speech.jpg).
 
+The [completed local workflow](docs/local-runs/canvas.jpg) took 17.444 seconds on an M4 Pro. [Listen to its final WAV](docs/local-runs/canvas.wav) or [inspect the run](docs/local-runs/canvas.json).
+
 The progress panel lists each step. Select a failed step, fix the input or connection and choose **Retry**. Unchanged earlier results saved in this browser can be reused. **Stop** interrupts speech and prevents later steps from starting. Check any external job before submitting again. [Workflow instructions and test coverage](docs/studio-tools.md#run-a-canvas).
 
 ## Edit a canvas together

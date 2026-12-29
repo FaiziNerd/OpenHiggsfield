@@ -2,7 +2,7 @@ import { fetchVerified, withModel } from '../vendor/massless/model-runtime.js';
 import { withModel as localModel } from '../vendor/pixel/model-runtime.js';
 import { readDictionary, sentences } from './english.ts';
 import { speechFiles, voices } from './files.ts';
-import { speakLine, wave } from './kokoro.ts';
+import { speakPhrases, wave } from './kokoro.ts';
 
 let words: Map<string, string> | undefined;
 const progress = (fraction: number, label: string) => self.postMessage({ status: label.startsWith('Downloading') ? `${label} · ${Math.round(fraction * 100)}%` : label });
@@ -18,9 +18,9 @@ self.onmessage = async ({ data }: MessageEvent<{ text: string; voice: string; sp
     const parts = [];
     for (const [i, line] of lines.entries()) {
       const run = data.localFiles ? localModel : withModel;
-      parts.push(await run(kokoro, (entry) => {
+      parts.push(...await run(kokoro, (entry) => {
         progress(0, `Speaking · ${i + 1} of ${lines.length}`);
-        return speakLine(entry, line, voice, data.speed);
+        return speakPhrases(entry, line, voice, data.speed, () => progress(0, 'Retrying shorter phrases'));
       }, progress));
     }
     self.postMessage({ blob: wave(parts) });

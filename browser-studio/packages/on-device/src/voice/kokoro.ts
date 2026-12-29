@@ -30,6 +30,10 @@ export function wave(parts: Int16Array<ArrayBuffer>[]) {
   return new Blob([header, ...pcm], { type: 'audio/wav' });
 }
 
+class InvalidWaveform extends Error {
+  constructor() { super('The voice made no usable sound. Try a shorter phrase or another voice.'); }
+}
+
 export async function speakLine({ ort, session }: ModelSession, line: string, voice: Float32Array, speed: number) {
   const ids = tokens(line);
   // Kokoro's 510 style rows correspond to lengths 1..510, before padding.
@@ -42,11 +46,32 @@ export async function speakLine({ ort, session }: ModelSession, line: string, vo
   const output = await session.run(inputs);
   try {
     const samples = output[session.outputNames[0]!]!.data;
-    if (!samples.every(Number.isFinite) || !samples.some((v) => Math.abs(v) > 0.001)) throw new Error('The voice made no usable sound.');
+    if (!samples.every(Number.isFinite) || !samples.some((v) => Math.abs(v) > 0.001)) throw new InvalidWaveform();
     return Int16Array.from(samples, (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767));
   } finally {
     for (const t of Object.values(output)) t.dispose();
     for (const t of Object.values(inputs)) t.dispose();
+  }
+}
+
+/** Some q8f16 inputs return a silent or non-finite waveform. Retry only those
+ * lines, at most twice per branch. Never discard a word or save partial speech. */
+export async function speakPhrases(entry: ModelSession, line: string, voice: Float32Array,
+  speed: number, retry: () => void, remaining = 2): Promise<Int16Array<ArrayBuffer>[]> {
+  try {
+    return [await speakLine(entry, line, voice, speed)];
+  } catch (error) {
+    if (!(error instanceof InvalidWaveform) || !remaining) throw error;
+    const points = [...line.matchAll(/ /g)].map(match => match.index);
+    const punctuation = points.filter(at => /[,;:]/.test(line[at - 1] ?? ''));
+    const choices = punctuation.length ? punctuation : points;
+    if (!choices.length) throw error;
+    const distance = (at: number) => Math.abs(at - line.length / 2);
+    const split = choices.reduce((a, b) => distance(a) < distance(b) ? a : b);
+    retry();
+    const first = await speakPhrases(entry, line.slice(0, split), voice, speed, retry, remaining - 1);
+    const last = await speakPhrases(entry, line.slice(split + 1), voice, speed, retry, remaining - 1);
+    return [...first, ...last];
   }
 }
 

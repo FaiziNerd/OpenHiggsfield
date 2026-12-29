@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { speak } from '../src/voice/client.ts';
 import { normalize, readDictionary, sentences } from '../src/voice/english.ts';
 import { kokoro, voices } from '../src/voice/files.ts';
-import { speakLine, tokens, wave } from '../src/voice/kokoro.ts';
+import { speakLine, speakPhrases, tokens, wave } from '../src/voice/kokoro.ts';
 import { fetchVerified } from '../src/vendor/massless/model-runtime.js';
 
 const words = readDictionary(`hello HH AH0 L OW1
@@ -83,6 +83,29 @@ it('selects the style by unpadded length, forwards speed and rejects silent or i
   expect(await line()).toEqual(Int16Array.of(-32767, 0, 32767));
   output.data.fill(0); await expect(line()).rejects.toThrow(/no usable sound/);
   output.data.set([1, NaN]); await expect(line()).rejects.toThrow(/no usable sound/);
+});
+
+it('retries a bad waveform at punctuation, preserves each phrase and fails if a part stays silent', async () => {
+  class Tensor {
+    data: Float32Array;
+    constructor(_type: string, data: Float32Array | BigInt64Array) { this.data = data as Float32Array; }
+    dispose() {}
+  }
+  const calls: number[][] = [];
+  const result = [NaN, .5, .25];
+  const run = vi.fn(async (input: Record<string, Tensor>) => {
+    calls.push(Array.from(input.input_ids!.data, Number));
+    return { waveform: new Tensor('float32', Float32Array.of(result.shift() ?? 0)) };
+  });
+  const entry = { ort: { Tensor }, session: { outputNames: ['waveform'], run }, backend: 'wasm' as const };
+  const retry = vi.fn();
+  const voice = new Float32Array(510 * 256);
+  const line = 'həlˈO, wˈɜɹld ɡɹˈin.';
+  const parts = await speakPhrases(entry, line, voice, 1, retry);
+  expect(parts.map(part => part[0])).toEqual([16384, 8192]);
+  expect(calls).toEqual([line, 'həlˈO,', 'wˈɜɹld ɡɹˈin.'].map(part => Array.from(tokens(part), Number)));
+  expect(retry).toHaveBeenCalledOnce();
+  await expect(speakPhrases(entry, line, voice, 1, retry)).rejects.toThrow(/no usable sound/);
 });
 
 it('writes 24 kHz mono PCM with a short gap only between parts', async () => {
