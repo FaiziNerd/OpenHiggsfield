@@ -1,4 +1,4 @@
-import { addCreation, lengthOf, type Edit } from '@openhiggsfield/studio-core';
+import { addCreation, lengthOf, sourceIds, type Edit } from '@openhiggsfield/studio-core';
 import { ratioOf } from '../local.ts';
 import { fileName, save } from '../media.ts';
 import { drawFrame, mixSound, Pictures } from './film.ts';
@@ -71,15 +71,22 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
   canvas.width = ratio >= 1 ? 1920 : Math.round(1920 * ratio / 2) * 2;
   canvas.height = Math.round(canvas.width / ratio / 2) * 2;
   const own = new Pictures();
+  own.exporting = true;
   try {
     const { writeMovie } = await import('@openhiggsfield/on-device');
     const sound = await mixSound(edit, total);
     if (signal.aborted) return;
     const blob = await writeMovie({ canvas, seconds: total,
       draw: (_, s) => drawFrame(canvas, edit, Math.min(s, total - 0.001), own, true),
-      sound, onProgress: progress, signal });
+      // Opus carries its encoder delay in the MP4. Browsers without support
+      // still use the existing AAC or real-time recording fallback.
+      sound, preferOpus: true, onProgress: progress, signal });
     if (signal.aborted) return;
-    await addCreation(blob, { kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room' });
+    await addCreation(blob, {
+      kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room', editId: edit.id,
+      aspect: edit.aspect, duration: String(Math.round(total * 1000) / 1000),
+      sourceIds: sourceIds(...[...edit.clips, ...edit.sounds].map(clip => clip.assetId)),
+    });
     save(blob, fileName(edit.name, blob.type));
   } finally { own.dispose(); }
 }

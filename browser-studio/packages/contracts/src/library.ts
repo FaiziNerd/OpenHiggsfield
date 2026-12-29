@@ -23,6 +23,8 @@ export interface Creation {
   collection?: string;
   description?: string;
   sourceIds?: string[];
+  /** Local link back to the editable timeline, if one exists. */
+  editId?: string;
   aspect?: string;
   seed?: number;
   resolution?: string;

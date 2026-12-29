@@ -4,12 +4,36 @@ import { paintFramed } from '../framing.tsx';
 import { asset, clipAt, clipVolume, type Clip, type Edit, type TransitionKind } from '@openhiggsfield/studio-core';
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
+  exporting = false;
   layer?: HTMLCanvasElement; frame = 0;
   effects?: EffectPass;
   warn?: (message: string) => void;
   private videos = new Map<string, Promise<HTMLVideoElement | undefined>>(); private sounds = new Map<string, Promise<HTMLAudioElement | undefined>>(); private images = new Map<string, Promise<ImageBitmap | undefined>>(); private urls: string[] = [];
   private async link(id: string) { const blob = await asset(id); if (!blob) return undefined; const url = URL.createObjectURL(blob); this.urls.push(url); return url; }
-  video(c: Clip) { let v = this.videos.get(c.id); if (!v) { v = this.link(c.assetId).then((url) => { if (!url) return undefined; const el = document.createElement('video'); el.playsInline = true; el.preload = 'auto'; el.src = url; return new Promise<HTMLVideoElement | undefined>((r) => { el.onloadeddata = () => r(el); el.onerror = () => r(undefined); }); }); this.videos.set(c.id, v); } return v; }
+  video(c: Clip) {
+    let video = this.videos.get(c.id);
+    if (!video) {
+      video = this.link(c.assetId).then(url => {
+        if (!url) return undefined;
+        const el = document.createElement('video');
+        el.playsInline = true;
+        el.preload = 'auto';
+        return new Promise<HTMLVideoElement | undefined>(resolve => {
+          const done = (ok: boolean) => {
+            clearTimeout(timer);
+            el.onloadeddata = el.onerror = null;
+            resolve(ok ? el : undefined);
+          };
+          const timer = setTimeout(() => done(false), 15000);
+          el.onloadeddata = () => done(true);
+          el.onerror = () => done(false);
+          el.src = url;
+        });
+      });
+      this.videos.set(c.id, video);
+    }
+    return video;
+  }
   image(c: Clip) { let i = this.images.get(c.assetId); if (!i) { i = asset(c.assetId).then((b) => (b ? createImageBitmap(b).catch(() => undefined) : undefined)); this.images.set(c.assetId, i); } return i; }
   private sound(c: Clip) { let s = this.sounds.get(c.id); if (!s) { s = this.link(c.assetId).then((url) => { if (!url) return undefined; const el = new Audio(url); el.preload = 'auto'; return el; }); this.sounds.set(c.id, s); } return s; }
   /** Keeps players in step while the film runs. */
@@ -18,19 +42,47 @@ export class Pictures {
     for (const [i, c] of e.clips.entries()) if (c.kind === 'video' && t > c.start - 1.5 && t < c.start + c.length + 0.5) follow(this.video(c), c, clipVolume(e, i, t)); if (!mixedSounds) for (const c of e.sounds) follow(this.sound(c), c);
   }
   async pauseAll() { for (const p of [...this.videos.values(), ...this.sounds.values()]) (await p)?.pause(); }
-  dispose() { this.effects?.dispose(); this.effects = undefined; void this.pauseAll(); for (const u of this.urls) URL.revokeObjectURL(u); this.urls = []; this.videos.clear(); this.sounds.clear(); this.images.clear(); }
+  dispose() {
+    this.frame++;
+    this.effects?.dispose();
+    this.effects = undefined;
+    void this.pauseAll();
+    for (const u of this.urls) URL.revokeObjectURL(u);
+    for (const image of this.images.values()) void image.then(bitmap => bitmap?.close());
+    this.urls = [];
+    this.videos.clear();
+    this.sounds.clear();
+    this.images.clear();
+  }
 }
-const seekTo = (v: HTMLVideoElement, t: number) => new Promise<void>((resolve) => { if (Math.abs(v.currentTime - t) < 0.012 && v.readyState >= 2) return resolve(); const timer = setTimeout(done, 3000); function done() { clearTimeout(timer); v.removeEventListener('seeked', done); resolve(); } v.addEventListener('seeked', done); v.currentTime = Math.min(t, Math.max(0, v.duration - 0.03)); });
+const seekTo = (v: HTMLVideoElement, t: number) => new Promise<boolean>(resolve => {
+  const time = Math.min(t, Math.max(0, v.duration - 0.03));
+  if (!v.seeking && Math.abs(v.currentTime - time) < 0.012 && v.readyState >= 2) return resolve(true);
+  function done(ok: boolean) {
+    clearTimeout(timer);
+    v.removeEventListener('seeked', seeked);
+    resolve(ok);
+  }
+  const seeked = () => done(true);
+  const timer = setTimeout(() => done(false), 3000);
+  v.addEventListener('seeked', seeked);
+  v.currentTime = time;
+});
 type Context = CanvasRenderingContext2D;
 type Paint = (g: Context) => void;
 async function picture(c: Clip | undefined, t: number, pictures: Pictures, exact: boolean): Promise<Paint> {
   let source: CanvasImageSource | undefined; let w = 0; let h = 0;
   if (c?.kind === 'video') {
     const v = await pictures.video(c);
-    if (v) { if (exact) await seekTo(v, c.from + t - c.start); source = v; w = v.videoWidth; h = v.videoHeight; }
+    if (v) {
+      if (exact && !await seekTo(v, c.from + t - c.start) && pictures.exporting)
+        throw Error('A video frame did not load in time. Retry or replace ' + c.name + '.');
+      source = v; w = v.videoWidth; h = v.videoHeight;
+    }
   } else if (c) {
     const image = await pictures.image(c); if (image) { source = image; w = image.width; h = image.height; }
   }
+  if (c && pictures.exporting && (!source || !w || !h)) throw Error('Replace the missing or unreadable clip ' + c.name + ' before exporting.');
   return (g) => {
     const { width: W, height: H } = g.canvas; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     if (!source || !w) return;

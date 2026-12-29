@@ -1,0 +1,103 @@
+{
+  "info": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 84,
+    "duration": 3.5,
+    "codec": "avc1.640028",
+    "audio": "Opus",
+    "unchangedDownload": true,
+    "sourceCount": 3
+  },
+  "srt": "1\n00:00:00,250 --> 00:00:01,000\nFirst light\n",
+  "vtt": "WEBVTT\n\n00:00:00.250 --> 00:00:01.000\nFirst light\n",
+  "preview": {
+    "left": {
+      "rgb": [
+        167.496,
+        129.734,
+        93.072
+      ],
+      "chroma": 75.141,
+      "yellow": 0
+    },
+    "right": {
+      "rgb": [
+        98.77,
+        105.013,
+        90.648
+      ],
+      "chroma": 58.664,
+      "yellow": 0
+    },
+    "black": {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "chroma": 0,
+      "yellow": 0
+    },
+    "caption": {
+      "rgb": [
+        167.217,
+        129.751,
+        93.05
+      ],
+      "chroma": 74.884,
+      "yellow": 41
+    }
+  },
+  "frames": {
+    "one": {
+      "rgb": [
+        167.421,
+        129.712,
+        93.142
+      ],
+      "chroma": 75,
+      "yellow": 0
+    },
+    "two": {
+      "rgb": [
+        98.845,
+        105.084,
+        90.749
+      ],
+      "chroma": 58.609,
+      "yellow": 0
+    },
+    "gap": {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "chroma": 0,
+      "yellow": 0
+    },
+    "subtitle": {
+      "rgb": [
+        167.295,
+        129.859,
+        93.164
+      ],
+      "chroma": 74.861,
+      "yellow": 48
+    }
+  },
+  "colors": [
+    0.07500000000001705,
+    0.10099999999999909,
+    0,
+    0.11400000000000432
+  ],
+  "audio": {
+    "shift": 0,
+    "correlation": 0.9998948241783314,
+    "gain": 0.5009736736341482,
+    "leadingPeak": 2.0345869483764863e-34,
+    "trailingPeak": 2.0345887850864095e-34
+  }
+}

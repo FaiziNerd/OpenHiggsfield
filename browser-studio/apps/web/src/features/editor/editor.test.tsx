@@ -18,6 +18,17 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+test('a broken clip stops export before a blank replacement frame is written', async () => {
+  const pictures = new Pictures();
+  pictures.exporting = true;
+  const canvas = document.createElement('canvas');
+  const lost = addClip(newEdit(), { ...picture, assetId: 'asset_missing', name: 'Dunes' });
+  await expect(drawFrame(canvas, lost, 0, pictures, true)).rejects.toThrow('Dunes');
+  const missingVideo = addClip(newEdit(), { ...picture, kind: 'video', assetId: 'asset_gone', name: 'Sailboat' });
+  await expect(drawFrame(canvas, missingVideo, 0, pictures, true)).rejects.toThrow('Sailboat');
+  pictures.dispose();
+});
+
 test.each<TransitionKind>(['fade', 'black', 'left', 'right', 'up', 'down', 'slide', 'push', 'zoom', 'blur'])('draws %s and burns captions only inside the cue', async (kind) => {
   const e = setTransition(pair(), 0, kind, 1); e.captions = [{ id: 'a', start: 3.5, length: 0.5, text: 'Hello' }];
   const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.dataset.main = 'true';
