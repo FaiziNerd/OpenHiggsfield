@@ -29,10 +29,20 @@ export async function fetchVerified(file, label, progress) {
       /* fall through to a fresh download */
     }
   }
-  progress(0, `Downloading ${label}`);
+  // Reuse launcher files in place. Never cache a second local copy or trust unchecked bytes.
+  let local;
+  if (file.localPath?.startsWith('/__models/') && /^http:\/\/127\.0\.0\.1:\d+$/.test(self.location.origin)) {
+    progress(0, `Checking ${label}`);
+    const reply = await fetch(self.location.origin + file.localPath, {
+      credentials: 'omit', redirect: 'error', cache: 'no-store'
+    }).catch(() => undefined);
+    if (reply?.ok && !reply.headers.get('content-type')?.includes('text/html')) local = reply;
+  }
+  const action = local ? 'Reading' : 'Downloading';
+  progress(0, `${action} ${label}`);
   let res;
   try {
-    res = await fetch(url, { credentials: 'omit' });
+    res = local ?? await fetch(url, { credentials: 'omit' });
   } catch {
     throw new Error('Could not get this tool ready. Check your connection and try again.');
   }
@@ -54,13 +64,13 @@ export async function fetchVerified(file, label, progress) {
     got += value.length;
     if (got - last > 1 << 20 || got === file.size) {
       last = got;
-      progress(got / file.size, `Downloading ${label}`);
+      progress(got / file.size, `${action} ${label}`);
     }
   }
   if (got !== file.size || (await sha256(buf.buffer)) !== file.sha256) {
     throw new Error('Could not verify the download. Try again.');
   }
-  if (cache) {
+  if (cache && !local) {
     try {
       await cache.put(url, new Response(buf, { headers: { 'content-type': 'application/octet-stream' } }));
     } catch {

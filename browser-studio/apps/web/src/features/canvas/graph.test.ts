@@ -99,3 +99,16 @@ it('drops unsupported peer nodes, invalid positions and private field injections
   expect(a.current.get().nodes).toHaveLength(2);
   expect(a.current.get().nodes[1]).toMatchObject({ x: 0, data: {} });
 });
+
+it('shares speech settings without leaking a local run record or result', () => {
+  const { source } = abc();
+  const a = new CanvasGraph({ ...source, nodes: [
+    node('box_voice', 'speech', { voice: 'af_bella', speed: '1.25', runKey: 'private-word', result: 'private-file', runState: 'done' }),
+    node('box_mix', 'level', { peak: '-6', runNote: 'private-error' })
+  ] });
+  const b = new CanvasGraph();
+  sync(a, b);
+  expect(new TextDecoder().decode(Y.encodeStateAsUpdate(a.doc))).not.toContain('private-');
+  expect(b.copy().nodes.map(n => n.data)).toEqual([{ voice: 'af_bella', speed: '1.25' }, { peak: '-6' }]);
+  expect(a.copy().nodes[0]?.data.runKey).toBe('private-word');
+});

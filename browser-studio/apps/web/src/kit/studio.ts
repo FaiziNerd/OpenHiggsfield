@@ -14,7 +14,7 @@ const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...n
 export const contextOf = (id: string): ProviderContext => {
   if (id === browserSpeech.provider) return { key: '', url: '', speak: async (options) => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Could not load browser speech. Reload the page and try again.'); });
-    return kit.speak(options);
+    return kit.speak({ ...options, localFiles: Boolean(launcher) });
   } };
   const s = sources.get()[id];
   if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
@@ -66,11 +66,11 @@ export function fit(r: GenerateRequest): GenerateRequest {
   return r;
 }
 /** Starts a generation. Returns undefined when something is missing, after telling the user what. */
-export function run(request: GenerateRequest, from: string, options?: { id?: string; signal?: AbortSignal }): Promise<Creation> | undefined {
+export function run(request: GenerateRequest, from: string, options?: { id?: string; signal?: AbortSignal; onStatus?: (note: string) => void }): Promise<Creation> | undefined {
   const provider = providerById(request.model.provider); if (!provider) return undefined;
   request = fit(request); const lack = missing(request); if (lack) { toast(lack, { bad: true }); return undefined; }
   if (!isOn(provider.id)) { askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`); return undefined; }
-  return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal }, from, options?.id).then((c) => { if (c.status === 'failed') toast(c.error ?? 'That did not work.', { bad: true }); return c; });
+  return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal, onStatus: options?.onStatus }, from, options?.id).then((c) => { if (c.status === 'failed' && !options?.signal?.aborted) toast(c.error ?? 'That did not work.', { bad: true }); return c; });
 }
 export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
 

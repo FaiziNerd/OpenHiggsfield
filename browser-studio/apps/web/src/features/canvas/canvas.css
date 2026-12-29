@@ -48,3 +48,25 @@
   .canvas-names {visibility:hidden}
   .desk-empty {padding:20px}
 }
+.box-body {grid-template-columns:minmax(0,1fr)}
+.box-body audio {width:100%;height:38px}
+.port-audio {background:#efa6ff}
+.wire-audio {stroke:#efa6ff}
+.desk-progress {
+  position:absolute;bottom:12px;right:12px;width:min(300px,calc(100% - 24px));cursor:default;
+  background:#17191def;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 14px 32px #0005;
+  font-size:13px;overflow:hidden
+}
+.desk-summary {display:flex;justify-content:space-between;width:100%;padding:12px 14px;font-weight:600}
+.desk-summary span:last-child {color:var(--dim);font-weight:400}
+.desk-progress ol {max-height:min(34vh,280px);overflow:auto;padding:0 12px 4px;overscroll-behavior:contain}
+.desk-progress li {display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
+.desk-progress li>button:first-child {flex:1;padding:9px 2px;text-align:left;overflow-wrap:anywhere}
+.desk-progress small {display:block;color:var(--dim);margin-top:3px;line-height:1.35}
+.desk-progress li[data-state=failed] small {color:var(--bad)}
+.desk-progress li[data-state=done] small {color:var(--good)}
+.desk-progress li[data-state=running] small {color:var(--lime)}
+@media(max-width:620px) {
+  .desk-progress {bottom:66px;left:12px;width:calc(100% - 24px)}
+  .desk-progress ol {max-height:20dvh;touch-action:pan-y}
+}

@@ -49,3 +49,26 @@ export async function speakLine({ ort, session }: ModelSession, line: string, vo
     for (const t of Object.values(inputs)) t.dispose();
   }
 }
+
+/** Adjust a Kokoro 24 kHz PCM output in a separate buffer and soften the first and last 10 ms. */
+export async function levelSpeech(blob: Blob, db: number) {
+  if (!Number.isFinite(db) || db > 0 || db < -24) throw Error('Choose a peak between −24 and 0 dB.');
+  const bytes = await blob.arrayBuffer();
+  const header = new DataView(bytes);
+  if (bytes.byteLength < 50 || bytes.byteLength % 2 || header.getUint32(0) !== 0x52494646 ||
+      header.getUint32(8) !== 0x57415645 || header.getUint32(36) !== 0x64617461 ||
+      header.getUint16(20, true) !== 1 || header.getUint16(22, true) !== 1 ||
+      header.getUint32(24, true) !== rate || header.getUint16(34, true) !== 16 ||
+      header.getUint32(40, true) !== bytes.byteLength - 44) throw Error('Use a recording from Make speech.');
+  const samples = new Int16Array(bytes, 44);
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  if (!peak) throw Error('This recording is silent. Check the script, then run Make speech again.');
+  const gain = 32767 * 10 ** (db / 20) / peak;
+  const edge = Math.min(Math.floor(samples.length / 2), rate / 100);
+  for (let i = 0; i < samples.length; ++i) {
+    const fade = Math.min(edge, i, samples.length - i - 1) / edge;
+    samples[i] = Math.round(samples[i]! * gain * fade);
+  }
+  return wave([samples]);
+}

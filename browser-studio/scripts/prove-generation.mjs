@@ -1,0 +1,164 @@
+// Opt-in only. Use one mode at a time on a launcher with verified local model files.
+// The routine test suite and evidence checks never start a model.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { launch } from '../../runtime/launch.mjs';
+
+const mode = process.argv[2];
+if (!['--image', '--speech', '--canvas', '--inspect'].includes(mode) || !process.env.COMFYUI_DIR)
+  throw Error('Set COMFYUI_DIR to your shared ComfyUI folder and select --inspect, --image, --speech or --canvas.');
+process.env.STUDIO_NO_OPEN = '1';
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+const { url, stop } = await launch({ localPort: 0 });
+const name = mode.slice(2);
+const image = mode === '--image';
+const canvas = mode === '--canvas';
+const prompt = image ? 'A teal enamel kettle on a pale oak worktop, warm sunlight through a round window, quiet product photograph.' :
+  'The last train crossed the stone bridge just before sunrise.';
+const output = fileURLToPath(new URL('../docs/local-runs/', import.meta.url));
+let browser;
+try {
+  browser = await chromium.launch({ channel: process.env.SCREEN_BROWSER || 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(20000);
+  let sent = 0;
+  const files = new Set();
+  const issues = [];
+  page.on('pageerror', error => issues.push(error.message));
+  page.context().on('response', response => {
+    const { pathname } = new URL(response.url());
+    if (pathname.startsWith('/__models/kokoro/') && response.ok() && response.request().method() === 'GET') files.add(pathname);
+  });
+  await page.context().route('**/*', async route => {
+    const req = route.request();
+    const target = new URL(req.url());
+    const local = target.hostname === '127.0.0.1';
+    if (req.method() === 'POST' && image && local && target.pathname === '/generate') {
+      const body = req.postDataJSON();
+      if (sent === 0 && body.provider === 'comfyui' && body.model === 'Z-Image Turbo' && body.prompt === prompt && body.width === 512 && body.height === 512) {
+        ++sent;
+        return route.continue();
+      }
+    } else if (local && ['GET', 'HEAD', 'OPTIONS'].includes(req.method())) return route.continue();
+    else if (!image && mode !== '--inspect' && target.href.startsWith('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/') && req.method() === 'GET') return route.continue();
+    issues.push('Blocked ' + req.method() + ' ' + target.pathname);
+    return route.abort();
+  });
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.goto(url);
+  await button('Pick the best available model').click();
+  if (mode === '--inspect') {
+    const status = await page.evaluate(async () => {
+      const { origin, token } = window.__OPEN_STUDIO__;
+      const { comfy, recommendation, installing, progress, models } = await fetch(origin + '/status', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json());
+      const urls = ['cmudict.dict', 'onnx/model_q8f16.onnx', 'voices/af_heart.bin'];
+      const audio = await Promise.all(urls.map(async file => [file, (await fetch('/__models/kokoro/' + file, { method: 'HEAD' })).status]));
+      return { comfy, model: recommendation?.name, installed: recommendation?.installed, listed: models.includes('Z-Image Turbo'), installing, progress, audio };
+    });
+    console.log(status);
+    if (status.model === 'Z-Image Turbo' && status.comfy && !status.installing) {
+      await button('Make an image').click();
+      await button(status.installed ? 'Open Image' : 'Download model').waitFor();
+      assert.equal(await page.getByLabel('Pairing token').count(), 0);
+      await mkdir(output, { recursive: true });
+      await page.screenshot({ path: output + (status.installed ? 'launcher-ready.jpg' : 'launcher-check.jpg'), animations: 'disabled' });
+    }
+    assert.deepEqual(issues, []);
+  } else {
+    await mkdir(output, { recursive: true });
+    if (image) {
+      await button('Make an image').click();
+      await button('Open Image').waitFor();
+      await page.screenshot({ path: output + 'paired-image.jpg', animations: 'disabled' });
+      await button('Open Image').click();
+      await button('Model: Z-Image Turbo').waitFor();
+    } else if (canvas) {
+      await button('Close').click();
+      await page.goto(url + '#/canvas');
+      await page.getByRole('button', { name: /Local voiceover/ }).click();
+      await button('Run all').waitFor();
+    } else {
+      await button('Make speech').click();
+      await button('Model: Kokoro · Browser voice').waitFor();
+    }
+    const field = page.getByRole('textbox', { name: 'Prompt', exact: true });
+    const input = canvas ? await field.inputValue() : prompt;
+    if (!canvas) await field.fill(input);
+    const start = Date.now();
+    await button(canvas ? 'Run all' : 'Generate').click();
+    const ready = canvas ? page.getByText('3 of 3 complete', { exact: true }) : page.locator('article.made .made-open');
+    const failed = page.locator('article.made-failed, .desk-progress li[data-state="failed"]').first();
+    await ready.or(failed).first().waitFor({ timeout: 20 * 60 * 1000 });
+    if (await failed.count()) throw Error(await failed.innerText());
+    const seconds = (Date.now() - start) / 1000;
+    if (!canvas) await ready.click();
+    const media = canvas ? page.locator('article.box audio').last() : page.locator('.viewer-media ' + (image ? 'img' : 'audio'));
+    await media.waitFor();
+    const dimensions = await media.evaluate(async element => {
+      if (element instanceof HTMLImageElement) {
+        await element.decode();
+        const ctx = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }).getContext('2d');
+        ctx.drawImage(element, 0, 0, 64, 64);
+        const rgba = ctx.getImageData(0, 0, 64, 64).data;
+        const tones = new Set();
+        for (let i = 0; i < rgba.length; i += 4) tones.add(rgba[i] + rgba[i+1] + rgba[i+2]);
+        return { width: element.naturalWidth, height: element.naturalHeight, distinctTones: tones.size };
+      }
+      const mix = new OfflineAudioContext(1, 24000, 24000);
+      const audio = await mix.decodeAudioData(await (await fetch(element.src)).arrayBuffer());
+      const samples = audio.getChannelData(0);
+      let peak = 0, sum = 0;
+      for (const sample of samples) { peak = Math.max(peak, Math.abs(sample)); sum += sample ** 2; }
+      return { duration: audio.duration, sampleRate: audio.sampleRate, peak, rms: Math.sqrt(sum / samples.length) };
+    });
+    if (image) {
+      assert.equal(sent, 1);
+      assert.ok(dimensions.width === 512 && dimensions.height === 512 && dimensions.distinctTones > 20);
+    } else {
+      assert.ok(dimensions.duration > 1 && dimensions.peak > 0.01 && dimensions.rms > 0.001);
+      assert.equal(files.size, 3);
+      if (canvas) assert.ok(Math.abs(dimensions.peak - 10 ** (-3/20)) < 0.001);
+    }
+    await page.screenshot({ path: output + name + '.jpg', animations: 'disabled' });
+    const download = page.waitForEvent('download');
+    if (canvas) await page.getByRole('link', { name: 'Download WAV' }).last().click();
+    else await page.getByRole('dialog').getByRole('button', { name: 'Download' }).click();
+    const file = name + (image ? '.png' : '.wav');
+    await (await download).saveAs(output + file);
+    const bytes = await readFile(output + file);
+    assert.equal(bytes.toString('ascii', image ? 1 : 0, 4), image ? 'PNG' : 'RIFF');
+    await page.reload();
+    if (canvas) {
+      await page.getByText('3 of 3 complete', { exact: true }).waitFor();
+      await page.locator('article.box audio').last().waitFor();
+    }
+    await page.goto(url + '#/assets');
+    await page.locator('.library-item').getByRole('button', { name: 'Open ' + input.slice(0, 60), exact: true }).waitFor();
+    const saved = await page.evaluate(async input => {
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('openhiggsfield');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('creations').objectStore('creations').getAll();
+        req.onsuccess = () => resolve(req.result.filter(row => row.status === 'done' && row.prompt === input).map(({ modelName, kind, aspect, from }) => ({ modelName, kind, aspect, from })));
+        req.onerror = () => reject(req.error);
+      });
+    }, input);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].modelName, image ? 'Z-Image Turbo' : 'Kokoro · Browser voice');
+    assert.deepEqual(issues, []);
+    const report = { model: image ? 'Z-Image Turbo' : 'Kokoro-82M v1.0 ONNX q8f16', licence: 'Apache-2.0', screen: canvas ? 'Canvas' : image ? 'Image' : 'Audio',
+      input, seconds, saved, files: [...files].sort(), dimensions, file, bytes: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'), captured: new Date().toISOString() };
+    await writeFile(output + name + '.json', JSON.stringify(report, null, 2) + '\n');
+    console.log(report);
+  }
+} finally {
+  await browser?.close();
+  stop();
+}

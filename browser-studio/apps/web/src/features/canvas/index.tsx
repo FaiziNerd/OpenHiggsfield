@@ -13,6 +13,12 @@ const CanvasRoom = lazy(() => import('./room.tsx'));
 const n = (type: string, x: number, y: number, data: Record<string, string> = {}): Omit<FlowNode, 'id'> & { id: string } => ({ id: newId('box'), type, x, y, data });
 const link = (a: FlowNode, b: FlowNode, input: string) => ({ id: newId('line'), from: a.id, to: b.id, input });
 const START: { name: string; about: string; build: () => Pick<Flow, 'nodes' | 'edges'> }[] = [
+  { name: 'Local voiceover', about: 'Script → English speech → level and fades. Kokoro · up to 117 MB', build: () => {
+    const script = n('prompt', 40, 70, { text: 'Every winter, our neighbors build a tiny library from reclaimed wood.' });
+    const voice = n('speech', 380, 70, { voice: 'af_heart', speed: '1' });
+    const mix = n('level', 720, 70, { peak: '-3' });
+    return { nodes: [script, voice, mix], edges: [link(script, voice, 'text'), link(voice, mix, 'audio')] };
+  } },
   { name: 'Words to clip', about: 'Prompt, picture, then video', build: () => { const p = n('prompt', 40, 120, { text: 'A paper boat on a dark canal, one lantern on board' }); const i = n('image', 380, 60); const v = n('video', 740, 100); return { nodes: [p, i, v], edges: [link(p, i, 'text'), link(i, v, 'image'), link(p, v, 'text')] }; } },
   { name: 'Clean product picture', about: 'Cut out and enlarge. Free, in this browser', build: () => { const u = n('upload', 40, 120); const c = n('cutout', 380, 80); const e = n('enlarge', 720, 120); return { nodes: [u, c, e], edges: [link(u, c, 'image'), link(c, e, 'image')] }; } },
   { name: 'Photo with a moving camera', about: 'Two moves from one photo. Free', build: () => { const u = n('upload', 40, 160); const a = n('camera', 400, 40, { move: 'dolly-in' }); const b = n('camera', 400, 380, { move: 'arc-left' }); return { nodes: [u, a, b], edges: [link(u, a, 'image'), link(u, b, 'image')] }; } },

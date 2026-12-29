@@ -15,7 +15,10 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
   try {
     const signal = context.signal ? AbortSignal.any([context.signal, control.signal]) : control.signal;
     signal.throwIfAborted();
-    const results = await work({ ...context, signal, onStatus: (note) => void update({ status: 'running', note }), onAccepted: (handle) => void update({ handle, status: 'running' }) });
+    const results = await work({ ...context, signal, onStatus: (note) => {
+      context.onStatus?.(note);
+      void update({ status: 'running', note });
+    }, onAccepted: (handle) => void update({ handle, status: 'running' }) });
     if (!results.length) throw new PlainError(`${provider.name} finished without a result.`);
     const [first, ...others] = results; const { handle: _done, note: _note, ...rest } = now; now = rest; await update({ status: 'done', kind: first!.kind, assetId: await keep(first!.blob) });
     for (const other of others) await addCreation(other.blob, { ...rest, id: newId('made'), kind: other.kind, status: 'done', createdAt: Date.now() });

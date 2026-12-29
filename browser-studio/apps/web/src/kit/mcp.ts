@@ -1,6 +1,7 @@
 import { live, studioTool, type ToolArgs } from '@openhiggsfield/studio-core';
 import { connectedModels, makeMedia } from './assistant.ts';
 import { go } from './router.ts';
+import { launcher } from './launcher.ts';
 
 interface Settings { token: string; command: string; script: string; port: string }
 export const connection = live<Settings | undefined>(undefined);
@@ -28,6 +29,8 @@ async function execute(name: string, args: ToolArgs, signal: AbortSignal, expire
 
 /** Fetch a private SSE stream so the bridge ticket stays out of URLs and logs. */
 export async function connectPage() {
+  // The packaged launcher serves the model runner only. The MCP bridge lives on the source helper.
+  if (launcher) return;
   if (!['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol !== 'http:') return;
   // The local helper serves the app from the root. A static project subpath has no MCP endpoint.
   if (!import.meta.env.DEV && !['/', '/index.html'].includes(location.pathname)) return;

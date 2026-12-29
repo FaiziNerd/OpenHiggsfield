@@ -15,3 +15,4 @@ export { speak } from './voice/client.ts';
 export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Progress) {
   return runJob<SpeechLine[]>('transcribe', { samples }, { transfer: [samples.buffer], onProgress });
 }
+export { levelSpeech } from './voice/kokoro.ts';

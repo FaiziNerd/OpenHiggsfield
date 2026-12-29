@@ -1,4 +1,4 @@
-export interface FileSpec { url: string; size: number; sha256: string }
+export interface FileSpec { url: string; size: number; sha256: string; localPath?: string }
 type Progress = (fraction: number, label: string) => void;
 interface Tensor { data: Float32Array; dispose(): void }
 export interface ModelSession {

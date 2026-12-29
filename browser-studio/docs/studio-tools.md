@@ -48,6 +48,18 @@ The [glfx.js project by Evan Wallace](https://github.com/evanw/glfx.js) ships as
 
 Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL is required for effect rendering. Without it, remove the effects or use a compatible device to export. Processing many overlapping blur passes or long clips may be slow. These edits use existing pixels. They cannot reconstruct hidden geometry, estimate scene lighting, replace people or objects, or perform prompt-based changes.
 
+## Run a Canvas
+
+1. At `#/canvas`, choose **Local voiceover**. Replace the sample text with a short English script. Choose a voice and speed in **Make speech**, then a peak in **Voice level**.
+2. Select **Run all** to process the steps in order. On first use the browser needs up to 117 MB of model, voice, pronunciation and runtime files. With the launcher, the default voice can reuse the shared Kokoro files on this computer. The browser checks each file’s size and checksum. It can fetch missing files from the original sources.
+3. The progress panel shows each step. Select a step to bring its card into view. **Stop** interrupts the speech worker and stops future submissions. Some photo operations and already submitted server jobs can finish separately. Check their status before repeating a paid operation.
+4. If a step fails, fix the input or use **Edit connections** to reconnect it. Select **Retry** to continue that branch. The studio reuses unchanged inputs and successful results still saved in this browser. Missing results and changed inputs require rerunning their steps. Reopening an interrupted run never starts it automatically.
+5. The final step adjusts the peak and applies a 10 ms fade at both ends. Use **Download WAV** on either speech card or open Library to compare the recordings. Both files stay on this device.
+
+With Chrome and `playwright-core` available, run `npm run build` and `node scripts/check-canvas.mjs`. The offline check uses a known audio buffer to verify [failure](canvas/failed-link-390.jpg), [reconnection and retry](canvas/retry-complete-1440.jpg), saved state and two-tab editing at both widths. Run `npm run test:rooms` to test relay synchronization.
+
+For a separate launcher check, set `COMFYUI_DIR` to the ComfyUI installation and run `node scripts/prove-generation.mjs --inspect` after building. The check reads model availability and opens setup. [The setup screen on a paired computer before installation](local-runs/launcher-check.jpg) shows the proposed download. With verified files installed, use one of `--image`, `--speech` or `--canvas` in place of `--inspect` to run a real generation in Chrome. Each run saves the downloaded result, screenshot and measurements under `docs/local-runs`. These checks block external model downloads. Speech still needs access to the ONNX Runtime distribution.
+
 ## Live Canvas
 
 1. Open **Work together** in Canvas. The people icon in an existing graph starts from that graph. Choose a display name, connection and starting copy, then select **Start room**.

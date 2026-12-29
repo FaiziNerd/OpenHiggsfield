@@ -3,7 +3,7 @@ import { boxOf, canConnect, live, newId } from '@openhiggsfield/studio-core';
 import * as Y from 'yjs';
 import { editText } from '../../kit/live-text.ts';
 
-const settings = ['model', 'move', 'aspect', 'what'];
+const settings = ['model', 'move', 'aspect', 'what', 'voice', 'speed', 'peak'];
 const idOK = (s: unknown): s is string => typeof s === 'string' && /^(box|line)_[a-z0-9-]{1,64}$/i.test(s);
 const coord = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? Math.max(-100000, Math.min(v, 100000)) : 0;
 const socket = (edge: FlowEdge) => edge.to + '/' + edge.input;
@@ -61,7 +61,7 @@ export class CanvasGraph {
             else box.set(key, n.data[key]);
           }
         }
-        this.local.set(n.id, Object.fromEntries(Object.entries(n.data).filter(([k]) => ['assetId', 'result', 'answer'].includes(k))));
+        this.local.set(n.id, Object.fromEntries(Object.entries(n.data).filter(([k]) => ['assetId', 'result', 'answer', 'runKey', 'runState', 'runNote'].includes(k))));
       }
       for (const edge of prev.edges) if (!next.edges.some(e => e.id === edge.id)) this.wires.delete(socket(edge));
       for (const edge of next.edges) if (!prev.edges.includes(edge)) {

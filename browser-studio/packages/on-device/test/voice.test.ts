@@ -143,3 +143,44 @@ it('serializes speech, stops queued jobs immediately and terminates an active wo
   stop.abort(); await expect(third).rejects.toMatchObject({ name: 'AbortError' });
   expect(terminate).toHaveBeenCalledOnce();
 });
+
+it('checks launcher files in place and falls back only for a missing file', async () => {
+  vi.stubGlobal('self', { location: { origin: 'http://127.0.0.1:4002' } });
+  const { speechFiles } = await import('../src/voice/files.ts');
+  const speech = speechFiles('af_heart', true);
+  expect(speech.voice).toMatchObject({ localPath: '/__models/kokoro/voices/af_heart.bin' });
+  expect(speech.kokoro.files.wasm).toMatchObject({ localPath: '/__models/kokoro/onnx/model_q8f16.onnx' });
+  expect(speechFiles('af_heart').voice).not.toHaveProperty('localPath');
+  const cache = { match: vi.fn(), put: vi.fn() };
+  const load = vi.fn(async () => new Response('abc'));
+  vi.stubGlobal('fetch', load);
+  vi.stubGlobal('caches', { open: async () => cache });
+  const file = { ...speech.dictionary, size: 3, sha256: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' };
+  await fetchVerified(file, 'word list', vi.fn());
+  expect(load).toHaveBeenCalledExactlyOnceWith('http://127.0.0.1:4002/__models/kokoro/cmudict.dict', expect.objectContaining({
+    cache: 'no-store', credentials: 'omit', redirect: 'error'
+  }));
+  expect(cache.put).not.toHaveBeenCalled();
+  load.mockResolvedValueOnce(new Response('bad'));
+  await expect(fetchVerified(file, 'word list', vi.fn())).rejects.toThrow('verify');
+  expect(load).toHaveBeenCalledTimes(2);
+  load.mockResolvedValueOnce(new Response(null, { status: 404 }));
+  await fetchVerified(file, 'word list', vi.fn());
+  expect(load).toHaveBeenLastCalledWith(file.url, { credentials: 'omit' });
+  expect(cache.put).toHaveBeenCalledOnce();
+});
+
+it('sets a WAV peak without clipping or overwriting the original and applies short fades', async () => {
+  const { levelSpeech } = await import('../src/voice/kokoro.ts');
+  const raw = wave([new Int16Array(2400).fill(-1000)]);
+  const edited = await levelSpeech(raw, -6);
+  const pcm = new Int16Array(await edited.arrayBuffer(), 44);
+  expect(pcm.length).toBe(2400);
+  expect(pcm[0]).toBe(0);
+  expect(pcm.at(-1)).toBe(0);
+  expect(pcm[1200]).toBe(Math.round(-32767 * 10 ** (-6 / 20)));
+  expect(new Int16Array(await raw.arrayBuffer(), 44)[0]).toBe(-1000);
+  await expect(levelSpeech(new Blob(['wrong']), -6)).rejects.toThrow('Make speech');
+  await expect(levelSpeech(wave([new Int16Array(2400)]), -6)).rejects.toThrow('silent');
+  await expect(levelSpeech(raw, NaN)).rejects.toThrow('peak');
+});
