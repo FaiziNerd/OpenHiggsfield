@@ -8,6 +8,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Project | By | Licence | What |
 | --- | --- | --- | --- |
+| [PySceneDetect](https://github.com/Breakthrough/PySceneDetect/blob/50123cbf5b66b018e8f61220197b5d26dda68aba/scenedetect/detectors/content_detector.py) | Brandon Castellano | BSD-3-Clause | HSV frame score adapted to a browser canvas in packages/on-device/src/cuts.ts |
 | [OpenHeyGen](https://github.com/imagine-art/OpenHeyGen) | ImagineArt and contributors | Apache-2.0 | Podcast speaker and script parser in apps/web/src/features/audio/dialogue-script.ts |
 | [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) | AnticPan | MIT | Adapted text-to-sprite sampler in packages/on-device/src/vendor/pixel and first-use L-P1 model files. Uses the massless file checker and ONNX Runtime Web |
 | [massless](https://github.com/ChuckGPTX/massless) | Chuck Crawley | MIT | Depth-based camera moves, picture effects and the on-device picture models' worker, in packages/on-device/src/vendor/massless |
@@ -38,6 +39,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @types/dom-webcodecs 0.1.19 | MIT |
 | @types/node 26.6.12 | MIT |
 | @types/wicg-file-system-access 2020.9.8 | MIT |
+| audiobuffer-to-wav 1.0.0 | MIT |
 | embla-carousel 8.6.0 | MIT |
 | embla-carousel-react 8.6.0 | MIT |
 | embla-carousel-reactive-utils 8.6.0 | MIT |

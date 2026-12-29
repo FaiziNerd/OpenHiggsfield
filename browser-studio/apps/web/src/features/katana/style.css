@@ -1,0 +1,26 @@
+.match-cuts { max-width: 1180px; }
+.match-cuts header { max-width: 620px; padding: 24px 0 30px; }
+.match-cuts h1 { margin: 10px 0; }
+.match-cuts h2 { font-size: 18px; letter-spacing: -.035em; }
+.match-cuts fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 30px; min-width: 0; align-items: start; }
+.cut-source { min-width: 0; }
+.cut-source video, .cut-source .slot { width: 100%; min-height: 200px; max-height: 38dvh; background: #141416; border-radius: 16px; }
+.cut-source .cut { max-width: 66%; }
+.cut-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.cut-photos div { position: relative; min-width: 0; }
+.cut-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.cut-photos small, .cut-photos button { position: absolute; background: #000a; border-radius: 12px; }
+.cut-photos small { bottom: 4px; left: 4px; padding: 3px 7px; }
+.cut-photos button { right: 3px; top: 3px; width: 26px; height: 26px; }
+.cut-instructions { display: grid; place-items: center; gap: 14px; text-align: center; background: #151517; border-radius: 18px; padding: 48px 26px; }
+.cut-instructions p { max-width: 420px; }
+.cut-parts, .cut-settings > .stack { min-width: 0; }
+.cut-settings { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: 12px; align-items: center; }
+.cut-settings :is(video,img) { aspect-ratio: 16/9; width: 100%; background: #09090a; border-radius: 10px; object-fit: contain; }
+.cut-settings .input { max-width: 100%; min-width: 0; }
+.cut-parts .range { flex: 1; min-width: 122px; }
+.cut-parts article { padding: 16px; }
+.cut-progress { position: sticky; top: 62px; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: #19191c; }
+.cut-progress progress { accent-color: var(--lime); flex: 1; min-width: 10px; }
+@media(min-width:901px) { .cut-source { position: sticky; top: 86px; max-height: calc(100dvh - 96px); overflow-y: auto; } }
+@media(max-width:900px) { .match-cuts fieldset { grid-template-columns: minmax(0,1fr); gap: 22px; } .cut-settings { grid-template-columns: minmax(0,1fr); } .cut-progress { font-size: 13px; } }

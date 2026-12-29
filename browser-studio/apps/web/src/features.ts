@@ -24,6 +24,7 @@ export const FEATURES: Feature[] = [
   f('influencer', 'AI Influencer', 'Design a persona or animate an authorized portrait', 'app', () => import('./features/influencer/index.tsx')),
   f('reframe', 'Reframe', 'Crop, reposition and resize a clip or still for another screen', 'app', () => import('./features/reframe/index.tsx')),
   f('editor', 'Editing Room', 'Cut clips, add sound and titles, export', 'app', () => import('./features/editor/index.tsx')),
+  f('katana', 'Match cuts', 'Follow the timing of a reference video with your own pictures', 'app', () => import('./features/katana/index.tsx')),
   f('canvas', 'Canvas', 'Connect models like building blocks', 'app', () => import('./features/canvas/index.tsx')),
   f('agent', 'Agent', 'Say what you want and it does the steps', 'app', () => import('./features/agent/index.tsx')),
   f('upscale', 'Upscale', 'Bigger and sharper pictures', 'site', () => import('./features/upscale/index.tsx')),

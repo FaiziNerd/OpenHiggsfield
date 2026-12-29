@@ -1,0 +1,72 @@
+{
+  "info": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 144,
+    "duration": 6,
+    "codec": "avc1.640028",
+    "audio": "Opus",
+    "unchangedDownload": true,
+    "sourceCount": 0
+  },
+  "detected": 4,
+  "fixed": 1.5,
+  "manual": 5,
+  "errors": [
+    0.019000000000005457,
+    0.07099999999999795,
+    0.06499999999999773
+  ],
+  "sound": {
+    "correlation": 0.9999377239795884,
+    "level": 0.9958578664686804
+  },
+  "failedSegment": 2,
+  "preservedSegment": 3,
+  "timeline": [
+    {
+      "source": 0,
+      "name": "1 · last-bend.mp4",
+      "kind": "video",
+      "start": 0,
+      "from": 0,
+      "full": 6,
+      "length": 4,
+      "volume": 0
+    },
+    {
+      "source": 1,
+      "name": "2 · after-hours.jpg · camera",
+      "kind": "video",
+      "start": 4,
+      "from": 0,
+      "full": 1,
+      "length": 1,
+      "volume": 0
+    },
+    {
+      "source": 2,
+      "name": "3 · amber-dunes.jpg · camera",
+      "kind": "video",
+      "start": 5,
+      "from": 0,
+      "full": 1,
+      "length": 1,
+      "volume": 0
+    }
+  ],
+  "soundtrack": {
+    "source": 3,
+    "name": "Reference sound",
+    "kind": "audio",
+    "start": 0,
+    "from": 0,
+    "full": 6.0135,
+    "length": 6,
+    "volume": 1,
+    "follow": {
+      "delay": 0,
+      "shot": null
+    }
+  }
+}

@@ -19,6 +19,7 @@
     "@openhiggsfield/scenes": "*",
     "@openhiggsfield/studio-core": "*",
     "@openhiggsfield/ui": "*",
+    "audiobuffer-to-wav": "1.0.0",
     "embla-carousel-react": "8.6.0",
     "fflate": "0.8.4",
     "glfx": "0.0.4",
