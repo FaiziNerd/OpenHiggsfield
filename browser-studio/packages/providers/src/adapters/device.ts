@@ -10,6 +10,7 @@ export interface Device {
   recommendation: DeviceChoice | null;
   manualOptions?: DeviceChoice[];
   video?: VideoChoice;
+  desktop?: 'start' | 'install' | 'opening' | 'manual' | 'restart';
 }
 export interface VideoChoice {
   model: string; name: string; license: string; gb: number;
@@ -52,6 +53,11 @@ export async function inspectDevice(key: string, url = '', signal?: AbortSignal,
   const report = await videoRequest(context, 'inspect').catch(() => undefined);
   signal?.throwIfAborted();
   return isWan(report) ? { ...status, video: report } : status;
+}
+/** Only called by the launcher's explicit Start button. */
+export async function startDesktop(key: string, url: string, signal: AbortSignal) {
+  const next = await request({ key, url, signal }, '/start-comfy', {});
+  if (next?.desktop !== 'opening') throw Error('Open ComfyUI Desktop and check again.');
 }
 export function installModel(key: string, id: string, url = '', mode: 'automatic' | 'manual' | 'legacy' = 'automatic') {
   if (id === 'z-image') return request({ key, url }, '/install', { id });

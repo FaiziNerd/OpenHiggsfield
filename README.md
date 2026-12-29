@@ -20,7 +20,7 @@ On a first visit the studio offers two choices. To return to them later, open **
 
 ![Two choices for getting started on a phone](browser-studio/docs/setup/first-start-390.jpg)
 
-For local model generation, [download the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it, start [ComfyUI](https://github.com/Comfy-Org/desktop) and open **Start OpenHiggsfield**. The launcher includes its own runtime. It connects automatically on this computer. No model weights ship in the launcher. When a compatible image model is available for installation, check its size and licence before approving a download. See the [launcher guide](runtime/README.md) for requirements and troubleshooting.
+For local model generation, [download the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it and open **Start OpenHiggsfield**. Choose an image or video task. If prompted, choose **Start ComfyUI Desktop** and wait while the studio checks for models. If the separate app is missing, [install ComfyUI Desktop](https://www.comfy.org/download), complete its setup and restart the studio launcher. For a manual installation, open ComfyUI yourself and choose **Check again**. The launcher connects automatically on this computer. No model weights ship in the launcher. Check the download size and licence before approving a model. See the [launcher guide](runtime/README.md) for requirements and troubleshooting.
 
 ## Give a storyboard sound
 
@@ -80,6 +80,8 @@ Use **AI Influencer** to select a styling preset or start with your own photo. C
 Open **Video → Editing Room → Moments**. Try the sample or choose a video. Select a time range, add lighting or camera effects, and compare **Original** with **Edited**. Export the movie or share a portable timeline. On a phone, the controls sit below the preview.
 
 The [Moments tools](browser-studio/docs/studio-tools.md#edit-a-moment) use [glfx.js](https://github.com/evanw/glfx.js) under MIT for local WebGL processing. They adjust existing footage without a model download or provider account. Generative scene replacement requires other tools.
+
+Open **Video → Edit** for [local frame interpolation and 10-bit HDR](browser-studio/docs/studio-tools.md#relay-and-verification). **Audio → Translate → My recording** replaces a soundtrack locally. These tools work best with short MP4 files in Chrome. See the [tested exports](browser-studio/docs/exports/exports.json) and [media and dependency review](browser-studio/docs/asset-review.md).
 
 ## Run a workflow
 

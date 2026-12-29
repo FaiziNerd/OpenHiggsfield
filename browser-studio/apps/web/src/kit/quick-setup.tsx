@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
-import { browserSpeech, installModel, isTurbo, isWan, pixelArt, wan } from '@openhiggsfield/providers';
+import { browserSpeech, installModel, isTurbo, isWan, pixelArt, startDesktop, wan, type Device } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
@@ -19,11 +19,21 @@ const browserTools = [
 ] as const;
 type Page = 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud';
 
-function LocalLauncher() {
-  if (launcher) return <div className="starter-help">
-    <p>Open ComfyUI on this computer and check again. If you just installed it, restart the launcher so it can find your models.</p>
-    <a className="btn btn-lime" href="https://github.com/Comfy-Org/desktop" target="_blank" rel="noreferrer">Get ComfyUI Desktop <ArrowRight size={15} /></a>
-  </div>;
+function LocalLauncher({ desktop, busy, start }: { desktop?: Device['desktop']; busy: boolean; start: () => void }) {
+  if (launcher) {
+    if (desktop === 'opening') return <div className="row"><Spinner />Opening ComfyUI Desktop. We’ll check again automatically.</div>;
+    if (desktop === 'start') return <>
+      <p>ComfyUI Desktop runs models in a separate app on this computer.</p>
+      <Button tone="lime" busy={busy} onClick={start}>Start ComfyUI Desktop</Button>
+    </>;
+    if (desktop === 'restart') return <p>Close the studio launcher and open Start OpenHiggsfield again to find your installation.</p>;
+    if (desktop === 'manual') return <p>Open ComfyUI separately on this computer, then check again.</p>;
+    return <>
+      <p>{desktop === 'install' ? 'Install the separate ComfyUI Desktop app, finish its setup and restart the studio launcher.' :
+        'Open ComfyUI on this computer and check again. If you just installed it, restart the studio launcher.'}</p>
+      <a className="btn btn-lime" href="https://www.comfy.org/download" target="_blank" rel="noreferrer">Get ComfyUI Desktop <ArrowRight size={15} /></a>
+    </>;
+  }
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) return <p>For local generation, open the desktop launcher on your computer. On this device, choose a browser tool or use the cloud.</p>;
   return <div className="starter-help">
     <p>Download the launcher for your computer, unzip it and open <strong>Start OpenHiggsfield</strong>. The studio opens with your computer connected. Local generation also needs ComfyUI.</p>
@@ -36,8 +46,10 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   const [attempt, refresh] = useState(0);
   const [busy, wait] = useState(false);
   const [error, warn] = useState('');
+  const [opening, setOpening] = useState(false);
   useEffect(() => {
     let mounted = true;
+    const deadline = Date.now() + 90_000;
     let timer: ReturnType<typeof setTimeout>;
     const request = new AbortController();
     set(undefined);
@@ -46,13 +58,35 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       try {
         const result = await discover(goal, AbortSignal.any([request.signal, AbortSignal.timeout(8000)]));
         if (!mounted) return;
+        const desktop = launcher && result.status?.desktop;
+        if (!result.engine && (desktop === 'opening' || (opening && (desktop === 'start' || !desktop)))) {
+          if (Date.now() >= deadline) {
+            set(undefined);
+            warn('ComfyUI is taking longer than expected. Finish setup in its window, then check again.');
+            return;
+          }
+          if (result.status) set({ ...result, status:{ ...result.status, desktop:'opening' } });
+          timer = setTimeout(poll, 2000);
+          return;
+        }
         set(result);
         if (result.status?.installing) timer = setTimeout(poll, 1500);
       } catch { if (mounted) warn('The check took too long. Make sure the desktop app is running and try again.'); }
     };
     void poll();
     return () => { mounted = false; clearTimeout(timer); request.abort(); };
-  }, [goal, attempt]);
+  }, [goal, attempt, opening]);
+  async function start() {
+    if (!launcher || found?.status?.desktop !== 'start' || found.engine || busy) return;
+    wait(true);
+    warn('');
+    try {
+      await startDesktop(launcher.token, launcher.origin, AbortSignal.timeout(12000));
+      setOpening(true);
+      refresh(n => n + 1);
+    } catch { warn('Could not open ComfyUI Desktop. Start it separately and check again.'); }
+    finally { wait(false); }
+  }
   const selected = found && bestMatch(found.options);
   const status = found?.status;
   const recommendation = (!goal || goal.id === 'z-image') && isTurbo(status?.recommendation) ? status?.recommendation : undefined;
@@ -106,7 +140,7 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         <Button tone="lime" busy={busy} onClick={() => void install()}><Download size={16} />{status?.error ? 'Retry download' : 'Download model'}</Button>
       </> : noMatch && !canFilm && <>
         <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>
-        {!found.engine ? <LocalLauncher /> :
+        {!found.engine ? <LocalLauncher desktop={status?.desktop} busy={busy} start={() => void start()} /> :
           goal?.id === 'video' && film?.reason ? <p>{film.reason}</p> :
           status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
           (!goal || goal.id === 'z-image') && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
@@ -135,7 +169,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       })}
     </div>}
     {error && <p role="alert">{error}</p>}
-    {(found || error) && !found?.status?.installing && <Button size="small" tone="plain" disabled={busy} onClick={() => refresh(n => n + 1)}>Check again</Button>}
+    {(found || error) && !found?.status?.installing && (error || status?.desktop !== 'opening') &&
+      <Button size="small" tone="plain" disabled={busy} onClick={() => { setOpening(false); refresh(n => n + 1); }}>Check again</Button>}
   </section>;
 }
 

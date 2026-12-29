@@ -33,6 +33,8 @@ try {
     const errors = [];
     let stage = 'space';
     let requests = 0;
+    let desktop = 'install';
+    let launches = 0;
     let videoStage = 'missing';
     let videoDownloads = 0;
     const send = (route, json) => route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': base } });
@@ -53,11 +55,18 @@ try {
           const installed = stage === 'ready';
           return send(route, {
             memoryGB: 24, vramGB: 24, gpu: 'Test computer', diskGB: stage === 'space' ? 11 : 100,
-            comfy: true, installing: stage === 'busy' || videoStage === 'busy', progress: videoStage === 'busy' ? 42 : installed ? 100 : stage === 'busy' ? 61 : 0,
+            comfy: !desktop, desktop, installing: stage === 'busy' || videoStage === 'busy', progress: videoStage === 'busy' ? 42 : installed ? 100 : stage === 'busy' ? 61 : 0,
             models: installed ? [manual.name, choice.name] : [manual.name],
             recommendation: stage === 'space' ? null : { ...choice, installed }, manualOptions: [manual], reason: '',
             error: stage === 'failure' ? 'Failed verification.' : undefined
           });
+        }
+        if (url.pathname === '/start-comfy' && req.method() === 'POST') {
+          if (desktop !== 'start' || req.postData() !== '{}') errors.push('Unexpected launch request');
+          ++launches;
+          if (launches === 1) return send(route, { desktop:'manual' });
+          desktop = 'opening';
+          return send(route, { desktop });
         }
         if (url.pathname === '/install' && req.method() === 'POST') {
           if (req.postData() !== JSON.stringify({ id: 'z-image' })) errors.push('Unexpected installation request');
@@ -88,7 +97,35 @@ try {
     await take('first-start');
     await button('Pick the best available model').click();
     await button('Make an image').click();
+    const start = button('Start ComfyUI Desktop');
+    const install = page.getByRole('link',{name:'Get ComfyUI Desktop'});
+    assert.equal(await install.getAttribute('href'), 'https://www.comfy.org/download');
+    assert.equal(await start.count(), 0);
+    await take('desktop-download');
+    desktop = 'manual';
+    await button('Check again').click();
+    await page.getByText(/Open ComfyUI separately/).waitFor();
+    assert.equal(await start.count(), 0);
+    desktop = 'restart';
+    await button('Check again').click();
+    await page.getByText(/Close the studio launcher/).waitFor();
+    assert.equal(await start.count(), 0);
+    desktop = 'start';
+    await button('Check again').click();
+    await start.waitFor();
+    assert.equal(launches,0);
+    await take('desktop-start');
+    await start.click();
+    await page.getByRole('alert').filter({hasText:'Could not open'}).waitFor();
+    await start.click();
+    await page.getByText(/Opening ComfyUI Desktop/).waitFor();
+    assert.equal(await start.count(), 0);
+    assert.equal(launches,2);
+    assert.equal(requests,0);
+    await take('desktop-opening');
+    desktop = undefined;
     await page.getByText(/at least 14 GB/).waitFor();
+    assert.equal(launches, 2);
     assert.equal(await button('Open Image').count(), 0);
     assert.equal(await button('Download model').count(), 0);
     stage = 'available';
@@ -140,7 +177,7 @@ try {
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + 'px passed first launch, space warning, explicit installs, retry, progress, ready, manual selection and Wan video.');
+    console.log(width + 'px passed desktop launch and recovery, space warning, explicit installs, retry, progress, ready, manual selection and Wan video.');
   }
 } finally {
   await browser.close();

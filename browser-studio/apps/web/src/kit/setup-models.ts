@@ -51,10 +51,11 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
   const url = launcher?.comfy || localAddress ||
     (location.origin === 'http://127.0.0.1:4747' ? location.origin + '/api/comfyui' : 'http://127.0.0.1:8188');
   const context = { ...localContext(url), signal };
-  const [devices, status] = await Promise.all([
-    inspectComputer(context).catch(() => undefined),
-    paired ? inspectDevice(paired.token, paired.origin, signal, !goal || goal.id === 'video').catch(() => undefined) : undefined
-  ]);
+  const status = paired ? await inspectDevice(paired.token, paired.origin, signal, !goal || goal.id === 'video').catch(() => undefined) : undefined;
+  signal.throwIfAborted();
+  // A closed desktop app cannot answer the proxy's metadata requests.
+  if (launcher && status && !status.comfy) return { status, engine:false, options:[] };
+  const devices = await inspectComputer(context).catch(() => undefined);
   signal.throwIfAborted();
   const checkpoints = status ? runnerOptions(status).filter(option =>
     !goal || goal.id === (option.model.output === 'video' ? 'video' : 'z-image')) : [];
