@@ -62,7 +62,7 @@ export default function Home() {
       <h1 className="sr">OpenHiggsfield</h1>
       <Featured/>
       <a className="gpu-banner" href="#/gpu">
-        <div><h2 className="display">Find <em>the right model</em></h2>
+        <div><h2 className="display">Find the best model <em>for this computer</em></h2>
           <p>Choose what to create. We’ll check what’s ready on this computer.</p></div>
         <span className="btn btn-lime">Get started</span>
       </a>

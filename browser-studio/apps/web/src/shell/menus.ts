@@ -13,11 +13,16 @@ export const covers: Record<string, string> = {
   '#/video': 'video-scene', '#/motion': 'after-hours', '#/effects': 'amber-dunes', '#/video/recreate': 'video-face',
   '#/cinema': 'start-end', '#/studios/anime': 'violet-gate', '#/studios/ads': 'product-shot',
   '#/studios/marketing': 'billboard', '#/studios/musical': 'soundscape', '#/studios/short-drama': 'night-crossing',
-  '#/studios/shorts': 'ugc', '#/editor': 'storyboard-sheet'
+  '#/studios/shorts': 'ugc', '#/editor': 'storyboard-sheet',
+  '#/studios/property': 'interior', '#/studios/content-factory': 'poster', '#/studios/faceless': 'voxel',
+  '#/community/creators': 'character-sheet', '#/community/generations': 'night-crossing', '#/community/projects': 'poster',
+  '#/pricing': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }
 const makers = (kind: 'image' | 'video', count: number): Link[] => { const seen = new Set<string>(); const out: ModelSpec[] = []; for (const m of modelsOf(kind)) { const key = m.maker || m.name; if (!seen.has(key)) { seen.add(key); out.push(m); } } return out.slice(0, count).map((m) => ({ name: m.name, about: m.maker, href: modelRoute(m) })); };
 export const studioLinks: Link[] = [{ name: 'Cinema Studio', href: '#/cinema', about: 'Direct a film shot by shot', art: { world: 'signal', mood: 'dusk', seed: 0.31 } }, ...STUDIOS.map((s) => ({ name: s.name, href: `#/studios/${s.id}`, about: s.card, art: STUDIO_ART[s.id]! })), { name: 'Editing Room', href: '#/editor', about: 'Cut, sound, titles', scene: 'Editing room stage' }];
+// Keep all working destinations available when the compact header is open.
+studioLinks.splice(7,0,studioLinks.pop()!);
 export const menus: Record<string, () => Menu> = {
   image: () => ({
     cards: [
@@ -65,20 +70,45 @@ export const menus: Record<string, () => Menu> = {
       { title: 'Models', links: makers('video', 9) }
     ]
   }),
-  community: () => ({ cards: [], columns: [
-    { title: 'Explore', links: [
-      { name: 'Originals', href: '#/community/originals' },
-      { name: 'Shots', href: '#/community/generations' },
-      { name: 'Creators', href: '#/community/creators' },
-      { name: 'Contests', href: '#/community/contests' }
-    ] },
-    { title: 'Your work', links: [
-      { name: 'Projects', href: '#/community/projects' },
-      { name: 'Saved', href: '#/community/saved' },
-      { name: 'Live Canvas', href: '#/canvas/room' },
-      { name: 'Profile', href: '#/profile' }
-    ] }
-  ] }),
-  studios: () => ({ cards: studioLinks, columns: [{title:'Plan',links:[{name:'All studios',href:'#/studios'},{name:'Storyboard Generator',href:'#/storyboard'}]},{title:'Finish',links:[{name:'Motion Design',href:'#/motion-design'}]}] }),
-  more: () => ({ cards: [], columns: [{ title: 'Your work', links: [{ name: 'Profile', href: '#/profile', about: 'Local name and recent projects' }, { name: 'Community', href: '#/community' }, { name: 'Projects', href: '#/community/projects', about: 'Find, share and remix films' }, { name: 'Library', href: '#/library', about: 'Everything you made' }, { name: 'Elements', href: '#/character', about: 'People, places, things' }, { name: 'Moodboards', href: '#/moodboard', about: 'Looks and colours' }] }, { title: 'Tools', links: [{ name:'Motion Design',href:'#/motion-design' },{ name:'Storyboard Generator',href:'#/storyboard' },{ name:'Marketing Studio',href:'#/studios/marketing' },{ name: 'Apps', href: '#/apps', about: 'Small tools' }, { name: 'Effects', href: '#/effects', about: 'One photo, one effect' }, { name: 'Canvas', href: '#/canvas', about: 'Building blocks' }, { name: 'Live Canvas', href: '#/canvas/room' }, { name: 'Upscale', href: '#/upscale', about: 'Free, in this browser' }] }, { title: 'Project', links: [{ name: 'GPU', href: '#/gpu', about: 'ComfyUI and Google Colab' }, { name: 'Sources', href: '#/sources', about: 'Keys and local models' }, { name: 'Studio tools', href: '#/todo', about: 'Setup and compatibility' }, { name: 'Languages', href: '#/languages', about: 'English, Español, العربية' }, { name: 'GitHub', href: 'https://github.com/imagine-art/OpenHiggsfield', about: 'Code and issues' }, { name: 'Discord', href: 'https://discord.gg/ETFn9MzWvG', about: 'Talk to the people building it' }] }] }),
+  community: () => ({
+    cards: [
+      { name:'Creators',href:'#/community/creators' },
+      { name:'Shots',href:'#/community/generations' },
+      { name:'Projects',href:'#/community/projects' }
+    ],
+    columns: [
+      { title:'Explore', links:[
+        {name:'Community',href:'#/community'}, {name:'Contests',href:'#/community/contests'},
+        {name:'Originals',href:'#/community/originals'}, {name:'Saved',href:'#/community/saved'}
+      ] },
+      { title:'Connect',links:[
+        {name:'Guides',href:'#/learn'}, {name:'Discord',href:'https://discord.gg/ETFn9MzWvG'},
+        {name:'Live Canvas',href:'#/canvas/room'}, {name:'Profile',href:'#/profile'}
+      ] }
+    ]
+  }),
+  studios: () => ({cards:studioLinks,columns:[]}),
+  more: () => ({
+    cards: [
+      {name:'Pricing',href:'#/pricing'}, {name:'MCP & API',href:'#/mcp'},
+      {name:'Live Canvas',href:'#/canvas/room'}, {name:'Arena',href:'#/arena'}
+    ],
+    columns:[
+      {title:'Tools',links:[
+        {name:'Effects',href:'#/effects'}, {name:'Canvas',href:'#/canvas'},
+        {name:'All studios',href:'#/studios'}, {name:'Motion Design',href:'#/motion-design'},
+        {name:'Storyboard Generator',href:'#/storyboard'}, {name:'Marketing Studio',href:'#/studios/marketing'},
+        {name:'Upscale',href:'#/upscale'}, {name:'Elements',href:'#/character'},
+        {name:'Moodboards',href:'#/moodboard'}, {name:'Community',href:'#/community'}
+      ]},
+      {title:'Workspace',links:[
+        {name:'Apps',href:'#/apps'}, {name:'GPU',href:'#/gpu'},
+        {name:'Sources',href:'#/sources'}, {name:'Library',href:'#/library'},
+        {name:'Profile',href:'#/profile'}, {name:'Projects',href:'#/community/projects'},
+        {name:'Languages',href:'#/languages'}, {name:'Studio tools',href:'#/todo'},
+        {name:'GitHub',href:'https://github.com/imagine-art/OpenHiggsfield'},
+        {name:'Discord',href:'https://discord.gg/ETFn9MzWvG'}
+      ]}
+    ]
+  })
 };
