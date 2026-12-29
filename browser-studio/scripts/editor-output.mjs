@@ -3,9 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createFile, MP4BoxBuffer } from 'mp4box';
 
 export async function downloadButton(page, control, timeout = 15000) {
-  const pending = page.waitForEvent('download', { timeout });
-  await control.click();
-  const file = await pending;
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout }), control.click()]);
   return readFile(await file.path());
 }
 

@@ -1,7 +1,7 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
 import { browserSpeech, pixelArt, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
-import { creations, trash, elements, flows, boards, edits, generate, isRunning, live, projects, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
+import { creations, trash, elements, flows, boards, edits, generate, isRunning, live, projects, projectTrash, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
 import snapshot from '../data/models.json';
@@ -89,7 +89,7 @@ let begun = false;
 /** Reads saved work, refreshes the connected sources and picks up jobs that were still running. */
 export async function begin() {
   if (begun) return; begun = true; trouble.subscribe(() => { if (trouble.get()) toast(trouble.get(), { bad: true }); });
-  await Promise.all([creations, trash, elements, boards, projects, flows, edits].map((s) => s.load()));
+  await Promise.all([creations, trash, elements, boards, projects, projectTrash, flows, edits].map((s) => s.load()));
   await Promise.all(Object.entries(sources.get()).filter(([, s]) => s.on).map(([id]) => refresh(id).catch((e) => toast(`${providerById(id)?.name}: ${(e as Error).message}`, { bad: true }))));
   if (launcher) {
     const { token, origin } = launcher;

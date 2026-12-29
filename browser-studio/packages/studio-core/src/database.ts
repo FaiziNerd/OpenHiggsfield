@@ -1,5 +1,5 @@
 /** Everything the user makes stays in this browser, in IndexedDB. */
-export const TABLES = ['assets', 'creations', 'elements', 'boards', 'projects', 'flows', 'edits', 'agentJobs', 'trash'] as const;
+export const TABLES = ['assets', 'creations', 'elements', 'boards', 'projects', 'flows', 'edits', 'agentJobs', 'trash', 'projectTrash'] as const;
 export type Table = (typeof TABLES)[number];
 let opening: Promise<IDBDatabase> | undefined;
 const NAME = 'openhiggsfield';
@@ -7,7 +7,7 @@ const NAME = 'openhiggsfield';
 function open() {
   opening ??= new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('This browser blocks storage, so nothing can be saved here.'));
-    const request = indexedDB.open(NAME, 3);
+    const request = indexedDB.open(NAME, 4);
     request.onupgradeneeded = () => { for (const table of TABLES) if (!request.result.objectStoreNames.contains(table)) request.result.createObjectStore(table, { keyPath: 'id' }); };
     request.onsuccess = () => { request.result.onversionchange = () => { request.result.close(); opening = undefined; }; resolve(request.result); };
     request.onerror = () => reject(new Error('This browser blocks storage, so nothing can be saved here.')); request.onblocked = () => reject(new Error('Close the other OpenHiggsfield tabs and try again.'));
@@ -23,13 +23,28 @@ async function run<T>(table: Table, mode: IDBTransactionMode, work: (store: IDBO
 }
 export const readAll = <T>(table: Table) => run<T[]>(table, 'readonly', (s) => s.getAll() as IDBRequest<T[]>);
 export const readOne = <T>(table: Table, id: string) => run<T | undefined>(table, 'readonly', (s) => s.get(id) as IDBRequest<T | undefined>);
-export const write = (table: Table, value: { id: string }) => run(table, 'readwrite', (s) => s.put(value)).then(() => undefined);
+export async function write(table: Table, value: { id: string }) {
+  if (table !== 'projects') return run(table, 'readwrite', (s) => s.put(value)).then(() => undefined);
+  // The board may still be open in a different tab. Never write over a film in Trash.
+  const db = await open();
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(['projects', 'projectTrash'], 'readwrite');
+    const check = tx.objectStore('projectTrash').getKey(value.id);
+    let removed = false;
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(Error(removed ? 'This project was moved to Trash. Reload Cinema to restore it.' : 'Could not save the film. Check available browser storage.'));
+    check.onsuccess = () => {
+      if (check.result !== undefined) { removed = true; tx.abort(); return; }
+      try { tx.objectStore('projects').put(value); } catch { tx.abort(); }
+    };
+  });
+}
 export const erase = (table: Table, id: string) => run(table, 'readwrite', (s) => s.delete(id)).then(() => undefined);
 
 /** Read current copies and commit the whole selection in one transaction.
  * In particular a stale tab must not recreate an already moved record. */
 export async function updateSelection<T extends {id:string},U extends {id:string}>(
-  ids: string[], from: 'creations'|'trash', to: 'creations'|'trash', convert: (row:T)=>U,
+  ids: string[], from: 'creations'|'trash'|'projects'|'projectTrash', to: 'creations'|'trash'|'projects'|'projectTrash', convert: (row:T)=>U,
 ) {
   const db=await open();
   const selection=Array.from(new Set(ids));
@@ -58,20 +73,22 @@ export async function updateSelection<T extends {id:string},U extends {id:string
 
 /** Check all committed project references inside the same transaction as a
  * permanent removal, including edits made in other tabs. Never scan media blobs. */
-export async function purgeTrashed(id:string){
+export async function purgeTrashed<T>(id:string, table:'trash'|'projectTrash', sources:(entry:T)=>string[]){
   const db=await open();
-  return new Promise<string|undefined>((resolve,reject)=>{
+  return new Promise<string[]>((resolve,reject)=>{
     const tx=db.transaction([...TABLES],'readwrite');
-    let freed:string|undefined;
+    const freed:string[]=[];
     tx.oncomplete=()=>resolve(freed);
     tx.onabort=()=>reject(Error('Could not remove the file. Reload Library and try again.'));
-    const store=tx.objectStore('trash');
+    const store=tx.objectStore(table);
     const entry=store.get(id);
     entry.onsuccess=()=>{
       if(!entry.result){tx.abort();return;}
-      const assetId=entry.result.assetId;
+      let unused:Set<string>;
+      try { unused = new Set(sources(entry.result)); }
+      catch { tx.abort(); return; }
       store.delete(id);
-      if(!assetId)return;
+      if(!unused.size)return;
       const tables=TABLES.filter(table=>table!=='assets');
       let remaining=tables.length;
       for(const table of tables){
@@ -79,13 +96,15 @@ export async function purgeTrashed(id:string){
         request.onsuccess=()=>{
           const cursor=request.result;
           if(cursor){
-            // One live reference is enough. Stop this cursor and leave
-            // remaining positive so no other cursor can free the blob.
-            if(JSON.stringify(cursor.value).includes(assetId))return;
+            const record = JSON.stringify(cursor.value);
+            for (const assetId of unused) if (record.includes(assetId)) unused.delete(assetId);
+            if (!unused.size) return;
             cursor.continue();
           }else if(--remaining===0){
-            tx.objectStore('assets').delete(assetId);
-            freed=assetId;
+            for (const assetId of unused) {
+              tx.objectStore('assets').delete(assetId);
+              freed.push(assetId);
+            }
           }
         };
       }

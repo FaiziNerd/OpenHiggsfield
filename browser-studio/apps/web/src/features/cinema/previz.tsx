@@ -1,7 +1,7 @@
 import type { Blocking, Project, Shot, StageCamera, StageItem, Stance } from '@openhiggsfield/contracts';
 import { movieSize, writeMovie } from '@openhiggsfield/on-device';
 import { drawPlan, openStage, stagePicture } from '@openhiggsfield/scenes';
-import { CAMERA_LIMITS, cameraCone, keep, moveOnFloor, newBlocking, planHit, stageCamera, stageItem, stagePlan, stagePreset, stageView, STAGE_KINDS, STAGE_MOVES, STANCES } from '@openhiggsfield/studio-core';
+import { CAMERA_LIMITS, cameraCone, forget, keep, moveOnFloor, newBlocking, planHit, stageCamera, stageItem, stagePlan, stagePreset, stageView, STAGE_KINDS, STAGE_MOVES, STANCES } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Field, IconButton, Segments, Switch, toast } from '@openhiggsfield/ui';
 import { Box, BrickWall, Camera, Car, Copy, Download, ImagePlus, Pause, Play, Table, Trash2, TreePine, Undo2, UserRound, Armchair } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
@@ -31,6 +31,7 @@ export function Previz({ project, shot, close, patch }: Props) {
   const history = useRef<Edit[]>([]); const drag = useRef<{ id: number; index: number; x: number; z: number; radius: number; moved: boolean } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null); const plot = useRef<HTMLCanvasElement>(null); const renderer = useRef<ReturnType<typeof openStage>>(null);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(''); const job = useRef<AbortController | null>(null);
+  const [warning, setWarning] = useState('');
   const [w, h] = project.aspect.split(':').map(Number); const aspect = w && h && w / h >= 0.25 && w / h <= 4 ? w / h : 16 / 9;
   const size = movieSize(aspect, 1280); const plan = useMemo(() => stagePlan(scene), [scene]);
   const camera = stageCamera(scene, time); const seconds = shot.durationSec;
@@ -91,8 +92,10 @@ export function Previz({ project, shot, close, patch }: Props) {
     }
   }
 
-  async function output(movie: boolean) {
+  async function output(kind: 'movie' | 'still' | 'guide' | 'take') {
     const target = canvas.current; const stage = renderer.current; if (!target || !stage || job.current) return;
+    const movie = kind === 'movie' || kind === 'take';
+    setWarning('');
     play(false); const controller = new AbortController(); job.current = controller; const signal = controller.signal;
     const draw = (t: number) => stage.draw(scene.items, stageView(stageCamera(scene, t), aspect));
     setBusy(movie ? 'Saving movie…' : 'Saving picture…');
@@ -100,15 +103,23 @@ export function Previz({ project, shot, close, patch }: Props) {
       if (movie) {
         const blob = await writeMovie({ canvas: target, seconds, draw, signal, onProgress: (f) => setBusy(`Saving movie · ${Math.round(100 * f)}%`) });
         if (!blob.size || !blob.type.startsWith('video/mp4')) throw new Error('This browser cannot save MP4. Try Chrome or Safari.');
-        if (!signal.aborted) save(blob, fileName(shot.title + ' blocking', blob.type));
+        if (signal.aborted) return;
+        if (kind === 'movie') save(blob, fileName(shot.title + ' blocking', blob.type));
+        else {
+          const videoId = await keep(blob, shot.title + ' motion');
+          if (signal.aborted) await forget(videoId);
+          else { patch({ blocking: scene, videoId }); close(); }
+        }
       } else {
         draw(time);
         const image = await stagePicture(target);
         if (signal.aborted) return;
+        if (kind === 'still') { save(image, fileName(shot.title + ' frame', image.type)); return; }
         const guideId = await keep(image, shot.title + ' guide');
-        if (!signal.aborted) { patch({ blocking: scene, guideId }); close(); }
+        if (signal.aborted) await forget(guideId);
+        else { patch({ blocking: scene, guideId }); close(); }
       }
-    } catch (e) { if (!signal.aborted) toast((e as Error).message, { bad: true }); }
+    } catch (e) { if (!signal.aborted) setWarning((e as Error).message + ' Your earlier takes are still available.'); }
     finally { job.current = null; setBusy(''); if (renderer.current && !error) { try { draw(time); } catch { setError('3D stopped. Reopen the stage.'); } } }
   }
 
@@ -122,10 +133,13 @@ export function Previz({ project, shot, close, patch }: Props) {
         <strong className="grow cut">{shot.title}</strong>
         <Button size="small" disabled={!history.current.length || !!busy} onClick={undo}><Undo2 size={14} />Undo</Button>
         {busy ? <><span role="status" className="small">{busy}</span><Button onClick={() => job.current?.abort()}>Cancel</Button></> : <>
-          <Button disabled={!!error} onClick={() => void output(true)}><Download size={15} />Save the move</Button>
-          <Button tone="lime" disabled={!!error} onClick={() => void output(false)}><ImagePlus size={15} />Use as shot picture</Button>
+          <Button size="small" disabled={!!error} onClick={() => void output('still')}><Download size={15} />Save PNG</Button>
+          <Button size="small" disabled={!!error} onClick={() => void output('movie')}><Download size={15} />Save the move</Button>
+          <Button size="small" disabled={!!error} onClick={() => void output('guide')}><ImagePlus size={15} />Use as shot picture</Button>
+          <Button size="small" tone="lime" disabled={!!error} onClick={() => void output('take')}>Use motion take</Button>
         </>}
       </div>
+      {warning && <p className="pv-toolbar small" role="alert">{warning}</p>}
       <div className="pv-body" inert={!!busy}>
         <div className="pv-monitor stack">
           <div className="row small dim"><Camera size={15} /><strong>Camera view</strong><span className="grow">{project.aspect} · {Math.round(camera.lens)} mm</span>Thirds<Switch label="Rule of thirds" on={lines} onChange={setLines} /></div>

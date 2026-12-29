@@ -43,14 +43,15 @@ export async function restoreFiles(ids:string[]) {
   creations.items.set(items=>[...moved,...items.filter(item=>!ids.includes(item.id))].sort(newest));
 }
 export async function deleteForever(id:string) {
-  const freed=await purgeTrashed(id);
+  const freed=await purgeTrashed<Creation>(id,'trash',item=>item.assetId?[item.assetId]:[]);
   trash.items.set(items=>items.filter(item=>item.id!==id));
-  if(freed){
-    const url=links.get(freed);
-    if(url)URL.revokeObjectURL(url);
-    links.delete(freed);
-    known.delete(freed);
-  }
+  freed.forEach(discardCachedAsset);
+}
+export function discardCachedAsset(id: string) {
+  const url=links.get(id);
+  if(url)URL.revokeObjectURL(url);
+  links.delete(id);
+  known.delete(id);
 }
 export async function annotateFiles(ids:string[],changes:Pick<Creation,'title'|'description'|'collection'|'favourite'>){
   const saved=await updateSelection<Creation,Creation>(ids,'creations','creations',row=>({
@@ -66,6 +67,19 @@ export async function annotateFiles(ids:string[],changes:Pick<Creation,'title'|'
 export const elements = shelf<Element>('elements', newest);
 export const boards = shelf<Board>('boards', newest);
 export const projects = shelf<Project>('projects', latest);
+type RemovedFilm = Project & { removedAt: number };
+export const projectTrash = shelf<RemovedFilm>('projectTrash', (a, b) => b.removedAt - a.removedAt);
+export async function removeFilm(id: string) {
+  const [film] = await updateSelection<Project, RemovedFilm>([id], 'projects', 'projectTrash', p => ({ ...p, removedAt: Date.now() }));
+  projects.items.set(items => items.filter(item => item.id !== id));
+  projectTrash.items.set(items => [film!, ...items.filter(item => item.id !== id)]);
+}
+export async function restoreFilm(id: string) {
+  const [film] = await updateSelection<RemovedFilm, Project>([id], 'projectTrash', 'projects',
+    ({ removedAt: _date, ...project }) => ({ ...project, updatedAt: Date.now() }));
+  projectTrash.items.set(items => items.filter(item => item.id !== id));
+  projects.items.set(items => [film!, ...items.filter(item => item.id !== id)]);
+}
 export const flows = shelf<Flow>('flows', latest);
 export type TransitionKind = 'fade' | 'black' | 'left' | 'right' | 'up' | 'down' | 'slide' | 'push' | 'zoom' | 'blur';
 export interface Transition { to: string; kind: TransitionKind; length: number }
@@ -124,4 +138,4 @@ export async function addCreation(blob: Blob, about: Pick<Creation, 'kind' | 'pr
 }
 export async function removeCreation(id: string) { const item = creations.find(id); await creations.remove(id); if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId); }
 /** True while a project, element, board, edit or canvas still shows the file. */
-export function inUse(assetId: string) { return [projects, elements, boards, edits, flows, creations, trash].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }
+export function inUse(assetId: string) { return [projects, projectTrash, elements, boards, edits, flows, creations, trash].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }

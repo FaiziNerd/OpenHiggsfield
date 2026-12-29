@@ -1,7 +1,7 @@
 /** A project file with every picture and clip inside it. From asjad3's pull request 10 to imagine-art/OpenHiggsfield. */
 import { FRAMINGS, type Project } from '@openhiggsfield/contracts';
-import { writeBundle } from './database.ts';
-import { asset, projects } from './library.ts';
+import { purgeTrashed, writeBundle } from './database.ts';
+import { asset, discardCachedAsset, projects, projectTrash } from './library.ts';
 import { normalizeProject, takesOf } from './project.ts';
 import { newId } from './store.ts';
 
@@ -30,6 +30,11 @@ function references(project: Project) {
   return map;
 }
 export function assetIds(project: Project) { return [...references(project).keys()]; }
+export async function deleteFilmForever(id: string) {
+  const freed = await purgeTrashed(id, 'projectTrash', assetIds);
+  projectTrash.items.set(items => items.filter(item => item.id !== id));
+  freed.forEach(discardCachedAsset);
+}
 
 function checkProject(project: Project) {
   const [width, height] = project.aspect.split(':').map(Number);

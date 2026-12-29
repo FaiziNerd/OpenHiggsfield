@@ -1,0 +1,112 @@
+{
+  "info": {
+    "width": 1280,
+    "height": 720,
+    "codec": "avc1.64001f",
+    "frames": 72,
+    "duration": 3
+  },
+  "differences": [
+    0.45400000000000773,
+    0.5519999999999925
+  ],
+  "start": {
+    "rgb": [
+      135.418,
+      139.584,
+      144.287
+    ],
+    "chroma": 8.869,
+    "yellow": 0
+  },
+  "end": {
+    "rgb": [
+      131.916,
+      136.042,
+      140.783
+    ],
+    "chroma": 8.866,
+    "yellow": 0
+  },
+  "firstFrame": {
+    "rgb": [
+      135.431,
+      139.312,
+      143.833
+    ],
+    "chroma": 8.402,
+    "yellow": 0
+  },
+  "lastFrame": {
+    "rgb": [
+      131.955,
+      135.731,
+      140.231
+    ],
+    "chroma": 8.276,
+    "yellow": 0
+  },
+  "blocking": {
+    "items": [
+      {
+        "kind": "person",
+        "pose": "walk",
+        "x": -0.3,
+        "z": 0,
+        "turn": 35,
+        "scale": 1
+      },
+      {
+        "kind": "person",
+        "pose": "point",
+        "x": 0.65,
+        "z": 0,
+        "turn": 0,
+        "scale": 1
+      },
+      {
+        "kind": "car",
+        "pose": "stand",
+        "x": -1,
+        "z": -2,
+        "turn": 0,
+        "scale": 1
+      }
+    ],
+    "start": {
+      "x": 0,
+      "z": 5,
+      "height": 1.5,
+      "yaw": 0,
+      "pitch": -7,
+      "roll": 0,
+      "lens": 35
+    },
+    "end": {
+      "x": 0.25,
+      "z": 4.6,
+      "height": 1.2440743788491904,
+      "yaw": 0,
+      "pitch": -4,
+      "roll": 0,
+      "lens": 42
+    },
+    "preset": {
+      "move": "dolly-in",
+      "base": {
+        "x": 0,
+        "z": 5,
+        "height": 1.5,
+        "yaw": 0,
+        "pitch": -7,
+        "roll": 0,
+        "lens": 35
+      },
+      "strength": 1
+    }
+  },
+  "takes": 2,
+  "restoredGuideBytes": 107793,
+  "restoredMovieBytes": 1132531,
+  "preservedAfterError": true
+}

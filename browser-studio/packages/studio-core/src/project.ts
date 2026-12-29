@@ -75,13 +75,27 @@ export function checkContinuity(p: Project): Issue[] {
 }
 
 // Takes
-const KEPT = ['durationSec', 'framing', 'move', 'speed', 'action', 'imageId', 'videoId'] as const; type Setup = Pick<Shot, (typeof KEPT)[number]>;
+const KEPT = ['durationSec', 'framing', 'move', 'speed', 'action', 'imageId', 'videoId', 'guideId', 'blocking'] as const; type Setup = Pick<Shot, (typeof KEPT)[number]>;
 export interface Take extends Setup { id: string; label: string }
 export const takesOf = (shot: Shot): Take[] => (Array.isArray(shot.extras.takes) ? (shot.extras.takes as Take[]) : []); const setupOf = (s: Setup) => Object.fromEntries(KEPT.map((k) => [k, s[k]])) as unknown as Setup;
-export const savedAs = (shot: Shot) => takesOf(shot).find((take) => KEPT.every((k) => take[k] === shot[k]));
+export const savedAs = (shot: Shot) => takesOf(shot).find((take) => KEPT.every((k) =>
+  k === 'blocking' ? JSON.stringify(readBlocking(take.blocking)) === JSON.stringify(readBlocking(shot.blocking)) : take[k] === shot[k]));
 export function saveTake(shot: Shot): Shot { if (savedAs(shot)) return shot; const takes = takesOf(shot); const n = 1 + Math.max(0, ...takes.map((t) => Number(/\d+$/.exec(t.label)?.[0] ?? 0))); return { ...shot, extras: { ...shot.extras, takes: [...takes, { id: newId('take'), label: `Take ${n}`, ...setupOf(shot) }] } }; }
 /** Puts a take back on the shot, first saving what is there now, so nothing is lost. */
-export function useTake(shot: Shot, id: string): Shot { const kept = saveTake(shot); const take = takesOf(kept).find((t) => t.id === id); return take ? { ...kept, ...setupOf(take) } : shot; }
+export function useTake(shot: Shot, id: string): Shot {
+  const kept = saveTake(shot);
+  const take = takesOf(kept).find(t => t.id === id);
+  return take ? { ...kept, ...setupOf(take), blocking: readBlocking(take.blocking).blocking } : shot;
+}
+
+/** Record successful renders and imports together with the state they replaced. */
+export function recordTake(project: Project, id: string, patch: Partial<Shot>): Project {
+  return { ...project, shots: project.shots.map(s => {
+    if (s.id !== id) return s;
+    const prior = s.imageId || s.videoId || s.guideId ? saveTake(s) : s;
+    return saveTake({ ...prior, ...patch });
+  }) };
+}
 
 export const moveName = (id: string) => MOVES.find((m) => m.id === moveId(id))?.name ?? id;
 /** Which shot is on screen, or null once the film is over. */
