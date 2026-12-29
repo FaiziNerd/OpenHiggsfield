@@ -53,7 +53,7 @@ export async function number(page, label, seconds) {
 }
 
 // All outputs must round-trip through the user's own Library unmodified.
-export async function exportMovie({ page, goto, button }, name, seconds, sound, parents) {
+export async function exportMovie({ page, goto, button }, name, seconds, sound, parents, aspect = '16:9') {
   const bytes = await downloadButton(page, button('Export'), 90000);
   const mp4 = createFile(false);
   mp4.appendBuffer(MP4BoxBuffer.fromArrayBuffer(Uint8Array.from(bytes).buffer, 0), true);
@@ -61,7 +61,8 @@ export async function exportMovie({ page, goto, button }, name, seconds, sound, 
   const details = mp4.getInfo(), track = details.videoTracks[0];
   assert.equal(track.nb_samples, seconds * 24);
   assert.equal(track.duration / track.timescale, seconds);
-  assert.deepEqual([track.video.width, track.video.height], [1920, 1080]);
+  assert.ok(['16:9', '9:16'].includes(aspect));
+  assert.deepEqual([track.video.width, track.video.height], aspect === '9:16' ? [1080, 1920] : [1920, 1080]);
   assert.equal(details.audioTracks.length, sound ? 1 : 0);
   await goto('#/assets');
   await button('Open ' + name).click();
@@ -70,7 +71,7 @@ export async function exportMovie({ page, goto, button }, name, seconds, sound, 
   assert.ok(copy.equals(bytes));
   const record = JSON.parse(await downloadButton(page, button('Save details as JSON')));
   assert.equal(record.duration, String(seconds));
-  assert.equal(record.aspect, '16:9');
+  assert.equal(record.aspect, aspect);
   assert.equal(record.sourceIds.length, parents);
   return { bytes, video: dialog.locator('video'), info: {
     ...track.video, frames: track.nb_samples, duration: seconds, codec: track.codec,

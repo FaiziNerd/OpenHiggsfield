@@ -1,13 +1,14 @@
-import { addClip, creations, edits, keep, newEdit, type Framing } from '@openhiggsfield/studio-core';
+import { addClip, addCreation, creations, edits, keep, newEdit, sourceIds, type Framing } from '@openhiggsfield/studio-core';
 import { Button, Pick, toast } from '@openhiggsfield/ui';
-import { ArrowRight, Crop, Film, ImageIcon, Pause, Play } from 'lucide-react';
+import { ArrowRight, Crop, Download, Film, ImageIcon, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
 import { lengthOfMedia } from '../../kit/duration.ts';
 import { centered, FramingControls, paintFramed, shapes } from '../../kit/framing.tsx';
 import { ratioOf } from '../../kit/local.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
-import { fromCreation, type Media } from '../../kit/media.ts';
+import { fileName, fromCreation, picture, save, type Media } from '../../kit/media.ts';
+import { png } from '../../kit/paint.ts';
 import { go } from '../../kit/router.ts';
 import './reframe.css';
 
@@ -66,11 +67,38 @@ export default function Reframe({ query }: PageProps) {
     void fromCreation(id).then((media) => {
       if (!active) { if (media) URL.revokeObjectURL(media.url); return; }
       if (!media || media.kind === 'audio') { if (media) URL.revokeObjectURL(media.url); toast('Select a video or still from Library.', { bad: true }); return; }
-      select({ ...media, name: creations.find(id)?.prompt || media.name });
+      const item = creations.find(id);
+      select({ ...media, name: item?.title || item?.prompt || media.name });
     }).catch((error) => { if (active) toast((error as Error).message, { bad: true }); });
     return () => { active = false; };
   }, [query]);
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
+  async function saveStill() {
+    if (!source || source.kind !== 'image' || !ready || busy) return;
+    wait(true);
+    try {
+      const { movieSize } = await import('@openhiggsfield/on-device');
+      const canvas = Object.assign(document.createElement('canvas'), movieSize(ratioOf(aspect), 1920));
+      const ctx = canvas.getContext('2d')!;
+      const image = await picture(source.blob);
+      try {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        paintFramed(ctx, image, image.width, image.height, framing);
+      } finally { image.close(); }
+      const result = await png(canvas);
+      const prompt = 'Reframe · ' + source.name.slice(0, 54);
+      save(result, fileName(prompt, result.type));
+      try {
+        const copy = await addCreation(result, {
+          kind: 'image', modelName: 'Reframe', from: 'reframe', aspect, prompt,
+          resolution: canvas.width + '×' + canvas.height, sourceIds: sourceIds(source.assetId),
+        });
+        toast('Picture saved to Library.', { href: '#/assets?open=' + copy.id, link: 'Open' });
+      } catch { toast('Keep the downloaded picture. Browser storage could not save a Library copy.', { bad: true }); }
+    } catch (error) { toast((error as Error).message, { bad: true }); }
+    finally { wait(false); }
+  }
   async function create() {
     if (!source || !ready || busy) return;
     wait(true);
@@ -95,8 +123,11 @@ export default function Reframe({ query }: PageProps) {
       </div>
       <div className="row between"><span className="label">Output shape</span><Pick label="Shape" value={aspect} values={shapes} onChange={shape} /></div>
       <FramingControls label="Crop and zoom" value={framing} change={(next) => adjust(next ?? centered)} />
+      {source?.kind === 'image' && <Button disabled={!ready || busy} onClick={() => void saveStill()}>
+        <Download size={16} />Save PNG
+      </Button>}
       <Button tone="lime" disabled={!ready} busy={busy} onClick={() => void create()}>Open in Editing Room <ArrowRight size={16} /></Button>
-      <p className="small dim">Creates a new timeline. Trim, add captions and export there.</p>
+      <p className="small dim">{source?.kind === 'image' && 'PNG uses a 1920 px long edge. '}Editing Room creates a new timeline. Trim, add captions and export there.</p>
     </aside>
     <section className="reframe-stage" aria-label="Preview">
       {source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
