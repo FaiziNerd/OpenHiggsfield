@@ -1,5 +1,6 @@
 import { Fountain } from 'fountain-js';
-import { createStore, get, set } from 'idb-keyval';
+import { createStore } from 'idb-keyval';
+import { sharedDraft } from '../../../kit/shared-draft.ts';
 import type { WorldId } from '@openhiggsfield/scenes';
 
 export interface Member {
@@ -101,6 +102,11 @@ export function replaceScene(show: Series, ep: Episode, s: Part, patch: Partial<
     ...e, scenes:e.scenes.map(row => row.id === s.id ? {...row,...patch} : row),
   }) };
 }
+/** Add to the takes that are there now. The scene may have changed in another tab while this one was rendering. */
+export function addTake(show: Series, ep: Episode, s: Part, take: Take): Series {
+  const now = show.episodes.find(e => e.id === ep.id)?.scenes.find(row => row.id === s.id);
+  return now ? replaceScene(show, ep, s, { takes:[...now.takes,take], chosen:take.id, error:undefined }) : show;
+}
 export function move<T>(items: T[], index: number, offset: number): T[] {
   if (!items[index] || !items[index+offset]) return items;
   return items.toSpliced(index,1).toSpliced(index+offset,0,items[index]!);
@@ -125,5 +131,4 @@ export function status(show: Series, scene: Part) {
 }
 let storage: ReturnType<typeof createStore> | undefined;
 const store = () => storage ??= createStore('openhiggsfield-series','shows');
-export const loadSeries = (key:string) => get<Series>(key,store());
-export const saveSeries = (key:string, value:Series) => set(key,value,store());
+export const seriesDraft = (key:string) => sharedDraft<Series>(store,'openhiggsfield-series',key);
