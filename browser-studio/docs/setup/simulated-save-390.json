@@ -1,0 +1,21 @@
+{
+  "fixture": "apps/web/public/reel/product-shot.jpg",
+  "originalBytes": 45556,
+  "identicalDownloads": 2,
+  "simulatedRequest": {
+    "provider": "comfyui",
+    "model": "Z-Image Turbo",
+    "prompt": "Offline fixture for testing a full resolution request and a second unchanged download.",
+    "seed": 137,
+    "width": 768,
+    "height": 768,
+    "quality": "full"
+  },
+  "restored": [
+    "prompt",
+    "shape",
+    "quality",
+    "model",
+    "seed"
+  ]
+}

@@ -129,6 +129,20 @@ With Z-Image Turbo installed through the launcher, **AI edit** can redraw the se
 
 After building, run `node scripts/check-region.mjs` to test both viewport sizes. The check uses an original 1120 × 630 picture and a simulated solid blue model response. It exercises failed preview recovery, mask coordinates, untouched pixels, the comparison slider, saving and video handoff. See the [selection](region/selection-390.jpg), [saved revision](region/saved-revision-1440.jpg) and [measured result](region/simulated-mask-390.json). This fixture does not verify the visual quality of an actual model.
 
+## Native image size
+
+Open **Pick the best available model → Make an image → Open Image** with Z-Image Turbo installed on the paired laptop or desktop. Under **Size**, choose Draft or Full. The picker shows both dimensions as the shape changes. Full needs more memory and can take longer. The model renders at the requested size. Use **More settings** for a repeatable seed.
+
+| Shape | Draft | Full |
+| --- | --- | --- |
+| Square | 512 × 512 | 768 × 768 |
+| Landscape | 512 × 384 | 1024 × 768 |
+| Portrait | 384 × 512 | 768 × 1024 |
+| Widescreen | 512 × 288 | 1024 × 576 |
+| Vertical | 288 × 512 | 576 × 1024 |
+
+[Desktop controls](setup/image-full-1440.jpg) and [phone controls](setup/image-full-390.jpg) show the simulated setup test. A real full-size model run is still pending. The opt-in `node scripts/prove-generation.mjs --image` test explicitly chooses Full, a square shape and seed 137. It compares the raw PNG with the download and a second download from Library after reloading. Once recorded, `node scripts/check-local-output.mjs image` verifies the file, color range, dimensions, checksums and settings offline. The setup simulation produces no model evidence.
+
 ## GPU setup and model checks
 
 Open **GPU** at `#/gpu`, **Sources** at `#/sources` or the **Get started** dialog. Select **Pick the best available model** and a task, or **Choose a model** to inspect the supported local options. Opening a verified option selects the model in its composer. This step never submits a render.
