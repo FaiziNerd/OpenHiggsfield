@@ -1,3 +1,4 @@
+import { momentKinds, type Moment } from './moments.ts';
 import { writeEdit } from './database.ts';
 import { newEdit, pack } from './edit.ts';
 import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
@@ -41,6 +42,7 @@ export async function exportEditBundle(edit: Edit) {
   const manifest = {
     name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(cue) ?? [], captionStyle: edit.captionStyle ?? 'box',
+    moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade }) => ({ kind, start, length, strength, x, y, fade })),
     files: media.map(file => ({ type: mime(file.type), size: file.size }))
   };
   const header = new TextEncoder().encode(JSON.stringify(manifest));
@@ -112,9 +114,17 @@ export async function readEditBundle(file: Blob) {
   const cues = (values: unknown) => rows(values).map(c => ({
     id: newId('cue'), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
   }));
+  const moments = data.moments === undefined ? undefined : rows(data.moments).map((m): Moment => {
+    const kind = momentKinds.find(k => k === m.kind);
+    if (!kind) throw invalid();
+    return { id: newId('moment'), kind, start: positive(m.start), length: positive(m.length, 0.001),
+      strength: positive(m.strength, kind === 'focus' ? 0 : -100, 100),
+      x: positive(m.x, 0, 100), y: positive(m.y, 0, 100), fade: positive(m.fade, 0, 50) };
+  });
+  if (moments && moments.length > 64) throw invalid();
   const timeline: Edit = {
     ...newEdit(text(data.name)), aspect, clips: pack(track(data.clips, false)), sounds: track(data.sounds, true),
-    titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
+    moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
   };
   if (used.size !== media.length) throw invalid();
   return {

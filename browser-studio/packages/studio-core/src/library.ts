@@ -1,3 +1,4 @@
+import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, Project } from '@openhiggsfield/contracts';
 import { erase, readAll, readOne, write, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
@@ -28,7 +29,7 @@ export interface Clip { framing?: Framing; transition?: Transition; id: string; 
 export interface Title { id: string; text: string; start: number; length: number }
 export interface Caption { id: string; text: string; start: number; length: number }
 export type CaptionStyle = 'box' | 'outline' | 'yellow';
-export interface Edit { captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
+export interface Edit { moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
 export const edits = shelf<Edit>('edits', latest);
 
 interface Asset { id: string; blob: Blob; name: string; createdAt: number }

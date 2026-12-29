@@ -1,6 +1,6 @@
 # Static build screen check
 
-29 December 2026 · 55 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
+29 December 2026 · 56 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
 
 Chrome loaded the production build from a project subdirectory on a loopback server. The images show the first viewport at the listed CSS widths. The check flags empty pages, uncaught JavaScript exceptions and horizontal document overflow. It uses an empty browser profile without pairing or provider accounts. Empty, permission and setup states are expected. The captures do not verify all interactions, paid services, account-only screens or visual equivalence.
 
@@ -12,7 +12,7 @@ The Pages workflow also includes the guide under `screen-guide/`, with a button 
 
 ## Workflow checks and limits
 
-247 checks passed across 211 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
+254 checks passed across 218 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
 
 ### Hardware recommendation
 
@@ -85,4 +85,5 @@ node docs/check-screens.mjs '#/ai/video/reframe'
 | `#/assets` | [1440](screens/preview/assets-1440.jpg) | [390](screens/preview/assets-390.jpg) | Rendered |
 | `#/assets?import=colab` | [1440](screens/preview/assets-import-colab-1440.jpg) | [390](screens/preview/assets-import-colab-390.jpg) | Rendered |
 | `#/editing-room` | [1440](screens/preview/editing-room-1440.jpg) | [390](screens/preview/editing-room-390.jpg) | Rendered |
+| `#/editing-room?tool=moments` | [1440](screens/preview/editing-room-tool-moments-1440.jpg) | [390](screens/preview/editing-room-tool-moments-390.jpg) | Rendered |
 | `#/ai/video/reframe` | [1440](screens/preview/ai-video-reframe-1440.jpg) | [390](screens/preview/ai-video-reframe-390.jpg) | Rendered |

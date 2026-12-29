@@ -20,6 +20,7 @@
     "@openhiggsfield/scenes": "*",
     "@openhiggsfield/studio-core": "*",
     "@openhiggsfield/ui": "*",
+    "glfx": "0.0.4",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

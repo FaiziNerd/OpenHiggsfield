@@ -53,6 +53,7 @@ export const menus: Record<string, () => Menu> = {
         { name: 'Anime Studio', href: '#/anime-studio' },
         { name: 'Editing Room', href: '#/editing-room' },
         { name: 'Reframe', href: '#/ai/video/reframe' },
+        { name: 'Edit a moment', href: '#/editing-room?tool=moments' },
         { name: 'Motion Design', href: '#/motion-design' },
         { name: 'Storyboard Generator', href: '#/storyboard' },
         { name: 'Canvas', href: '#/canvas' },

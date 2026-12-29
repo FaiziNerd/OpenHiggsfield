@@ -1,9 +1,12 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
+import { EffectPass } from './effects.ts';
 import { paintFramed } from '../../kit/framing.tsx';
 import { asset, clipAt, clipVolume, type Clip, type Edit, type TransitionKind } from '@openhiggsfield/studio-core';
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
   layer?: HTMLCanvasElement; frame = 0;
+  effects?: EffectPass;
+  warn?: (message: string) => void;
   private videos = new Map<string, Promise<HTMLVideoElement | undefined>>(); private sounds = new Map<string, Promise<HTMLAudioElement | undefined>>(); private images = new Map<string, Promise<ImageBitmap | undefined>>(); private urls: string[] = [];
   private async link(id: string) { const blob = await asset(id); if (!blob) return undefined; const url = URL.createObjectURL(blob); this.urls.push(url); return url; }
   video(c: Clip) { let v = this.videos.get(c.id); if (!v) { v = this.link(c.assetId).then((url) => { if (!url) return undefined; const el = document.createElement('video'); el.playsInline = true; el.preload = 'auto'; el.src = url; return new Promise<HTMLVideoElement | undefined>((r) => { el.onloadeddata = () => r(el); el.onerror = () => r(undefined); }); }); this.videos.set(c.id, v); } return v; }
@@ -15,7 +18,7 @@ export class Pictures {
     for (const [i, c] of e.clips.entries()) if (c.kind === 'video' && t > c.start - 1.5 && t < c.start + c.length + 0.5) follow(this.video(c), c, clipVolume(e, i, t)); for (const c of e.sounds) follow(this.sound(c), c);
   }
   async pauseAll() { for (const p of [...this.videos.values(), ...this.sounds.values()]) (await p)?.pause(); }
-  dispose() { void this.pauseAll(); for (const u of this.urls) URL.revokeObjectURL(u); this.urls = []; this.videos.clear(); this.sounds.clear(); this.images.clear(); }
+  dispose() { this.effects?.dispose(); this.effects = undefined; void this.pauseAll(); for (const u of this.urls) URL.revokeObjectURL(u); this.urls = []; this.videos.clear(); this.sounds.clear(); this.images.clear(); }
 }
 const seekTo = (v: HTMLVideoElement, t: number) => new Promise<void>((resolve) => { if (Math.abs(v.currentTime - t) < 0.012 && v.readyState >= 2) return resolve(); const timer = setTimeout(done, 3000); function done() { clearTimeout(timer); v.removeEventListener('seeked', done); resolve(); } v.addEventListener('seeked', done); v.currentTime = Math.min(t, Math.max(0, v.duration - 0.03)); });
 type Context = CanvasRenderingContext2D;
@@ -92,7 +95,7 @@ function drawCaptions(g: Context, e: Edit, t: number) {
   g.restore(); return block * scale;
 }
 /** Draws one moment. Both players seek to their own source time before a frame is exported. */
-export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, pictures: Pictures, exact: boolean): Promise<void> {
+export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, pictures: Pictures, exact: boolean, original = false): Promise<void> {
   const frame = ++pictures.frame; const g = canvas.getContext('2d')!; const { width: W, height: H } = canvas;
   const last = e.clips.at(-1); const c = clipAt(e, t) ?? (last && Math.abs(t - last.start - last.length) < 0.001 ? last : undefined);
   const next = c?.transition && e.clips[e.clips.indexOf(c) + 1];
@@ -101,6 +104,19 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
   if (frame !== pictures.frame) return;
   if (c?.transition && incoming) blend(g, pictures, a, b, c.transition.kind, Math.min(1, (t - incoming.start) / c.transition.length));
   else a(g);
+  if (c && !original && e.moments?.some(m => t >= m.start && t < m.start + m.length)) {
+    const effects = pictures.effects ??= new EffectPass();
+    try {
+      await effects.prepare();
+      if (frame !== pictures.frame) return;
+      effects.paint(g, e.moments, t);
+      pictures.warn?.('');
+    } catch {
+      const message = 'Moment effects need WebGL. Enable graphics acceleration or remove the effects to export.';
+      if (!pictures.warn) throw new Error(message);
+      pictures.warn(message);
+    }
+  }
   const captions = drawCaptions(g, e, t);
   for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => { const out: string[] = []; let now = ''; for (const word of line.split(' ')) { const next = now ? `${now} ${word}` : word; if (now && g.measureText(next).width > W * 0.86) { out.push(now); now = word; } else now = next; } return [...out, now]; }); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }

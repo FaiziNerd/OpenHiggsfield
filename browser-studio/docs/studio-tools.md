@@ -27,6 +27,27 @@ On desktop, hover over **Image** or **Video**, or focus the link and press the d
 
 At `#/profile`, set a local display name, reopen a recent film, timeline or graph, or jump to favourites. A blank name restores Guest. The name is stored in this browser and suggested before joining a Live Canvas room. Other editors see the name you choose when you join.
 
+## Edit a moment
+
+Open **Video → Editing Room → Moments**, search for **Edit a moment**, or go to `#/editing-room?tool=moments`. This workflow uses the existing picture track, audio mixer, captions and local movie export.
+
+1. Choose **Upload video to edit**, add a still through **Media**, or open **Use sample** on an empty picture track. The bundled running shot starts with exposure and camera effects.
+2. Place the playhead and choose a tool. A new interval lasts up to three seconds. Drag its centre or edges on the effect track, or enter **In (s)** and **Out (s)**. Ranges use absolute timeline seconds. They stay in place across cuts, reordering and trims and never extend the movie.
+3. Choose another tool while an effect is selected to stack it over that interval. Choose **New range** to start elsewhere. The arrow buttons change processing order. **Fade edges** softens the start and end by a percentage of the interval.
+4. Toggle **Original** and **Edited** to compare. Original bypasses only the moment effects in the preview. **Export** always renders the edited movie to Library and a download. The preview and export use the same effect adapter. Wait for **Saving…** to clear before reloading. Share an editable copy as an `.ohfedit` file.
+
+| Tool | Local processing |
+|---|---|
+| Relight | Adjust exposure and contrast across the existing frame. |
+| Colour | Reduce saturation to greyscale or increase saturation and vibrance. |
+| Selective focus | Adjust the sharp horizontal band and the surrounding tilt-shift blur. |
+| Move camera | Zoom toward a chosen centre or pull back with a smooth time curve. |
+| Change angle | Warp perspective toward the left or right. |
+
+The [glfx.js project by Evan Wallace](https://github.com/evanw/glfx.js) ships as the pinned `glfx@0.0.4` npm package under MIT. See [licence text](../apps/web/public/third-party-notices.txt). The [WebGL adapter](../apps/web/src/features/editor/effects.ts) can be replaced independently of the [timeline model](../packages/studio-core/src/moments.ts) and [controls](../apps/web/src/features/editor/moments.tsx). The renderer applies effects after clip transitions and before captions and titles. It leaves the audio mix intact.
+
+Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL is required for effect rendering. Without it, remove the effects or use a compatible device to export. Processing many overlapping blur passes or long clips may be slow. These edits use existing pixels. They cannot reconstruct hidden geometry, estimate scene lighting, replace people or objects, or perform prompt-based changes.
+
 ## Live Canvas
 
 1. Open **Work together** in Canvas. The people icon in an existing graph starts from that graph. Choose a display name, connection and starting copy, then select **Start room**.
@@ -85,7 +106,7 @@ These pages do not publish work, sync accounts or simulate social statistics. Us
 2. Review the selection and choose **Save editable timeline**. The `.ohfedit` file includes complete source images, clips and recordings, even material trimmed or muted in the edit. Send it only to people who may access those originals. For a finished movie, use **Export** in Editing Room.
 3. In another browser open **Community → Projects → Open project file** and select the file. Review its name and track counts. **Cancel import** leaves storage unchanged. **Remix in Editing Room** saves a new independent edit and its media together.
 
-Editable files preserve trims, crop and zoom, overlap transitions, audio timing and levels, titles, caption styling and the screen shape. Repeated uses of one source share a single embedded copy. Missing source files stop export. The receiving browser needs storage for the complete sources and support for their codecs. The timeline metadata limit is 16 MiB. This is a studio-specific binary format. Cinema Studio continues to use `.openhiggsfield.json` for its editable storyboards with media.
+Editable files preserve ordered moment effects and their ranges, trims, crop and zoom, overlap transitions, audio timing and levels, titles, caption styling and the screen shape. Repeated uses of one source share a single embedded copy. Missing source files stop export. The receiving browser needs storage for the complete sources and support for their codecs. The timeline metadata limit is 16 MiB. This is a studio-specific binary format. Cinema Studio continues to use `.openhiggsfield.json` for its editable storyboards with media.
 
 ## Interactive GPU notebook
 

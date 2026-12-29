@@ -65,3 +65,22 @@ it('rejects unsupported media types and inconsistent tracks', async () => {
   edit.clips[0]!.assetId = edit.sounds[0]!.assetId;
   await expect(exportEditBundle(edit)).rejects.toThrow(/unsupported/);
 });
+it('keeps ordered moment settings under fresh ids in portable timelines', async () => {
+  const edit = await example();
+  const m = { id: 'private_id', kind: 'light' as const, start: 1, length: 1.25, strength: -40, x: 30, y: 60, fade: 15 };
+  edit.moments = [m, { ...m, kind: 'camera', id: 'private_camera' }];
+  const file = await exportEditBundle(edit);
+  expect(await file.text()).not.toContain('private_');
+  const next = await (await readEditBundle(file)).importCopy();
+  expect(next.moments).toEqual(edit.moments.map(effect => ({ ...effect, id: expect.any(String) })));
+  expect(next.moments![0]!.id).not.toBe(next.moments![1]!.id);
+});
+
+it('rejects unknown effects and out-of-range fields before writing a timeline', async () => {
+  const edit = await example();
+  const m = { id: 'local', kind: 'angle' as const, start: 0, length: 2, strength: 55, x: 50, y: 50, fade: 0 };
+  edit.moments = [{ ...m, kind: 'invalid' as 'angle' }];
+  await expect(exportEditBundle(edit)).rejects.toThrow(/unsupported/);
+  edit.moments = [{ ...m, fade: 80 }];
+  await expect(exportEditBundle(edit)).rejects.toThrow(/unsupported/);
+});

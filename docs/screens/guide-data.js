@@ -325,6 +325,12 @@ globalThis.screenGuide = [
   ],
   [
     "OpenHiggsfield",
+    "#/editing-room?tool=moments",
+    "preview/editing-room-tool-moments-1440.jpg",
+    "preview/editing-room-tool-moments-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
     "#/ai/video/reframe",
     "preview/ai-video-reframe-1440.jpg",
     "preview/ai-video-reframe-390.jpg"

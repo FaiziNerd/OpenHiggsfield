@@ -16,3 +16,4 @@ export * from './queue.ts';
 export * from './blocking.ts';
 export * from './drawing.ts';
 export { exportEditBundle, readEditBundle } from './edit-bundle.ts';
+export * from './moments.ts';

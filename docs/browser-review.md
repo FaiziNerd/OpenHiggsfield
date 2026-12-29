@@ -37,7 +37,15 @@ The production build ran from a project subdirectory under Chrome at 1440 × 900
 | Open Image | An example filled the prompt. A portrait aspect produced an 864 × 1152 request in the simulated local workflow. |
 | Make a new edit | Reordered pictures, a clip, a sound track, the edit name, a vertical shape and two fades survived reload. Playback advanced the playhead. |
 
-Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 211 Vitest tests in 40 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
+Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 218 Vitest tests in 41 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
+
+## Editing a moment
+
+The public Editing Room displayed an upload panel, tool grid, demo, preview and stacked timeline at 1440 × 900. The 390 × 844 view reported desktop-only access. Our [Moments workflow](../browser-studio/docs/studio-tools.md#edit-a-moment) works at both widths, with the same timeline renderer in preview and export.
+
+Chrome imported a locally recorded red clip with a moving white marker and stacked Colour and Relight from 0.40 to 1.10 seconds. Original preview stayed red. The edited preview turned grey and then brightened. Both widths also exercised focus, camera motion, perspective, removal, reordering, undo, redo and reload. In an initial check a reload before storage finished restored an earlier change. Wait until **Saving…** clears. A second check confirmed the two stacked effects persisted. The bundled sample opened with two effects, played and reopened after reload.
+
+The exported 1920 × 1080 video decoded in Chrome at each width. The centre pixel was red before and after the interval and light grey inside it. Tests also cover cut boundaries, easing, clamping and portable timeline round trips. This verifies local WebGL transformations. Generative swaps, 3D scene reconstruction, long-video performance and results on physical phones remain unverified.
 
 ## Reframe
 
@@ -110,6 +118,7 @@ These earlier local renders predate the GPU and Community changes. See the [curr
 | `#/assets` | Pass | Pass |
 | `#/assets?import=colab` | Pass | Pass |
 | `#/editing-room` | Pass | Pass |
+| `#/editing-room?tool=moments` | Pass | Pass |
 | `#/video` | Pass | Pass |
 | `#/audio` | Pass | Pass |
 | `#/studios` | Pass | Pass |

@@ -61,6 +61,14 @@ Use **AI Influencer** to select a styling preset or start with your own photo. C
 
 ![GPU setup with local runner and Google Colab options](docs/screens/preview/gpu-1440.jpg)
 
+## Change one part of a video
+
+![Editing Room with a demo video, a tool panel and the timeline](docs/screens/preview/editing-room-tool-moments-1440.jpg)
+
+Open **Video → Editing Room → Moments**. Try the sample or choose a video. Select a time range, add lighting or camera effects, and compare **Original** with **Edited**. Export the movie or share a portable timeline. On a phone, the controls sit below the preview.
+
+The [Moments tools](browser-studio/docs/studio-tools.md#edit-a-moment) use [glfx.js](https://github.com/evanw/glfx.js) under MIT for local WebGL processing. They adjust existing footage without a model download or provider account. Generative scene replacement requires other tools.
+
 ## Edit a canvas together
 
 ![Live Canvas with starting graph, connection and room code controls](docs/screens/preview/canvas-room-1440.jpg)

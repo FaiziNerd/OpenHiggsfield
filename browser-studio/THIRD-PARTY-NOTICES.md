@@ -28,6 +28,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
 | @types/dom-webcodecs 0.1.19 | MIT |
 | @types/wicg-file-system-access 2020.9.8 | MIT |
+| glfx 0.0.4 | MIT |
 | isomorphic.js 0.2.5 | MIT |
 | lib0 0.2.121 | MIT |
 | lucide-react 1.96.0 | ISC |
