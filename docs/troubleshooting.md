@@ -28,6 +28,14 @@ Open **Library → Back up** (the `#/trust` page). **Download backup** writes on
 - If the launcher says it is already running, return to its tab or stop the old launcher with Ctrl+C before opening another. Closing the browser tab alone leaves the process running.
 - If a self-hosted page is blank, serve the built directory over HTTP or HTTPS and include the trailing slash in a subdirectory URL. See [static hosting](self-hosting.md#publish-to-a-static-host).
 
+## Check your setup
+
+In the downloaded studio, open **Check setup** (`.cmd` on Windows, `.command` on Mac, `.sh` on Linux). From a source checkout, run `npm ci --prefix runtime --ignore-scripts` once, then `node runtime/launch.mjs --doctor`.
+
+The report says whether ComfyUI answers, which graphics device it uses, where the model folder is, which model files are present, missing or only partly downloaded, whether ComfyUI offers the model, and how much space is free. Lines marked **FAIL** come with the next step. It changes nothing and contacts only ComfyUI on this computer. Home folders are shown as `~` and provider keys are named but never printed, so you can paste it into an issue after reading it.
+
+It reads the environment of its own window: set `COMFYUI_DIR`, `COMFYUI_URL` or a provider key there if that is how you start the studio. Model files are compared by size; the installer is what checks their SHA-256.
+
 ## The studio cannot find ComfyUI
 
 1. Open ComfyUI on the computer running your browser. Finish its first-run setup. After installing it, restart the launcher and select **Check again**. Only the desktop launcher can offer **Start ComfyUI Desktop**.
@@ -69,4 +77,4 @@ Choose the failed step, correct its inputs or connection and select **Retry**. C
 
 ## Report a problem
 
-[File a bug](https://github.com/imagine-art/OpenHiggsfield/issues/new?template=bug.yml) with the tool, setup method, browser, operating system and steps to reproduce it. Remove keys, tokens, room links and private media first. Editable timelines contain full source files. [Report security issues privately](https://github.com/imagine-art/OpenHiggsfield/security/advisories/new).
+[File a bug](https://github.com/imagine-art/OpenHiggsfield/issues/new?template=bug.yml) with the tool, setup method, browser, operating system and steps to reproduce it. For local model problems, include the report from [Check your setup](#check-your-setup). Remove keys, tokens, room links and private media first. Editable timelines contain full source files. [Report security issues privately](https://github.com/imagine-art/OpenHiggsfield/security/advisories/new).
