@@ -35,12 +35,15 @@ export async function frame(el, time) {
 
 export const delta = (a, b) => Math.max(...a.rgb.map((n, i) => Math.abs(n - b.rgb[i])));
 export async function preview(page, accept) {
+  const view = page.locator('canvas[aria-label="Preview"][aria-busy="false"]');
+  let last;
   for (let n = 0; n < 40; n++) {
-    const data = await page.getByLabel('Preview', { exact: true }).evaluate(frame);
-    if (accept(data)) return data;
-    await page.waitForTimeout(100);
+    const data = await view.evaluate(frame);
+    if (accept(data) && last && delta(last, data) < .01 && last.chroma === data.chroma) return data;
+    last = data;
+    await page.waitForTimeout(80);
   }
-  throw Error('The preview did not update. ' + await page.locator('[role=alert]').allTextContents());
+  throw Error('The preview did not update. ' + JSON.stringify(last) + ' ' + await page.locator('[role=alert]').allTextContents());
 }
 export async function number(page, label, seconds) {
   const input = page.getByRole('spinbutton', { name: label, exact: true });

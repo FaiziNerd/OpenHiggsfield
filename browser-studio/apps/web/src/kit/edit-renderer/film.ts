@@ -63,7 +63,12 @@ const seekTo = (v: HTMLVideoElement, t: number) => new Promise<boolean>(resolve 
     v.removeEventListener('seeked', seeked);
     resolve(ok);
   }
-  const seeked = () => done(true);
+  // Scrubbing can queue another seek before the first event is delivered.
+  // Do not paint that earlier frame as the current preview.
+  const seeked = () => {
+    if (v.seeking) return;
+    done(v.readyState >= 2 && Math.abs(v.currentTime - time) < .012);
+  };
   const timer = setTimeout(() => done(false), 3000);
   v.addEventListener('seeked', seeked);
   v.currentTime = time;

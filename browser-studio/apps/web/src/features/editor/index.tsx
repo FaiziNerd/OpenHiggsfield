@@ -48,7 +48,23 @@ export default function Editor({ path, query }: PageProps) {
   useEffect(() => { setChosen(edit?.clips.find((c) => c.id === query.get('clip'))?.id); jump(0); past.current = []; future.current = []; }, [edit?.id]);
   useEffect(() => { if (chosen && tools.current && tools.current.scrollHeight > tools.current.clientHeight) tools.current.querySelector('.edit-props')?.scrollIntoView({ block: 'nearest' }); }, [chosen]);
   const timer = useRef(0); timer.current = time;
-  useEffect(() => { if (playing || !edit) return; let here = true; void (async () => { await film.current!.pauseAll(); const c = canvas.current; if (here && c) await drawFrame(c, edit, time, film.current!, true, original); })(); return () => { here = false; }; }, [time, edit, playing, W, H, original]);
+  useEffect(() => {
+    const preview = canvas.current;
+    if (playing || !edit || !preview) return;
+    let active = true;
+    preview.setAttribute('aria-busy', 'true');
+    void (async () => {
+      try {
+        await film.current!.pauseAll();
+        if (active) await drawFrame(preview, edit, time, film.current!, true, original);
+      } catch {
+        if (active) toast('The preview could not be drawn. Check the source clip and retry.', { bad: true });
+      } finally {
+        if (active) preview.setAttribute('aria-busy', 'false');
+      }
+    })();
+    return () => { active = false; preview.removeAttribute('aria-busy'); };
+  }, [time, edit, playing, W, H, original]);
   useEffect(() => {
     if (!playing || !edit || !canvas.current) return;
     return playTimeline({ edit, canvas: canvas.current, pictures: film.current!, from: timer.current, original,

@@ -1,0 +1,74 @@
+{
+  "info": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 48,
+    "duration": 2,
+    "codec": "avc1.640028",
+    "unchangedDownload": true,
+    "sourceCount": 0
+  },
+  "ranges": [
+    "1. Colour0.50–1.50 s",
+    "2. Relight0.50–1.50 s"
+  ],
+  "original": {
+    "rgb": [
+      103.099,
+      106.867,
+      88.558
+    ],
+    "chroma": 60.78,
+    "yellow": 0
+  },
+  "grey": {
+    "rgb": [
+      99.502,
+      99.502,
+      99.502
+    ],
+    "chroma": 0,
+    "yellow": 0
+  },
+  "bright": {
+    "rgb": [
+      148.745,
+      148.745,
+      148.745
+    ],
+    "chroma": 0,
+    "yellow": 0
+  },
+  "differences": {
+    "Selective focus": 0.8658333333333333,
+    "Move camera": 19.78763888888889,
+    "Change angle": 15.542291666666667
+  },
+  "start": {
+    "rgb": [
+      98.465,
+      105.397,
+      89.47
+    ],
+    "chroma": 59.076,
+    "yellow": 0
+  },
+  "middle": {
+    "rgb": [
+      148.736,
+      148.735,
+      148.736
+    ],
+    "chroma": 0.002,
+    "yellow": 0
+  },
+  "end": {
+    "rgb": [
+      108.011,
+      108.092,
+      87.798
+    ],
+    "chroma": 60.021,
+    "yellow": 0
+  }
+}
