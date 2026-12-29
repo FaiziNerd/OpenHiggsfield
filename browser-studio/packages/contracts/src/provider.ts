@@ -15,6 +15,7 @@ export interface ProviderContext {
   onAccepted?: (handle: JobHandle) => void;
   /** Supplied by the page so providers stay independent of the on-device package. */
   speak?: (options: { text: string; voice: string; speed: number; signal?: AbortSignal; onStatus?: (text: string) => void }) => Promise<Blob>;
+  makeSprite?: (options: { prompt: string; seed: number; signal?: AbortSignal; onProgress: (percent: number, label: string) => void }) => Promise<Blob>;
   fetch?: typeof fetch;
   /** Pause between status checks. Tests set it to 0. */
   pause?: number;

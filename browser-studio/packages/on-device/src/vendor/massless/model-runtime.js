@@ -37,6 +37,7 @@ export async function fetchVerified(file, label, progress) {
       credentials: 'omit', redirect: 'error', cache: 'no-store'
     }).catch(() => undefined);
     if (reply?.ok && !reply.headers.get('content-type')?.includes('text/html')) local = reply;
+    else if (!reply?.ok && reply?.status !== 404) throw new Error('Could not get this tool ready. Reopen the launcher and try again.');
   }
   const action = local ? 'Reading' : 'Downloading';
   progress(0, `${action} ${label}`);

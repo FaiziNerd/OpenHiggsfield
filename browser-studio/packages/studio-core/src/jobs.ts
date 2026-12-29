@@ -29,7 +29,15 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
 }
 /** Starts one generation. The returned promise ends when it is finished or failed; it never throws. */
 export async function generate(request: GenerateRequest, provider: Provider, context: ProviderContext, from: string, id = newId('made')): Promise<Creation> {
-  const creation: Creation = { id, kind: request.model.output, status: 'waiting', prompt: request.prompt, provider: provider.id, model: request.model.id, modelName: request.model.name, from, createdAt: Date.now(), ...(request.aspect ? { aspect: request.aspect } : {}) };
+  const creation: Creation = {
+    id, kind: request.model.output, status: 'waiting', prompt: request.prompt, provider: provider.id,
+    model: request.model.id, modelName: request.model.name, from, createdAt: Date.now(),
+    ...(request.aspect ? { aspect: request.aspect } : {}),
+    ...(request.seed !== undefined ? { seed: request.seed } : {}),
+    ...(request.resolution ? { resolution: request.resolution } : {}),
+    ...(request.duration ? { duration: request.duration } : {}),
+    ...(request.voice ? { voice: request.voice } : {}),
+  };
   await creations.save(creation).catch(() => {}); return follow(creation, provider, context, (c) => provider.generate(request, c));
 }
 /** Collects a job from an earlier visit. */

@@ -8,15 +8,16 @@ import { fileURLToPath } from 'node:url';
 import { launch } from '../../runtime/launch.mjs';
 
 const mode = process.argv[2];
-if (!['--image', '--speech', '--canvas', '--inspect'].includes(mode) || !process.env.COMFYUI_DIR)
-  throw Error('Set COMFYUI_DIR to your shared ComfyUI folder and select --inspect, --image, --speech or --canvas.');
+if (!['--image', '--sprite', '--speech', '--canvas', '--inspect'].includes(mode) || !process.env.COMFYUI_DIR)
+  throw Error('Set COMFYUI_DIR to your shared ComfyUI folder and select --inspect, --image, --sprite, --speech or --canvas.');
 process.env.STUDIO_NO_OPEN = '1';
 const { chromium } = createRequire(import.meta.url)('playwright-core');
 const { url, stop } = await launch({ localPort: 0 });
 const name = mode.slice(2);
-const image = mode === '--image';
+const sprite = mode === '--sprite';
+const image = mode === '--image' || sprite;
 const canvas = mode === '--canvas';
-const prompt = image ? 'A teal enamel kettle on a pale oak worktop, warm sunlight through a round window, quiet product photograph.' :
+const prompt = sprite ? 'red mushroom' : image ? 'A teal enamel kettle on a pale oak worktop, warm sunlight through a round window, quiet product photograph.' :
   'The last train crossed the stone bridge just before sunrise.';
 const output = fileURLToPath(new URL('../docs/local-runs/', import.meta.url));
 let browser;
@@ -30,20 +31,19 @@ try {
   page.on('pageerror', error => issues.push(error.message));
   page.context().on('response', response => {
     const { pathname } = new URL(response.url());
-    if (pathname.startsWith('/__models/kokoro/') && response.ok() && response.request().method() === 'GET') files.add(pathname);
+    if (pathname.startsWith('/__models/') && response.ok() && response.request().method() === 'GET') files.add(pathname);
   });
   await page.context().route('**/*', async route => {
     const req = route.request();
     const target = new URL(req.url());
     const local = target.hostname === '127.0.0.1';
-    if (req.method() === 'POST' && image && local && target.pathname === '/generate') {
+    if (req.method() === 'POST' && mode === '--image' && local && target.pathname === '/generate') {
       const body = req.postDataJSON();
       if (sent === 0 && body.provider === 'comfyui' && body.model === 'Z-Image Turbo' && body.prompt === prompt && body.width === 512 && body.height === 512) {
         ++sent;
         return route.continue();
       }
     } else if (local && ['GET', 'HEAD', 'OPTIONS'].includes(req.method())) return route.continue();
-    else if (!image && mode !== '--inspect' && target.href.startsWith('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/') && req.method() === 'GET') return route.continue();
     issues.push('Blocked ' + req.method() + ' ' + target.pathname);
     return route.abort();
   });
@@ -69,7 +69,13 @@ try {
     assert.deepEqual(issues, []);
   } else {
     await mkdir(output, { recursive: true });
-    if (image) {
+    if (sprite) {
+      await button('Make pixel art').click();
+      await button('Model: Mini Pixel Art').waitFor();
+      await button('More settings').click();
+      await page.getByPlaceholder('Random').fill('137');
+      await page.keyboard.press('Escape');
+    } else if (image) {
       await button('Make an image').click();
       await button('Open Image').waitFor();
       await page.screenshot({ path: output + 'paired-image.jpg', animations: 'disabled' });
@@ -87,12 +93,13 @@ try {
     const field = page.getByRole('textbox', { name: 'Prompt', exact: true });
     const input = canvas ? await field.inputValue() : prompt;
     if (!canvas) await field.fill(input);
+    if (sprite) await page.screenshot({ path: output + 'sprite-prompt.jpg', animations: 'disabled' });
     const start = Date.now();
     await button(canvas ? 'Run all' : 'Generate').click();
     const ready = canvas ? page.getByText('3 of 3 complete', { exact: true }) : page.locator('article.made .made-open');
     const failed = page.locator('article.made-failed, .desk-progress li[data-state="failed"]').first();
     await ready.or(failed).first().waitFor({ timeout: 20 * 60 * 1000 });
-    if (await failed.count()) throw Error(await failed.innerText());
+    if (await failed.count()) throw Error(await failed.innerText() + ' / ' + issues.join(', '));
     const seconds = (Date.now() - start) / 1000;
     if (!canvas) await ready.click();
     const media = canvas ? page.locator('article.box audio').last() : page.locator('.viewer-media ' + (image ? 'img' : 'audio'));
@@ -100,9 +107,10 @@ try {
     const dimensions = await media.evaluate(async element => {
       if (element instanceof HTMLImageElement) {
         await element.decode();
-        const ctx = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }).getContext('2d');
-        ctx.drawImage(element, 0, 0, 64, 64);
-        const rgba = ctx.getImageData(0, 0, 64, 64).data;
+        const side = Math.min(element.naturalWidth, 64);
+        const ctx = Object.assign(document.createElement('canvas'), { width: side, height: side }).getContext('2d');
+        ctx.drawImage(element, 0, 0, side, side);
+        const rgba = ctx.getImageData(0, 0, side, side).data;
         const tones = new Set();
         for (let i = 0; i < rgba.length; i += 4) tones.add(rgba[i] + rgba[i+1] + rgba[i+2]);
         return { width: element.naturalWidth, height: element.naturalHeight, distinctTones: tones.size };
@@ -114,7 +122,11 @@ try {
       for (const sample of samples) { peak = Math.max(peak, Math.abs(sample)); sum += sample ** 2; }
       return { duration: audio.duration, sampleRate: audio.sampleRate, peak, rms: Math.sqrt(sum / samples.length) };
     });
-    if (image) {
+    if (sprite) {
+      assert.equal(sent, 0);
+      assert.ok(dimensions.width === 16 && dimensions.height === 16 && dimensions.distinctTones > 4);
+      assert.equal(files.size, 3);
+    } else if (image) {
       assert.equal(sent, 1);
       assert.ok(dimensions.width === 512 && dimensions.height === 512 && dimensions.distinctTones > 20);
     } else {
@@ -145,14 +157,23 @@ try {
       });
       return new Promise((resolve, reject) => {
         const req = db.transaction('creations').objectStore('creations').getAll();
-        req.onsuccess = () => resolve(req.result.filter(row => row.status === 'done' && row.prompt === input).map(({ modelName, kind, aspect, from }) => ({ modelName, kind, aspect, from })));
+        req.onsuccess = () => resolve(req.result.filter(row => row.status === 'done' && row.prompt === input).map(({ modelName, kind, aspect, from, seed, voice }) => ({ modelName, kind, aspect, from, seed, voice })));
         req.onerror = () => reject(req.error);
       });
     }, input);
     assert.equal(saved.length, 1);
-    assert.equal(saved[0].modelName, image ? 'Z-Image Turbo' : 'Kokoro · Browser voice');
+    assert.equal(saved[0].modelName, sprite ? 'Mini Pixel Art' : image ? 'Z-Image Turbo' : 'Kokoro · Browser voice');
+    if (sprite) {
+      assert.equal(saved[0].seed, 137);
+      await page.locator('.library-item').getByRole('button', { name: 'Open ' + input, exact: true }).click();
+      await page.getByRole('link', { name: 'Reuse settings', exact: true }).click();
+      await button('Model: Mini Pixel Art').waitFor();
+      assert.equal(await field.inputValue(), input);
+      await button('More settings').click();
+      assert.equal(await page.getByPlaceholder('Random').inputValue(), '137');
+    }
     assert.deepEqual(issues, []);
-    const report = { model: image ? 'Z-Image Turbo' : 'Kokoro-82M v1.0 ONNX q8f16', licence: 'Apache-2.0', screen: canvas ? 'Canvas' : image ? 'Image' : 'Audio',
+    const report = { model: sprite ? 'Mini Pixel Art L-P1' : image ? 'Z-Image Turbo' : 'Kokoro-82M v1.0 ONNX q8f16', licence: sprite ? 'MIT' : 'Apache-2.0', screen: canvas ? 'Canvas' : image ? 'Image' : 'Audio',
       input, seconds, saved, files: [...files].sort(), dimensions, file, bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'), captured: new Date().toISOString() };
     await writeFile(output + name + '.json', JSON.stringify(report, null, 2) + '\n');

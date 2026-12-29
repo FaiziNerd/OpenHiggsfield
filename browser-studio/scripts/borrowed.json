@@ -1,4 +1,5 @@
 [
+  { "name": "mini-pixel-art", "by": "AnticPan", "url": "https://github.com/AnticPan/mini-pixel-art", "license": "MIT", "file": "mini-pixel-art.txt", "what": "Adapted text-to-sprite sampler in packages/on-device/src/vendor/pixel and first-use L-P1 model files. Uses the massless file checker and ONNX Runtime Web" },
   { "name": "massless", "by": "Chuck Crawley", "url": "https://github.com/ChuckGPTX/massless", "license": "MIT", "file": "massless.txt", "what": "Depth-based camera moves, picture effects and the on-device picture models' worker, in packages/on-device/src/vendor/massless" },
   { "name": "freefield (anthonyfuar)", "by": "Freefield contributors", "url": "https://github.com/anthonyfuar/freefield", "license": "MIT", "file": "freefield-anthonyfuar.txt", "what": "Camera move, effect and style data, in packages/catalog/src/data" },
   { "name": "freefield (neuregex)", "by": "Sammir Femat", "url": "https://github.com/neuregex/freefield", "license": "MIT", "file": "freefield-neuregex.txt", "what": "ComfyUI workflows, in packages/providers/src/workflows" },

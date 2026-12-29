@@ -2,7 +2,8 @@ import { QuickSetup } from './quick-setup.tsx';
 import { launcher } from './launcher.ts';
 import { DeviceCard } from './device-card.tsx';
 import type { Provider } from '@openhiggsfield/contracts';
-import { browserSpeech, PROVIDERS } from '@openhiggsfield/providers';
+import { modelRoute } from './model-route.ts';
+import { PROVIDERS } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { Badge, Button, Dialog, Field, toast } from '@openhiggsfield/ui';
 import { Cpu, ExternalLink, KeyRound, Plug, TriangleAlert } from 'lucide-react';
@@ -15,7 +16,7 @@ const MAKES = { image: 'Images', video: 'Video', audio: 'Sound', text: 'Text' };
 export function SourceCard({ provider: p, start = false, onDone }: { provider: Provider; start?: boolean; onDone?: () => void }) {
   const all = useLive(sources); const list = useLive(modelLists)[p.id]; const saved = all[p.id]; const [open, setOpen] = useState(start); const [key, setKey] = useState(saved?.key ?? ''); const [url, setUrl] = useState(saved?.url || (p.id === 'comfyui' && launcher?.comfy) || p.defaultUrl || ''); const [chatModel, setChat] = useState(saved?.chat ?? ''); const [remember, setRemember] = useState(saved?.remember ?? false); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   if (p.id === 'device') return <DeviceCard onDone={onDone} />;
-  if (p.needs === 'none') return <section className="source"><div className="row"><span className="source-icon"><Cpu size={18} /></span><div className="grow"><h3 className="row wrap">{p.name}<Badge>Built in</Badge></h3><p className="dim small">{p.about}</p></div><a className="btn btn-small btn-soft" href={`#/audio?model=${browserSpeech.id}`} onClick={onDone}>Open</a></div></section>;
+  if (p.needs === 'none') return <section className="source"><div className="row"><span className="source-icon"><Cpu size={18} /></span><div className="grow"><h3 className="row wrap">{p.name}<Badge>Built in</Badge></h3><p className="dim small">{p.about}</p></div><a className="btn btn-small btn-soft" href={list?.models[0] ? modelRoute(list.models[0]) : '#/sources'} onClick={onDone}>Open</a></div></section>;
   const needsUrl = p.needs !== 'key' || !p.inBrowser; const needsKey = p.needs === 'key';
   const test = async () => { setBusy(true); setError(''); try { await connect(p.id, { key: key.trim(), url: url.trim(), remember, ...(chatModel.trim() ? { chat: chatModel.trim() } : {}) }); toast(`${p.name} is connected.`); setOpen(false); onDone?.(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
   return <section className="source"><div className="row"><span className="source-icon">{p.local ? <Cpu size={18} /> : <KeyRound size={18} />}</span><div className="grow"><h3 className="row wrap">{p.name}{saved?.on && <Badge>Connected</Badge>}{p.local && <Badge tone="soft">Free</Badge>}</h3><p className="dim small">{p.about}</p></div>{saved?.on ? <Button size="small" tone="line" onClick={() => { disconnect(p.id); setKey(''); }}>Disconnect</Button> : <Button size="small" aria-expanded={open} onClick={() => setOpen(!open)}><Plug size={13} />{open ? 'Hide setup' : 'Connect'}</Button>}</div>

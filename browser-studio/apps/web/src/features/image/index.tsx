@@ -1,5 +1,6 @@
 import { Launch } from '../../kit/launch.tsx';
 import { STYLES } from '@openhiggsfield/catalog';
+import { pixelArt } from '@openhiggsfield/providers';
 import { Button, Dialog, SearchBox } from '@openhiggsfield/ui';
 import { LayoutGrid, Palette, Pencil, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -30,7 +31,8 @@ export default function ImagePage({ path, query }: PageProps) {
   const [draw, setDraw] = useState<Media>();
   const made = useMade((c) => c.kind === 'image' && (all || c.from === 'image')); const look = useMemo(() => STYLES.find((s) => s.id === style), [style]);
   useLinkedInput(query, draft, ['ref']);
-  const send = () => { setWall(true); void draft.send(look && draft.prompt.trim() ? `${draft.prompt.trim()}\n\nStyle: ${look.prompt}` : draft.prompt); };
+  const sprite = draft.model?.provider === pixelArt.provider;
+  const send = () => { setWall(true); void draft.send(!sprite && look && draft.prompt.trim() ? `${draft.prompt.trim()}\n\nStyle: ${look.prompt}` : draft.prompt); };
   const show = wall ?? (made.length > 0 && !query.size);
   const [advanced, setAdvanced] = useState(false);
   if (!advanced && !path.length && !query.size && !made.length) return <Launch draft={draft} expand={() => setAdvanced(true)} />;
@@ -38,14 +40,16 @@ export default function ImagePage({ path, query }: PageProps) {
     <div className="image-top"><Trainer />{made.length ? <Button size="small" tone="line" onClick={() => setWall(!show)}><LayoutGrid size={13} />{show ? 'Back to start' : `View ${made.length}`}</Button> : <a className="btn btn-line" href="#/assets"><LayoutGrid size={14} />View</a>}</div>
     {show && made.length ? <div className="image-results"><div className="row between" style={{ marginBottom: 14 }}><h1 className="section-title">Your images</h1><Button size="small" tone="plain" onClick={() => setAll(!all)}>{all ? 'Only from this page' : 'Show all images'}</Button></div><Results list={made} /></div>
       : <div className="image-hero center">
-        <div className="image-ideas">{IDEAS.map(([cover, idea]) =>
+        {sprite ? <div className="row wrap">{['Purple lantern', 'Red mushroom', 'Silver compass'].map(idea =>
+          <button key={idea} type="button" className="chip" onClick={() => draft.setPrompt(idea)}>{idea}</button>)}</div>
+        : <div className="image-ideas">{IDEAS.map(([cover, idea]) =>
           <button key={cover} type="button" aria-label={`Use prompt · ${idea}`} title={idea} onClick={() => draft.setPrompt(idea)}>
             <img src={`./reel/${cover}.jpg`} alt="" />
-          </button>)}</div>
+          </button>)}</div>}
         <h1 className="display page-title">Start creating with<br /><span className="title-lime">{draft.model?.name ?? 'Image Studio'}</span></h1>
-        <p>Describe a scene, character or style, or choose an example above.</p>
+        <p>{sprite ? pixelArt.about : 'Describe a scene, character or style, or choose an example above.'}</p>
       </div>}
-    <div className="dock-place"><Dock draft={draft} before={!draft.references.length ? <div><MediaButton accept="image" label="Draw on a picture" onPick={([m]) => setDraw(m)}><Pencil size={14} />Draw on a picture</MediaButton></div> : null} placeholder="Describe the picture" onSend={send} extra={look ? <span className="chip"><Palette size={14} /><button type="button" onClick={() => setChoosing(true)}>{look.name}</button><button type="button" aria-label="Remove style" onClick={() => setStyle('')}><X size={13} /></button></span> : <button type="button" className="chip" onClick={() => setChoosing(true)}><Palette size={14} />Style</button>} /></div>
+    <div className="dock-place"><Dock draft={draft} before={!sprite && !draft.references.length ? <div><MediaButton accept="image" label="Draw on a picture" onPick={([m]) => setDraw(m)}><Pencil size={14} />Draw on a picture</MediaButton></div> : null} placeholder={sprite ? "Describe an object in up to 12 English words" : "Describe the picture"} onSend={send} extra={sprite ? <small className="dim">16 × 16 PNG</small> : look ? <span className="chip"><Palette size={14} /><button type="button" onClick={() => setChoosing(true)}>{look.name}</button><button type="button" aria-label="Remove style" onClick={() => setStyle('')}><X size={13} /></button></span> : <button type="button" className="chip" onClick={() => setChoosing(true)}><Palette size={14} />Style</button>} /></div>
     {draw && <DrawDialog source={draw.blob} close={() => setDraw(undefined)} apply={(drawing, flat) => draft.setReferences([{ ...draw, drawing: flat ? drawing : undefined, flat }])} />}
     <StyleDialog open={choosing} onClose={() => setChoosing(false)} onPick={setStyle} />
   </div>;

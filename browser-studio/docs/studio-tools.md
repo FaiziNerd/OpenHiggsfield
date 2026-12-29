@@ -58,7 +58,13 @@ Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL i
 
 With Chrome and `playwright-core` available, run `npm run build` and `node scripts/check-canvas.mjs`. The offline check uses a known audio buffer to verify [failure](canvas/failed-link-390.jpg), [reconnection and retry](canvas/retry-complete-1440.jpg), saved state and two-tab editing at both widths. Run `npm run test:rooms` to test relay synchronization.
 
-For a separate launcher check, set `COMFYUI_DIR` to the ComfyUI installation and run `node scripts/prove-generation.mjs --inspect` after building. The check reads model availability and opens setup. [The setup screen on a paired computer before installation](local-runs/launcher-check.jpg) shows the proposed download. With verified files installed, use one of `--image`, `--speech` or `--canvas` in place of `--inspect` to run a real generation in Chrome. Each run saves the downloaded result, screenshot and measurements under `docs/local-runs`. These checks block external model downloads. Speech still needs access to the ONNX Runtime distribution.
+For a separate launcher check, set `COMFYUI_DIR` to the ComfyUI installation and run `node scripts/prove-generation.mjs --inspect` after building. The check reads model availability and opens setup. [The setup screen on a paired computer before installation](local-runs/launcher-check.jpg) shows the proposed download. With verified files installed, use one of `--sprite`, `--image`, `--speech` or `--canvas` in place of `--inspect` to run a real generation in Chrome. Each run saves the downloaded result, screenshot and measurements under `docs/local-runs`. These checks block external model downloads. The launcher uses the bundled WebAssembly runtime for speech and sprites.
+
+## Draw a sprite
+
+Choose **Pick the best available model → Make pixel art**. [Mini Pixel Art L-P1](https://huggingface.co/AnticPan/mini-pixel-art) uses a fixed English vocabulary. Describe one object and its color in a short phrase. The model supports square sprites only. Use **More settings** to set a seed. In Library, select a sprite and choose **Reuse settings** to open its saved prompt and seed again. This opens a draft without submitting it.
+
+The [prompt](local-runs/sprite-prompt.jpg) and [result](local-runs/sprite.jpg) show a real local run. Chrome created [this PNG](local-runs/sprite.png) in 4.399 seconds on an M4 Pro with three verified local files and no external requests. Run `node scripts/check-local-output.mjs sprite` to verify the downloaded bytes, dimensions, colors and [saved settings](local-runs/sprite.json) without generating another image.
 
 ## Live Canvas
 

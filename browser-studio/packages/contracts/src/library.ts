@@ -19,6 +19,10 @@ export interface Creation {
   assetId?: string;
   favourite?: boolean;
   aspect?: string;
+  seed?: number;
+  resolution?: string;
+  duration?: string;
+  voice?: string;
 }
 
 /** A person, place or thing that has to look the same every time. */

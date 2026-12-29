@@ -10,6 +10,7 @@ export { PhotoStage, measureDepth, guessDepth, FINISHES, LOCAL_EFFECTS, type Dep
 export { cutOut, enlarge, eraseArea, enlargeLimit, firstUse, clearModels, type LocalModel } from './pictures.ts';
 export { writeMovie, movieSize, type Movie } from './movie.ts';
 export { speak } from './voice/client.ts';
+export { makeSprite } from './vendor/pixel/client.js';
 
 /** Transfers mono 16 kHz PCM to the shared worker. */
 export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Progress) {

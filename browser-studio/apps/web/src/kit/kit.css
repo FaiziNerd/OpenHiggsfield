@@ -31,3 +31,7 @@
 .side .stub, .agent-side .stub, .edit-tools .stub { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; }
 .input-status { display:grid; gap:6px; padding:10px 12px; color:#ffe2a6; background:#ffa72a14; border-radius:10px; overflow-wrap:anywhere }
 .input-status button { color:var(--lime); font-weight:600; text-align:left }
+
+img[data-sprite] { image-rendering: pixelated; }
+.viewer-media img[data-sprite] { width: min(384px, 95%); aspect-ratio:1; }
+.made-open img[data-sprite] { object-fit: contain; }

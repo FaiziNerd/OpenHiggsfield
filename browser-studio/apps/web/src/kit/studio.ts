@@ -1,17 +1,21 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { browserSpeech, inspectDevice, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { browserSpeech, pixelArt, inspectDevice, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
 import { creations, elements, flows, boards, edits, generate, isRunning, live, projects, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
 import snapshot from '../data/models.json';
 
 export interface ModelList { models: ModelSpec[]; text?: string[]; state: 'listed' | 'loading' | 'ready' | 'failed'; error?: string }
-const listed = [browserSpeech, ...LOCAL_MODELS, ...(snapshot.models as unknown as ModelSpec[])];
+const listed = [browserSpeech, pixelArt, ...LOCAL_MODELS, ...(snapshot.models as unknown as ModelSpec[])];
 export const LISTED_ON = snapshot.taken;
 export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
 const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
 export const contextOf = (id: string): ProviderContext => {
+  if (id === pixelArt.provider) return { key: '', url: '', makeSprite: async options => {
+    const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Reload this page to make a sprite.'); });
+    return kit.makeSprite(options);
+  } };
   if (id === browserSpeech.provider) return { key: '', url: '', speak: async (options) => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Could not load browser speech. Reload the page and try again.'); });
     return kit.speak({ ...options, localFiles: Boolean(launcher) });
@@ -70,6 +74,7 @@ export function run(request: GenerateRequest, from: string, options?: { id?: str
   const provider = providerById(request.model.provider); if (!provider) return undefined;
   request = fit(request); const lack = missing(request); if (lack) { toast(lack, { bad: true }); return undefined; }
   if (!isOn(provider.id)) { askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`); return undefined; }
+  if (provider.id === pixelArt.provider && request.seed === undefined) request = { ...request, seed: Math.floor(Math.random() * 1e9) };
   return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal, onStatus: options?.onStatus }, from, options?.id).then((c) => { if (c.status === 'failed' && !options?.signal?.aborted) toast(c.error ?? 'That did not work.', { bad: true }); return c; });
 }
 export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`); return undefined; } return resume(creation, provider, contextOf(provider.id)); }

@@ -2,7 +2,7 @@
 
 [**Open the studio**](https://imagine-art.github.io/OpenHiggsfield/) · [Browse desktop and mobile screens](https://imagine-art.github.io/OpenHiggsfield/screen-guide/)
 
-Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Generative work requires a compatible model connection or a separate notebook session.
+Create a storyboard, edit an image, animate a portrait or cut a timeline in the browser. The static app runs at a project subpath on GitHub Pages. You can use it without signing in. Pixel art and English speech run in this browser. Other generative tools require a compatible model connection or a separate notebook session.
 
 ![Homepage with video previews, GPU setup and model choices](../docs/screens/preview/home-1440.jpg)
 
@@ -12,7 +12,8 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 On a first visit the studio offers two choices. To return to them later, open **GPU** or **Sources**.
 
-- **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. **Make speech** opens Kokoro in Audio. The first speech job downloads about 117 MB.
+- **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. **Make speech** opens Kokoro in Audio. The first speech job needs up to 117 MB.
+- **Make pixel art** opens Mini Pixel Art in Image. Describe one object in up to 12 English words, then choose **Generate**. The first use needs up to 50 MB. This model draws a 16 × 16 PNG. The viewer enlarges the preview and preserves the original pixels in the download. See the [actual result](docs/local-runs/sprite.jpg), [PNG](docs/local-runs/sprite.png) and [run details](docs/local-runs/sprite.json).
 - **Choose a model** shows which supported local models are ready. The check reads the installed tools and files without generating.
 - **Use browser tools** opens local editors for photos, video, motion and storyboards. **Use the cloud** opens a separate Google Colab notebook for review. Availability and charges depend on your account.
 - **Advanced** contains pairing, server settings, provider keys and workflow checks. Restricted SDXL and SD 1.5 downloads remain manual and require a separate license review.

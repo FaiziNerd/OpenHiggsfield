@@ -8,6 +8,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Project | By | Licence | What |
 | --- | --- | --- | --- |
+| [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) | AnticPan | MIT | Adapted text-to-sprite sampler in packages/on-device/src/vendor/pixel and first-use L-P1 model files. Uses the massless file checker and ONNX Runtime Web |
 | [massless](https://github.com/ChuckGPTX/massless) | Chuck Crawley | MIT | Depth-based camera moves, picture effects and the on-device picture models' worker, in packages/on-device/src/vendor/massless |
 | [freefield (anthonyfuar)](https://github.com/anthonyfuar/freefield) | Freefield contributors | MIT | Camera move, effect and style data, in packages/catalog/src/data |
 | [freefield (neuregex)](https://github.com/neuregex/freefield) | Sammir Femat | MIT | ComfyUI workflows, in packages/providers/src/workflows |
@@ -26,16 +27,34 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @ffmpeg/types 0.12.4 | MIT |
 | @fontsource-variable/inter 6.0.1 | OFL-1.1 |
 | @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
+| @protobufjs/aspromise 1.1.2 | BSD-3-Clause |
+| @protobufjs/base64 1.1.2 | BSD-3-Clause |
+| @protobufjs/codegen 2.0.5 | BSD-3-Clause |
+| @protobufjs/eventemitter 1.1.1 | BSD-3-Clause |
+| @protobufjs/fetch 1.1.1 | BSD-3-Clause |
+| @protobufjs/float 1.0.2 | BSD-3-Clause |
+| @protobufjs/path 1.1.2 | BSD-3-Clause |
+| @protobufjs/pool 1.1.0 | BSD-3-Clause |
+| @protobufjs/utf8 1.1.2 | BSD-3-Clause |
 | @types/dom-webcodecs 0.1.19 | MIT |
+| @types/node 26.6.12 | MIT |
 | @types/wicg-file-system-access 2020.9.8 | MIT |
+| flatbuffers 25.9.23 | Apache-2.0 |
 | glfx 0.0.4 | MIT |
+| guid-typescript 1.0.9 | ISC |
 | isomorphic.js 0.2.5 | MIT |
 | lib0 0.2.121 | MIT |
+| long 5.3.2 | Apache-2.0 |
 | lucide-react 1.96.0 | ISC |
 | mp4-muxer 5.2.2 | MIT |
+| onnxruntime-common 1.30.0 | MIT |
+| onnxruntime-web 1.30.0 | MIT |
+| platform 1.3.6 | MIT |
+| protobufjs 7.6.6 | BSD-3-Clause |
 | react 19.3.1 | MIT |
 | react-dom 19.3.1 | MIT |
 | scheduler 0.28.0 | MIT |
+| undici-types 8.9.0 | MIT |
 | y-protocols 1.0.7 | MIT |
 | y-websocket 3.0.0 | MIT |
 | yjs 13.6.33 | MIT |

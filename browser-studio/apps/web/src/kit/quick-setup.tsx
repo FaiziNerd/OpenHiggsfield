@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
-import { browserSpeech, installModel, isTurbo } from '@openhiggsfield/providers';
+import { browserSpeech, installModel, isTurbo, pixelArt } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
@@ -106,13 +106,16 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>
         {!found.engine ? <LocalLauncher /> :
           status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
-          recommendation && !recommendation.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
+          (!goal || goal.id === 'z-image') && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
+          (!goal || goal.id === 'z-image') && status?.manualOptions && !status.recommendation ? <p>This computer may need more memory. Try a browser tool or choose a model manually.</p> :
           found.options.some(m => m.memoryWarning) ? <p>This model needs more memory. Try a browser tool or use the cloud.</p> :
           found.options.some(m => m.available && m.manual) ? <p>The installed models have use restrictions. Review them under Choose a model or Advanced.</p> :
           <p>Start ComfyUI Desktop, restart the launcher and check again. You can also use browser tools.</p>}
       </>}
       {status?.error && <p role="alert">The download did not finish. Check your connection and free space, then retry.</p>}
     </div>}
+    {goal?.id === 'z-image' && (error || (found && noMatch && !status?.installing)) &&
+      <a className="btn btn-soft" href={modelRoute(pixelArt)} onClick={close}>Try 16 × 16 pixel art in this browser</a>}
     {found && !goal && <div className="starter-models">
       {found.options.toSorted((a,b) => Number(b.available) - Number(a.available)).map(option => {
         const label = option.device ? 'Make an image' : goals.find(g => g.id === option.model.id)?.title;
@@ -149,8 +152,12 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       {page === 'goal' && <div className="starter-goals">{goals.map(item => <button type="button" key={item.id} onClick={() => { select(item); enter('best'); }}>
         {item.title}<ArrowRight size={14} /></button>)}
         <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(browserSpeech); }}>Make speech<ArrowRight size={14} /></button>
+        <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(pixelArt); }}>Make pixel art<ArrowRight size={14} /></button>
       </div>}
-      {page === 'choose' && <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 117 MB</a>}
+      {page === 'choose' && <>
+        <a href={modelRoute(pixelArt)} onClick={close} className="btn btn-soft">Mini Pixel Art · 16 × 16 · 50 MB</a>
+        <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 117 MB</a>
+      </>}
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
         <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.jpg'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}

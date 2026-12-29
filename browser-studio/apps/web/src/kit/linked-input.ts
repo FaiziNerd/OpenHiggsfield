@@ -6,6 +6,8 @@ import { fromCreation } from './media.ts';
 /** Model-specific choices settle against the catalogue before display, as in the settings menu. */
 export function linkedSettings(query: URLSearchParams): DraftOptions['initial'] {
   const initial: DraftOptions['initial'] = {};
+  const seed = query.get('seed');
+  if (seed && /^\d{1,9}$/.test(seed)) initial.seed = seed;
   for (const key of ['aspect', 'duration', 'resolution'] as const) {
     const value = query.get(key);
     if (value) initial[key] = value;

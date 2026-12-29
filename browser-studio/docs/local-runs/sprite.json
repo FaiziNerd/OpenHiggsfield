@@ -1,0 +1,30 @@
+{
+  "model": "Mini Pixel Art L-P1",
+  "licence": "MIT",
+  "screen": "Image",
+  "input": "red mushroom",
+  "seconds": 4.399,
+  "saved": [
+    {
+      "modelName": "Mini Pixel Art",
+      "kind": "image",
+      "aspect": "1:1",
+      "from": "image",
+      "seed": 137
+    }
+  ],
+  "files": [
+    "/__models/mini-pixel-art/model.onnx",
+    "/__models/mini-pixel-art/palette.bin",
+    "/__models/mini-pixel-art/vocab.json"
+  ],
+  "dimensions": {
+    "width": 16,
+    "height": 16,
+    "distinctTones": 40
+  },
+  "file": "sprite.png",
+  "bytes": 594,
+  "sha256": "39ea4d2b86791fdc1131599b7ae55abe1ab408ff6b04b752775dec9189589d04",
+  "captured": "2026-12-29T01:35:48.905Z"
+}
