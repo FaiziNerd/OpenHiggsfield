@@ -12,7 +12,12 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebStream } from 'node:stream/web';
 import { bridge } from './bridge.ts';
 import { LIMIT, rpc } from './mcp.ts';
+import { mcpApi } from './mcp-api.ts';
+import { serveModel3d } from './model3d.ts';
+import { fetchProduct } from './product-fetch.ts';
+import { pluginRequest } from './plugins.ts';
 import type { Speech } from './voices.ts';
+import { processVoice, voiceTools } from './voice-tools.ts';
 
 export interface Options { dev?: boolean; folder?: string; speech: Speech; /** Other web pages that may use this helper, such as your own hosted copy. */ origins?: string[]; comfy?: string; fetch?: typeof fetch }
 class Refuse extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
@@ -57,8 +62,51 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
     const origin = req.headers.origin; if (origin !== undefined) { if (!LOCAL_PAGE.test(origin) && !origins.includes(origin)) throw new Refuse(403, 'That web page may not use this helper.'); res.setHeader('access-control-allow-origin', origin); res.setHeader('vary', 'origin'); } else if (req.headers['sec-fetch-site'] === 'cross-site' && (req.url?.startsWith('/api/') || req.url?.startsWith('/mcp'))) throw new Refuse(403, 'That web page may not use this helper.');
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-method, mcp-name', 'access-control-allow-private-network': 'true', 'access-control-max-age': '600' }); res.end(); return; }
     const url = new URL(req.url ?? '/', 'http://localhost'); const path = url.pathname;
-    if (path === '/mcp' || path.startsWith('/api/mcp/')) {
-      const client = path === '/mcp';
+    if (path === '/api/voice-tools') {
+      const local = 'http://' + host;
+      const own = origin === local && Number(new URL(local).port || 80) === req.socket.localPort;
+      if (!own && !(dev && /^http:\/\/(localhost|127\.0\.0\.1):5187$/.test(origin ?? '')))
+        throw new Refuse(403, 'Use the local studio page.');
+      if (req.method !== 'POST') throw new Refuse(405, 'Use POST.');
+      if (url.search === '?setup') return json(res, await voiceTools());
+      const type = req.headers['content-type'] ?? '';
+      if (!type.startsWith('multipart/form-data;')) throw new Refuse(415, 'Send a voice recording or a script.');
+      const abort = new AbortController();
+      res.once('close', () => abort.abort());
+      const data = await body(req, 30_000_000);
+      const form = await new Response(new Uint8Array(data), {headers:{'content-type':type}}).formData()
+        .catch(() => { throw new Refuse(400, 'The recording could not be read. Choose it again.'); });
+      const sound = await processVoice(form, abort.signal).catch(e => { throw new Refuse(400, (e as Error).message); });
+      if (!abort.signal.aborted) {
+        res.writeHead(200, {'content-type':'audio/wav','content-length':sound.length,'cache-control':'no-store'});
+        res.end(sound);
+      }
+      return;
+    }
+    if (path === '/api/product') {
+      const sameSite = origin === 'http://' + host && Number(new URL(origin).port || 80) === req.socket.localPort;
+      if (!sameSite && !(dev && /^http:\/\/(localhost|127\.0\.0\.1):5187$/.test(origin ?? ''))) throw new Refuse(403, 'Open the local studio to import a product link.');
+      if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') throw new Refuse(400, 'Use the product form.');
+      const data = await body(req, 8192);
+      const controller = new AbortController();
+      res.once('close', () => controller.abort());
+      try {
+        const input = JSON.parse(data.toString('utf8'));
+        if (typeof input.url !== 'string') throw Error();
+        const image = input.picture === true;
+        const product = await fetchProduct(input.url, image, controller.signal);
+        if (!image) return json(res, { html: product.data.toString('utf8'), url: product.url });
+        res.writeHead(200, { 'content-type': product.type, 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'" });
+        res.end(product.data);
+        return;
+      } catch {
+        throw new Refuse(422, 'The store did not return a usable page or photo. Upload a saved copy or enter the details below.');
+      }
+    }
+    if (path === '/api/model3d') return serveModel3d(req, res, url, Boolean(dev));
+    if (path === '/api/plugins/slack' || path === '/api/plugins/blender') return pluginRequest(req, res, dev, get);
+    if (path === '/mcp' || path.startsWith('/api/mcp/') || path.startsWith('/api/v1/')) {
+      const client = path === '/mcp' || path.startsWith('/api/v1/');
       if (!client) {
         // Other local sites, configured CORS origins and ordinary navigations cannot read the settings.
         const local = 'http://' + host;
@@ -72,6 +120,8 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
       }
       if (req.headers['content-type']?.split(';')[0]?.trim().toLowerCase() !== 'application/json') throw new Refuse(415, 'Send JSON.');
       const data = (await body(req, client ? LIMIT : path === '/api/mcp/reply' ? 512000 : 256)).toString('utf8');
+      if (client && req.headers.authorization !== 'Bearer ' + mcp.setup.token) throw new Refuse(401, 'Reconnect from the MCP page.');
+      if (path.startsWith('/api/v1/') || path === '/api/mcp/access') return mcpApi(req, res, mcp, data);
       if (setup) return json(res, mcp.setup);
       if (path === '/api/mcp/events') return mcp.connect(res);
       if (path === '/api/mcp/reply') {

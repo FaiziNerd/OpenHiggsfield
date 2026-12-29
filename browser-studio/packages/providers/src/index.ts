@@ -22,3 +22,5 @@ export { inputFor, mediaConflict, missing, specFrom, type Field } from './spec.t
 export { trainingOptions, train } from './adapters/training.ts';
 export { LOCAL_MODELS, inspectComputer, inspectWorkflow } from './adapters/comfyui.ts';
 export { dub } from './adapters/dubbing.ts';
+export { voiceTake, voiceSetup, type VoiceTake } from './adapters/voice-take.ts';
+export { trainIdentity, resumeIdentity, portrait, collectPortrait, turboBase, type TrainedIdentity, type IdentitySettings } from './adapters/identity.ts';
