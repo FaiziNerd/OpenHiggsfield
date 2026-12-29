@@ -1,0 +1,8 @@
+.follow-area { position:relative; display:block; margin:auto; overflow:hidden; border-radius:10px; cursor:crosshair; background:black }
+.follow-area video { width:100%; height:100%; pointer-events:none; display:block }
+.follow-point { position:absolute; width:28px; height:28px; border:2px solid var(--lime); box-shadow:0 0 0 1px #151310, inset 0 0 0 1px #151310; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none }
+.follow-point[data-lost] { border-color:#ffad47; border-style:dashed }
+.follow-point::after { content:''; position:absolute; top:50%; left:50%; width:4px; height:4px; border-radius:50%; background:white; box-shadow:0 0 0 1px black; transform:translate(-50%,-50%) }
+.follow progress { width:100%; accent-color:var(--lime) }
+.follow .field { min-width:0 }
+.follow .field select { width:100% }

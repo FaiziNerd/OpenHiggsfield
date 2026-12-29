@@ -19,5 +19,6 @@ export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Prog
 export { levelSpeech } from './voice/kokoro.ts';
 
 export { convert, type Mode } from './convert.ts';
+export { followSubject } from './follow.ts';
 export type { MixSettings } from './sound-mix.ts';
 export { dialogueRenderer, type DialogueLine } from './voice/dialogue.ts';

@@ -5,7 +5,7 @@ import { mixAudio, type MixSettings } from './sound-mix.ts';
 
 export type Mode = '30' | '48' | '60' | 'hdr' | 'dub';
 
-function mediaEvent(video: HTMLVideoElement, name: 'loadeddata' | 'seeked', signal: AbortSignal) {
+export function mediaEvent(video: HTMLVideoElement, name: 'loadeddata' | 'seeked', signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const cleanup = () => {
       clearTimeout(timer);

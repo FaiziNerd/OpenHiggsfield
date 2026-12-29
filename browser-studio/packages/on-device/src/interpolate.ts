@@ -5,7 +5,7 @@ import FlowCalculator from 'oflow/src/flowCalculator.js';
 const step = 5;
 const span = step * 2 + 1;
 const calculator = new FlowCalculator(step);
-function luma(data: Uint8ClampedArray) {
+export function luma(data: Uint8ClampedArray) {
   const gray = new Uint8ClampedArray(data.length);
   for (let at = 0; at < data.length; at += 4) gray[at] = (data[at]! * 54 + data[at + 1]! * 183 + data[at + 2]! * 19) >> 8;
   return gray;

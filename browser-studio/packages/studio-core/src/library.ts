@@ -69,7 +69,9 @@ export const projects = shelf<Project>('projects', latest);
 export const flows = shelf<Flow>('flows', latest);
 export type TransitionKind = 'fade' | 'black' | 'left' | 'right' | 'up' | 'down' | 'slide' | 'push' | 'zoom' | 'blur';
 export interface Transition { to: string; kind: TransitionKind; length: number }
-export interface Framing { mode: 'fill' | 'fit' | 'blur'; x: number; y: number; zoom: number }
+/** Time relative to the original media, unchanged by trimming or splitting a clip. */
+export interface FramingPoint { time: number; x: number; y: number; cut?: boolean; manual?: boolean; lost?: boolean }
+export interface Framing { mode: 'fill' | 'fit' | 'blur'; x: number; y: number; zoom: number; track?: FramingPoint[] }
 /** Linked audio follows a picture or, with no shotId, the entire picture track. */
 export interface SoundLink { shotId?: string; delay: number }
 export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number }

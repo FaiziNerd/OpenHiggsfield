@@ -22,6 +22,19 @@ async function example() {
   edit.aspect = '9:16';
   return edit;
 }
+it('round-trips subject tracking with corrections and rejects unordered or out-of-bounds samples', async () => {
+  const edit = await example();
+  const frame = edit.clips[2]!.framing = { mode: 'fill', x: 50, y: 50, zoom: 120,
+    track: [{ time: 0, x: 30, y: 50, manual: true }, { time: 1, x: 70, y: 30, cut: true }] };
+  const preview = await readEditBundle(await exportEditBundle(edit));
+  const copy = await preview.importCopy();
+  expect(copy.clips[2]!.framing).toEqual(frame);
+  frame.track[1]!.time = 0;
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+  frame.track[1]!.time = 9;
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+});
+
 it('previews a self-contained timeline without changing the edit shelf or copying duplicate media', async () => {
   const edit = await example();
   const count = edits.items.get().length;

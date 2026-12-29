@@ -55,11 +55,24 @@ export async function exportEditBundle(edit: Edit) {
   return bundle;
 }
 
-function framing(v: unknown): Framing | undefined {
+function framing(v: unknown, full: number, video: boolean): Framing | undefined {
   if (v === undefined) return;
   const f = object(v);
   if (f.mode !== 'fill' && f.mode !== 'fit' && f.mode !== 'blur') throw invalid();
-  return { mode: f.mode, x: positive(f.x, 0, 100), y: positive(f.y, 0, 100), zoom: positive(f.zoom, 100, 300) };
+  const basic: Framing = { mode: f.mode, x: positive(f.x, 0, 100), y: positive(f.y, 0, 100), zoom: positive(f.zoom, 100, 300) };
+  if (f.track !== undefined) {
+    if (!video || !Array.isArray(f.track) || !f.track.length || f.track.length > 20000) throw invalid();
+    let previous = -1;
+    basic.track = rows(f.track).map(point => {
+      const time = positive(point.time, 0, full);
+      if (time <= previous) throw invalid();
+      previous = time;
+      return { time, x: positive(point.x, 0, 100), y: positive(point.y, 0, 100),
+        ...(point.cut === true && { cut: true }), ...(point.manual === true && { manual: true }),
+        ...(point.lost === true && { lost: true }) };
+    });
+  }
+  return basic;
 }
 
 /** Parse and inspect without writing anything. Large media stay as slices until the user confirms. */
@@ -105,7 +118,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
       if (kind !== 'image' && from + length > full + 0.002) throw invalid();
       const item: Clip = {
         id: ids[i]!, name: text(c.name), kind, assetId: String(index), full, from, length,
-        volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing)
+        volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing, full, kind === 'video')
       };
       if (c.follow !== undefined) {
         if (!audio) throw invalid();

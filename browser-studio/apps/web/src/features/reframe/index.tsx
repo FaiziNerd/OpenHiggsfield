@@ -4,6 +4,7 @@ import { ArrowRight, Crop, Download, Film, ImageIcon, Pause, Play } from 'lucide
 import { useEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
 import { lengthOfMedia } from '../../kit/duration.ts';
+import { TrackButton } from '../../kit/follow.tsx';
 import { centered, FramingControls, paintFramed, shapes } from '../../kit/framing.tsx';
 import { ratioOf } from '../../kit/local.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
@@ -33,7 +34,7 @@ function Preview({ media, aspect, frame, ready }: {
       const h = video.current?.videoHeight ?? still.current!.naturalHeight;
       g.fillStyle = '#000';
       g.fillRect(0, 0, surface.width, surface.height);
-      if (w && h) paintFramed(g, source, w, h, frame);
+      if (w && h) paintFramed(g, source, w, h, frame, video.current?.currentTime ?? 0);
       if (playing) raf = requestAnimationFrame(paint);
     };
     paint();
@@ -59,7 +60,11 @@ export default function Reframe({ query }: PageProps) {
   const [framing, adjust] = useState<Framing>(centered);
   const [busy, wait] = useState(false);
   const [ready, enable] = useState(false);
-  function select(next: Media) { enable(false); pick(next); }
+  function select(next: Media) {
+    enable(false);
+    adjust(current => current.track ? centered : current);
+    pick(next);
+  }
   useEffect(() => {
     const id = query.get('use');
     if (!id) return;
@@ -123,6 +128,7 @@ export default function Reframe({ query }: PageProps) {
       </div>
       <div className="row between"><span className="label">Output shape</span><Pick label="Shape" value={aspect} values={shapes} onChange={shape} /></div>
       <FramingControls label="Crop and zoom" value={framing} change={(next) => adjust(next ?? centered)} />
+      {source?.kind === 'video' && ready && <TrackButton key={source.url} source={source} framing={framing} change={adjust} />}
       {source?.kind === 'image' && <Button disabled={!ready || busy} onClick={() => void saveStill()}>
         <Download size={16} />Save PNG
       </Button>}

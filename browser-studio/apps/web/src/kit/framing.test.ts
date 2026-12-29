@@ -1,7 +1,18 @@
 import { addClip, changeClip, newEdit, splitAt } from '@openhiggsfield/studio-core';
 import { expect, it, vi } from 'vitest';
-import { centered, frameBox, paintFramed } from './framing.tsx';
+import { centered, frameBox, paintFramed, subjectAt } from './framing.tsx';
 import { parse } from './router.ts';
+
+it('interpolates a moving crop, holds at a cut, clamps edges and pauses in Fit', () => {
+  const track = [{ time: 0, x: 20, y: 30, manual: true }, { time: 1, x: 40, y: 50 }, { time: 2, x: 95, y: 50, cut: true }];
+  expect(subjectAt(track, .5)).toMatchObject({ x: 30, y: 40 });
+  expect(subjectAt(track, 1.99)).toMatchObject({ x: 40 });
+  expect(subjectAt(track, 2)).toMatchObject({ x: 95 });
+  const frame = { ...centered, track };
+  expect(frameBox(200, 100, 100, 100, frame, .5).left).toBe(-10);
+  expect(frameBox(200, 100, 100, 100, frame, 2).left).toBe(-100);
+  expect(frameBox(200, 100, 100, 100, { ...frame, mode: 'fit' }, 2).left).toBe(0);
+});
 
 it('uses a dedicated reframe route with a local media ID', () => {
   const route = parse('ai/video/reframe?use=take');

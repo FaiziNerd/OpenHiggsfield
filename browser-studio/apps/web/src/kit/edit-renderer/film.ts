@@ -91,7 +91,7 @@ async function picture(c: Clip | undefined, t: number, pictures: Pictures, exact
   return (g) => {
     const { width: W, height: H } = g.canvas; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     if (!source || !w) return;
-    paintFramed(g, source, w, h, c?.framing);
+    paintFramed(g, source, w, h, c?.framing, c ? c.from + t - c.start : 0);
   };
 }
 function blend(g: Context, pictures: Pictures, a: Paint, b: Paint, kind: TransitionKind, p: number) {
