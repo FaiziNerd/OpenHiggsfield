@@ -7,6 +7,9 @@ const seen = new Map(); const visit = (name, from) => { const paths = []; let at
 visit('@openhiggsfield/web', ''); const wrong = []; const parts = [];
 // These npm tarballs supply a licence identifier without a separate text file.
 const separate = {
+  'embla-carousel 8.6.0':'embla-carousel.txt',
+  'embla-carousel-react 8.6.0':'embla-carousel.txt',
+  'embla-carousel-reactive-utils 8.6.0':'embla-carousel.txt',
   'onnxruntime-common 1.30.0':'onnxruntime.txt',
   'onnxruntime-web 1.30.0':'onnxruntime.txt',
   'guid-typescript 1.0.9':'guid-typescript.txt'

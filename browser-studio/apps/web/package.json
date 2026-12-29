@@ -19,6 +19,7 @@
     "@openhiggsfield/scenes": "*",
     "@openhiggsfield/studio-core": "*",
     "@openhiggsfield/ui": "*",
+    "embla-carousel-react": "8.6.0",
     "glfx": "0.0.4",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

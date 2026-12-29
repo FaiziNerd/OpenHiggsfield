@@ -1,0 +1,126 @@
+.creation-guide{overflow:clip;background:#0b0b0b;color:#fafafa}
+.creation-guide>section{padding:80px max(64px,calc(50% - 656px));text-align:center}
+.creation-guide h2{font:700 clamp(34px,3vw,44px)/48px var(--display);letter-spacing:-.04em;text-align:center;text-transform:uppercase;text-wrap:balance}
+.creation-guide h3{font-size:20px;line-height:1.24;letter-spacing:-.025em}
+.creation-guide p{font-size:16px;line-height:1.42;color:#b5b5b5;margin:10px 0 20px}
+.creation-guide .guide-intro{max-width:720px;margin:12px auto 56px;text-align:center;line-height:20px}
+.creation-guide img{width:100%;border-radius:18px;aspect-ratio:16/10;object-fit:cover}
+.creation-guide .btn{min-height:48px;padding:0 24px;border-radius:12px}
+.creation-guide .guide-start{padding-top:132px}
+.launch-video + .creation-guide .guide-start{padding-top:112px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.guide-grid>*{display:flex;flex-direction:column;background:#1b1b1b;border-radius:16px;overflow:hidden;text-align:left;padding:24px}
+.guide-grid>*:hover,.guide-lessons a:hover{background:#292929}
+.guide-grid img{width:calc(100% + 48px);max-width:none;margin:-24px -24px 24px;border-radius:0;aspect-ratio:1.46}
+.launch-video + .creation-guide .guide-grid img{aspect-ratio:1.16}
+.guide-grid span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#333;box-shadow:inset 0 0 0 1px #ffffff1f;margin-bottom:18px;font-size:20px}
+.guide-grid p{margin:3px 0 14px}
+.guide-grid b{margin-top:auto;color:var(--lime);font-size:13px}
+.guide-caption{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:48px;text-align:left}
+.guide-caption h2,.guide-shots h2,.guide-lessons h2{text-align:left;max-width:720px}
+.guide-caption p{max-width:580px;font-size:18px;margin-bottom:0}
+.guide-image-tools>div:last-child{display:grid;text-align:left;grid-template-columns:repeat(6,minmax(0,1fr));gap:52px 24px}
+.guide-image-tools a{grid-column:span 2}
+.guide-image-tools a:nth-child(4),.guide-image-tools a:nth-child(5),.guide-image-tools a:nth-child(6),.guide-image-tools a:nth-child(7){grid-column:span 3}
+.guide-image-tools a:hover h3,.guide-scenes a:hover h3,.guide-shots a:hover h3{color:var(--lime)}
+.guide-image-tools h3,.guide-scenes h3,.guide-shots h3{margin-top:20px}
+.guide-image-tools img{aspect-ratio:1.7}
+.guide-transition{display:grid;grid-template-columns:1fr 2.8fr;gap:40px;align-items:center;margin-top:96px;text-align:left}
+.guide-transition:nth-child(even)>div:first-child{order:1}
+.guide-transition div:nth-child(2){display:flex;align-items:center;justify-content:space-between}
+.guide-transition img{width:37%;aspect-ratio:.88}
+.guide-transition img:last-child{width:47%}
+.guide-transition h3{font:700 32px/1.15 var(--display);text-transform:uppercase}
+.guide-scenes{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:24px}
+.guide-scenes a{text-align:left}
+.guide-scenes img{height:320px}
+.creation-guide .guide-cinema{position:relative;isolation:isolate;display:grid;align-content:end;justify-items:center;min-height:clamp(580px,65vw,960px)}
+.guide-cinema img{position:absolute;inset:0;height:100%;border-radius:0;z-index:-2}
+.guide-cinema:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0b0b16,#0b0b0b22 42%,#0b0b0b)}
+.guide-cinema p,.guide-animate p{max-width:630px;margin:20px auto;font-size:18px;color:#ddd}
+.guide-shots h2{margin-bottom:40px}
+.guide-comparison{display:flex;align-items:flex-start;justify-content:center;gap:24px;margin:0 auto 40px}
+.guide-comparison>div{flex:1;max-width:644px;min-width:0;overflow-wrap:anywhere}
+.guide-comparison h3{margin-bottom:16px}
+.guide-comparison img{aspect-ratio:1.3}
+.guide-comparison p{margin:12px auto 6px}
+.guide-comparison small{color:#aaa}
+.guide-models,.guide-model-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.guide-models{max-height:300px;overflow:auto;margin:16px auto 20px}
+.guide-models .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:40px;padding:10px}
+.guide-models .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--lime)}
+.guide-model-actions input{max-width:360px;min-height:48px}
+.guide-viewport{overflow:hidden}
+.guide-track{display:flex;gap:20px;touch-action:pan-y pinch-zoom;text-align:left}
+.guide-track>*{position:relative;flex:0 0 32%;min-width:0;border-radius:18px;overflow:hidden}
+.guide-track>*:focus-visible{outline-offset:-3px}
+.guide-cases .guide-track button{aspect-ratio:.74}
+.guide-cases button span{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;padding:88px 24px 24px;background:linear-gradient(transparent,#000c);text-align:left;font:700 28px/1.1 var(--display);text-transform:uppercase}
+.guide-cases .guide-track img{height:100%}
+.guide-cases svg{flex:none}
+.guide-shots .guide-track>*{flex-basis:40%}
+.guide-shots .guide-track>*:nth-child(2){flex-basis:28%}
+.guide-shots img{height:328px}
+.guide-arrows{display:flex;justify-content:center;gap:10px;margin-top:24px}
+.guide-arrows button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#242424}
+.guide-arrows button:disabled{opacity:.4}
+.guide-arrows button:hover:not(:disabled){background:#404040}
+.guide-animate>div{background:#121719;padding:68px 20px;border-radius:20px}
+.guide-animate h2{max-width:580px;margin:auto}
+.guide-animate .btn{margin:8px}
+.guide-options .guide-grid{margin-bottom:0}
+.guide-options small{margin-bottom:40px;font-size:14px}
+.guide-options p{margin:14px 0 34px}
+.guide-lessons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.guide-lessons>div:first-child{text-align:left}
+.guide-lessons p{font-size:18px;margin:20px auto 40px}
+.guide-lessons .guide-track a{flex-basis:64%;background:#171717}
+.guide-lessons h3{padding:18px}
+.guide-faq details{max-width:880px;text-align:left;margin:auto}
+.guide-faq h2,.guide-more h2{margin-bottom:60px}
+.guide-faq summary{cursor:pointer;display:flex;justify-content:space-between;gap:20px;list-style:none;padding:10px 0;font-size:18px;font-weight:600}
+.guide-faq summary::-webkit-details-marker{display:none}
+.guide-faq summary:after{content:"+";font-weight:400;color:#aaa}
+.guide-faq details[open] summary:after{content:"−"}
+.guide-faq p{margin:8px 24px 24px 0}
+.guide-more>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.guide-more .chip{height:auto;min-height:32px;padding:6px 14px;white-space:normal}
+@media(max-width:950px){
+ .creation-guide>section{padding:60px 16px}
+ .guide-grid{gap:12px}
+ .guide-transition,.guide-scenes{gap:16px}
+ .guide-track>*{flex-basis:45%}
+}
+@media(max-width:700px){
+ .creation-guide .guide-start{padding-top:60px}
+ .launch-video + .creation-guide .guide-start{padding-top:64px}
+ .creation-guide h2{font-size:29px;line-height:32px}
+ .creation-guide .guide-intro{font-size:16px;line-height:18px;margin:10px auto 40px}
+ .guide-grid,.guide-transition,.guide-lessons{grid-template-columns:minmax(0,1fr)}
+ .guide-grid img{aspect-ratio:1.16}
+ .launch-video + .creation-guide .guide-grid img{aspect-ratio:1.33}
+ .guide-grid h3{font-size:18px}
+ .guide-grid p{font-size:14px}
+ .guide-caption,.guide-comparison{flex-direction:column;align-items:stretch}
+ .guide-caption .btn{align-self:flex-start}
+ .guide-image-tools .btn{width:100%}
+ .guide-image-tools>div:last-child{display:flex;flex-direction:column;gap:36px}
+ .guide-image-tools p{margin-bottom:0}
+ .guide-transition{margin-top:52px;gap:32px}
+ .guide-transition>div:first-child{order:1}
+ .guide-transition h3{font-size:27px}
+ .guide-scenes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:90%;overflow-x:auto;scroll-snap-type:x mandatory}
+ .guide-scenes a{scroll-snap-align:center}
+ .guide-scenes img{height:260px}
+ .creation-guide .guide-cinema{min-height:532px}
+ .guide-cinema p,.guide-animate p{font-size:16px}
+ .guide-shots .guide-track>*,.guide-shots .guide-track>*:nth-child(2){flex-basis:90%}
+ .guide-shots img{height:210px}
+ .guide-models{max-height:228px}
+ .guide-comparison>div{width:100%}
+ .guide-cases .guide-track>*{flex-basis:78%}
+ .guide-cases button span{font-size:24px}
+ .guide-lessons .guide-track a{flex-basis:88%}
+ .guide-faq summary{font-size:16px;padding:14px 0}
+ .guide-more>div{gap:8px}
+}

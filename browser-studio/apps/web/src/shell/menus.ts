@@ -19,7 +19,7 @@ export const covers: Record<string, string> = {
   '#/pricing': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }
-const makers = (kind: 'image' | 'video', count: number): Link[] => { const seen = new Set<string>(); const out: ModelSpec[] = []; for (const m of modelsOf(kind)) { const key = m.maker || m.name; if (!seen.has(key)) { seen.add(key); out.push(m); } } return out.slice(0, count).map((m) => ({ name: m.name, about: m.maker, href: modelRoute(m) })); };
+export const makers = (kind: 'image' | 'video', count: number): Link[] => { const seen = new Set<string>(); const out: ModelSpec[] = []; for (const m of modelsOf(kind)) { const key = m.maker || m.name; if (!seen.has(key)) { seen.add(key); out.push(m); } } return out.slice(0, count).map((m) => ({ name: m.name, about: m.maker, href: modelRoute(m) })); };
 export const studioLinks: Link[] = [{ name: 'Cinema Studio', href: '#/cinema', about: 'Direct a film shot by shot', art: { world: 'signal', mood: 'dusk', seed: 0.31 } }, ...STUDIOS.map((s) => ({ name: s.name, href: `#/studios/${s.id}`, about: s.card, art: STUDIO_ART[s.id]! })), { name: 'Editing Room', href: '#/editor', about: 'Cut, sound, titles', scene: 'Editing room stage' }];
 // Keep all working destinations available when the compact header is open.
 studioLinks.splice(7,0,studioLinks.pop()!);

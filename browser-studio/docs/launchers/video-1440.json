@@ -1,0 +1,123 @@
+{
+  ".create-launch": [
+    0,
+    52,
+    1440,
+    788
+  ],
+  ".create-launch h1": [
+    321,
+    310,
+    799,
+    144
+  ],
+  "guide": [
+    0,
+    840,
+    1440,
+    1021
+  ],
+  ".launch-input .chip": [
+    397,
+    648,
+    32,
+    32
+  ],
+  ".create-bar textarea": [
+    441,
+    648,
+    474,
+    48
+  ],
+  ".create-bar .generate": [
+    923,
+    652,
+    120,
+    80
+  ],
+  "sections": [
+    {
+      "section": "guide-start",
+      "height": 1021,
+      "links": 0,
+      "buttons": 4
+    },
+    {
+      "section": "guide-movie-tools",
+      "height": 1728,
+      "links": 3,
+      "buttons": 0
+    },
+    {
+      "section": "guide-scenes",
+      "height": 600,
+      "links": 3,
+      "buttons": 0
+    },
+    {
+      "section": "guide-cinema",
+      "height": 936,
+      "links": 1,
+      "buttons": 0
+    },
+    {
+      "section": "guide-shots",
+      "height": 764,
+      "links": 4,
+      "buttons": 2
+    },
+    {
+      "section": "guide-selector",
+      "height": 697,
+      "links": 0,
+      "buttons": 16
+    },
+    {
+      "section": "guide-cases",
+      "height": 1000,
+      "links": 0,
+      "buttons": 9
+    },
+    {
+      "section": "guide-options",
+      "height": 585,
+      "links": 3,
+      "buttons": 0
+    },
+    {
+      "section": "guide-lessons",
+      "height": 542,
+      "links": 12,
+      "buttons": 2
+    },
+    {
+      "section": "guide-faq",
+      "height": 723,
+      "links": 0,
+      "buttons": 0
+    },
+    {
+      "section": "guide-more",
+      "height": 510,
+      "links": 58,
+      "buttons": 0
+    }
+  ],
+  "footer": [
+    16,
+    12,
+    8,
+    18,
+    3,
+    7,
+    4,
+    8,
+    3
+  ],
+  "length": "2 s",
+  "reference": [
+    1120,
+    630
+  ],
+  "compatibleModel": "Model: LTX 2.5"
+}

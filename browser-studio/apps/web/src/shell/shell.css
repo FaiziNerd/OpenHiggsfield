@@ -93,3 +93,18 @@ main { outline: 0; } .frame-site { background: var(--page); min-height: 80dvh; o
   .top-price {min-width:92px;justify-content:center}
   .top .top-go {min-width:104px}
 }
+.frame-app:not(:has(.create-launch)) + .foot{display:none}
+.foot-lime{padding:36px 16px 120px}
+.foot-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(820px,70%);gap:32px}
+.foot-lime h2{font-size:clamp(32px,4vw,78px);max-width:10em}
+.foot-columns{grid-template-columns:1.3fr 1fr 1.1fr 1fr 1fr;gap:clamp(16px,3.3vw,48px)}
+.foot-columns>div{display:flex;flex-direction:column;gap:48px;min-width:0}
+.foot-columns h3{font-size:14px;line-height:20px;margin-bottom:8px;color:#202400af}
+.foot-columns a{font-size:14px;line-height:20px;padding:8px 0;color:#111;overflow-wrap:anywhere;text-wrap:balance}
+@media(max-width:1120px){.foot-grid{display:block}.foot-lime h2{max-width:100%}}
+@media(max-width:800px){
+ .foot-lime{padding:78px 16px 64px}
+ .foot-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+ .foot-columns>div{display:contents}
+ .foot-lime h2{display:none}
+}

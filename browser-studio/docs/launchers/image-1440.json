@@ -1,0 +1,110 @@
+{
+  ".create-launch": [
+    0,
+    52,
+    1440,
+    788
+  ],
+  ".create-launch h1": [
+    272,
+    270,
+    896,
+    216
+  ],
+  "guide": [
+    0,
+    840,
+    1440,
+    965
+  ],
+  ".launch-input .chip": [
+    397,
+    648,
+    32,
+    32
+  ],
+  ".create-bar textarea": [
+    441,
+    648,
+    474,
+    48
+  ],
+  ".create-bar .generate": [
+    923,
+    652,
+    120,
+    80
+  ],
+  "sections": [
+    {
+      "section": "guide-start",
+      "height": 965,
+      "links": 0,
+      "buttons": 4
+    },
+    {
+      "section": "guide-image-tools",
+      "height": 1774,
+      "links": 7,
+      "buttons": 1
+    },
+    {
+      "section": "guide-selector",
+      "height": 1085,
+      "links": 0,
+      "buttons": 7
+    },
+    {
+      "section": "guide-cases",
+      "height": 1000,
+      "links": 0,
+      "buttons": 9
+    },
+    {
+      "section": "guide-animate",
+      "height": 547,
+      "links": 2,
+      "buttons": 0
+    },
+    {
+      "section": "guide-options",
+      "height": 585,
+      "links": 3,
+      "buttons": 0
+    },
+    {
+      "section": "guide-lessons",
+      "height": 542,
+      "links": 12,
+      "buttons": 2
+    },
+    {
+      "section": "guide-faq",
+      "height": 723,
+      "links": 0,
+      "buttons": 0
+    },
+    {
+      "section": "guide-more",
+      "height": 468,
+      "links": 54,
+      "buttons": 0
+    }
+  ],
+  "footer": [
+    16,
+    12,
+    8,
+    18,
+    3,
+    7,
+    4,
+    8,
+    3
+  ],
+  "reference": [
+    1120,
+    630
+  ],
+  "compatibleModel": "Model: Qwen Image Edit 2511"
+}

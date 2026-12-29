@@ -16,8 +16,12 @@ const LESSONS: Lesson[] = [
   { id: 'local', topic: 'Local', name: 'Run models on your computer', minutes: 10, scene: 'Room with machine light', move: 'dolly-right', steps: ['Open the desktop launcher with ComfyUI running on this computer.', 'Choose “Pick the best available model”, then choose what you want to make.', 'Open a ready model, or review the licence and size before downloading one.', 'If the computer is unavailable, choose a browser tool to edit without a model.'], href: '#/gpu', go: 'Get started' },
   { id: 'canvas', topic: 'Local', name: 'Build your own recipe', minutes: 5, scene: 'Silk blue light', move: 'dolly-in', steps: ['Open Canvas and start from “Words to clip”.', 'Drag from the dot on the right of a box to the left of the next one.', 'Press the small play button on a box to run only up to there.'], href: '#/canvas', go: 'Open Canvas' },
 ];
-export default function Learn(_: PageProps) {
-  const [topic, setTopic] = useState('All'); const [id, setId] = useState('film'); const l = LESSONS.find((x) => x.id === id)!;
+export default function Learn({query}: PageProps) {
+  const lesson = query.get("lesson");
+  return <LessonBrowser key={lesson} first={LESSONS.find(l=>l.id===lesson)?.id ?? "film"} />;
+}
+function LessonBrowser({first}:{first:string}) {
+  const [topic, setTopic] = useState('All'); const [id, setId] = useState(first); const l = LESSONS.find((x) => x.id === id)!;
   return <div className="page"><div className="center" style={{ margin: '16px 0 28px' }}><h1 className="display page-title">Learn by <span className="title-lime">doing</span></h1><p>Short lessons. Each one ends with something you made.</p></div><section className="lesson"><div className="lesson-art"><Art key={l.id} name={l.scene} move={l.move} live seconds={8} /></div><div><p className="faint row"><Clock size={14} />{l.minutes} minutes · {l.topic}</p><h2 className="display">{l.name}</h2><ol>{l.steps.map((s, i) => <li key={s}><b>{i + 1}</b><span>{s}</span></li>)}</ol><LinkButton tone="lime" size="big" href={l.href}>{l.go}</LinkButton></div></section>
     <div className="pills" style={{ margin: '36px 0 16px' }}>{['All', ...new Set(LESSONS.map((x) => x.topic))].map((t) => <button key={t} type="button" className="pill" aria-pressed={t === topic} onClick={() => setTopic(t)}>{t}</button>)}</div><div className="grid grid-3">{LESSONS.filter((x) => topic === 'All' || x.topic === topic).map((x) => <button key={x.id} type="button" className="card" aria-pressed={x.id === id} onClick={() => { setId(x.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><span className="card-art"><Art name={x.scene} move={x.move} /></span><strong>{x.name}</strong><small>{x.minutes} minutes · {x.topic}</small></button>)}</div></div>;
 }
