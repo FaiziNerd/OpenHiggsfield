@@ -1,7 +1,8 @@
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MediaButton } from '../../../kit/media-pick.tsx';
-import { begin,chapter,draft,move,page,panel,paper,persist,replace,slots,
+import { newerDraft } from '../../../kit/shared-draft.ts';
+import { begin,bookDraft,chapter,move,page,panel,paper,replace,slots,
   type Book,type Chapter,type Layout,type Page,type Panel } from './book.ts';
 import { drawPage } from './art.ts';
 import { output,type Format } from './export.ts';
@@ -10,6 +11,7 @@ import './style.css';
 type Tab = 'art' | 'speech' | 'layout';
 export default function ComicStudio() {
   const [book,set] = useState(begin);
+  const [shared] = useState(bookDraft);
   const [active,open] = useState(false);
   const [storage,warn] = useState('');
   const [preview,show] = useState('');
@@ -17,29 +19,31 @@ export default function ComicStudio() {
   const [painted,finish] = useState<{page:Page;direction:string}>();
   const [saved,record] = useState<Book>();
   const [progress,report] = useState<number>();
-  const [c,selectChapter] = useState(0);
-  const [p,selectPage] = useState(0);
-  const [i,select] = useState(0);
+  const [chapterAt,selectChapter] = useState(0);
+  const [pageAt,selectPage] = useState(0);
+  const [panelAt,select] = useState(0);
   const [panelTab,tab] = useState<Tab>('art');
   const canvas = useRef<HTMLCanvasElement>(null);
   const operation = useRef<AbortController>(undefined);
-  const ch = book.chapters[c]!;
-  const here = ch.pages[p]!;
-  const art = here.panels[i]!;
+  // Another tab can remove the chapter, page or panel that is selected here.
+  const c = Math.min(chapterAt,book.chapters.length-1), ch = book.chapters[c]!;
+  const p = Math.min(pageAt,ch.pages.length-1), here = ch.pages[p]!;
+  const i = Math.min(panelAt,here.panels.length-1), art = here.panels[i]!;
   const boxes = slots(here,book.direction);
   const pending = painted?.page!==here || painted.direction!==book.direction;
   const busy = progress!==undefined;
   useEffect(()=>{
     let live=true;
-    void draft().then(saved=>{ if (live && saved) set(saved); }).catch(()=>{
+    const stop = shared.follow(set);
+    void shared.load().then(saved=>{ if (live && saved) set(saved); }).catch(()=>{
       if (live) warn('Could not read the saved book. Reload before editing.');
     }).finally(()=>{ if (live) open(true); });
-    return ()=>{live=false;operation.current?.abort();};
-  },[]);
+    return ()=>{live=false;stop();operation.current?.abort();};
+  },[shared]);
   useEffect(()=>{
     if (!active || storage) return;
-    void persist(book).then(()=>record(book)).catch(()=>warn('The book could not be saved. Free space in this browser or download your pages.'));
-  },[book,active,storage]);
+    void shared.save(book).then(saved=>saved ? record(book) : toast(newerDraft,{bad:true})).catch(()=>warn('The book could not be saved. Free space in this browser or download your pages.'));
+  },[book,active,storage,shared]);
   useEffect(()=>{
     if (!active) return;
     const stop = new AbortController();
