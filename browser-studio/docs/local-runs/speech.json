@@ -1,0 +1,30 @@
+{
+  "model": "Kokoro-82M v1.0 ONNX q8f16",
+  "licence": "Apache-2.0",
+  "screen": "Audio",
+  "input": "The last train crossed the stone bridge just before sunrise.",
+  "seconds": 8.408,
+  "saved": [
+    {
+      "modelName": "Kokoro · Browser voice",
+      "kind": "audio",
+      "from": "audio/speech",
+      "voice": "af_heart"
+    }
+  ],
+  "files": [
+    "/__models/kokoro/cmudict.dict",
+    "/__models/kokoro/onnx/model_q8f16.onnx",
+    "/__models/kokoro/voices/af_heart.bin"
+  ],
+  "dimensions": {
+    "duration": 3.95,
+    "sampleRate": 24000,
+    "peak": 0.4599749743938446,
+    "rms": 0.06695535605924152
+  },
+  "file": "speech.wav",
+  "bytes": 189644,
+  "sha256": "ad2436e47cbeacf3ac0acaae8ea67b22ea8f87e63d3cf31b97b0d96842088696",
+  "captured": "2026-12-29T01:41:21.892Z"
+}

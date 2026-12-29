@@ -50,6 +50,8 @@ Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL i
 
 ## Run a Canvas
 
+**Audio → Speech** can also run Kokoro by itself. A clean Chrome profile on an M4 Pro read the script using the default Heart voice in 8.408 seconds with external requests blocked. Listen to the [3.95-second WAV](local-runs/speech.wav), view [Audio](local-runs/speech.jpg) or inspect [the measurements](local-runs/speech.json). Run `node scripts/check-local-output.mjs speech` to recheck the PCM file and saved record.
+
 1. At `#/canvas`, choose **Local voiceover**. Replace the sample text with a short English script. Choose a voice and speed in **Make speech**, then a peak in **Voice level**.
 2. Select **Run all** to process the steps in order. On first use the browser needs up to 117 MB of model, voice, pronunciation and runtime files. With the launcher, the default voice can reuse the shared Kokoro files on this computer. The browser checks each file’s size and checksum. It can fetch missing files from the original sources.
 3. The progress panel shows each step. Select a step to bring its card into view. **Stop** interrupts the speech worker and stops future submissions. Some photo operations and already submitted server jobs can finish separately. Check their status before repeating a paid operation.

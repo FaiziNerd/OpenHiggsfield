@@ -85,6 +85,8 @@ The [Moments tools](docs/studio-tools.md#edit-a-moment) use [glfx.js](https://gi
 
 Open **Canvas → Local voiceover**. Replace the example with a short English sentence, choose a voice, then select **Run all**. Kokoro reads the script in this browser. The final step adjusts the peak to −3 dB and fades both ends. Use **Download WAV** or reopen either result in Library.
 
+To make an unedited line, open **Audio → Speech**. [Listen to the sample WAV](docs/local-runs/speech.wav) or view its [Audio screen](docs/local-runs/speech.jpg).
+
 The progress panel lists each step. Select a failed step, fix the input or connection and choose **Retry**. Unchanged earlier results saved in this browser can be reused. **Stop** interrupts speech and prevents later steps from starting. Check any external job before submitting again. [Workflow instructions and test coverage](docs/studio-tools.md#run-a-canvas).
 
 ## Edit a canvas together
