@@ -143,3 +143,23 @@ it('rejects unsupported shapes, seeds, references and ranges before upload and r
   await expect(adapter.resume!({ id:'queued', model:'wan-t2v' }, ctx)).rejects.toThrow('Use a shorter clip.');
   expect(send).toHaveBeenCalledTimes(1);
 });
+
+it('opts into native full resolution only for an explicit Full request on Z-Image Turbo', async ()=>{
+  const [model, manual]=deviceModels(status);
+  expect(model?.resolution?.initial).toBe('draft');
+  expect(manual?.resolution).toBeUndefined();
+  const send=vi.fn(async()=>Response.json({image:'data:image/png;base64,AQ=='}));
+  const context={key:'test',url:address,fetch:send};
+  await expect(adapter.generate({model:model!,prompt:'test',resolution:'other'},context)).rejects.toThrow('quality');
+  expect(send).not.toHaveBeenCalled();
+  for(const [aspect,width,height] of [['1:1',768,768],['4:3',1024,768],['3:4',768,1024],['16:9',1024,576],['9:16',576,1024]] as const) {
+    await adapter.generate({model:model!,prompt:'Wide studio',seed:137,aspect,resolution:'full'},context);
+    expect(send).toHaveBeenLastCalledWith(address+'/generate',expect.objectContaining({
+      body:JSON.stringify({provider:'comfyui',model:'Z-Image Turbo',prompt:'Wide studio',seed:137,width,height,quality:'full'})
+    }));
+  }
+  await adapter.generate({model:model!,prompt:'Small studio',aspect:'4:3',resolution:'draft'},context);
+  expect(send).toHaveBeenLastCalledWith(address+'/generate',expect.objectContaining({
+    body:JSON.stringify({provider:'comfyui',model:'Z-Image Turbo',prompt:'Small studio',width:512,height:384})
+  }));
+});

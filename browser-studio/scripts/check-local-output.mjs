@@ -34,10 +34,22 @@ assert.equal(screenshot.readUInt16BE(0), 0xffd8);
 assert.equal(screenshot.readUInt16BE(screenshot.length - 2), 0xffd9);
 
 if (image) {
-  const size = sprite ? 16 : 512;
+  const size = sprite ? 16 : 768;
   if (sprite) {
     assert.equal(saved[0].seed, 137);
     assert.deepEqual(report.files, ['model.onnx', 'palette.bin', 'vocab.json'].map(path => '/__models/mini-pixel-art/' + path));
+  } else {
+    assert.deepEqual(report.submitted,{provider:'comfyui',model:'Z-Image Turbo',width:768,height:768,quality:'full',seed:137});
+    assert.equal(saved[0].aspect,'1:1');
+    assert.equal(saved[0].resolution,'full');
+    assert.equal(saved[0].seed,137);
+    assert.equal(report.nativeSha256,report.sha256);
+    assert.ok(dimensions.distinctTones>20);
+    for(const path of ['paired-image.jpg','image-prompt.jpg','image-library.jpg']){
+      const shot=await read(path);
+      assert.equal(shot.readUInt16BE(0),0xffd8);
+      assert.equal(shot.readUInt16BE(shot.length-2),0xffd9);
+    }
   }
   assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [size, size]);

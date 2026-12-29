@@ -32,6 +32,16 @@ export const turbo = 'Z-Image Turbo';
 export const isTurbo = (choice?: DeviceChoice | null) =>
   choice?.id === 'z-image' && choice.name === turbo && choice.license === 'Apache-2.0';
 
+/** Exact native dimensions. The paired runner only lifts the 512 px draft
+ * ceiling when the user explicitly selects full quality. */
+export function turboSize(aspect = '1:1', resolution = 'draft') {
+  const square = aspect === '1:1';
+  const portrait = aspect === '3:4' || aspect === '9:16';
+  const long = resolution === 'full' ? (square ? 768 : 1024) : 512;
+  const short = square ? long : long * (aspect === '3:4' || aspect === '4:3' ? 3/4 : 9/16);
+  return {width:portrait ? short : long, height:portrait ? long : short};
+}
+
 const address = 'http://127.0.0.1:8789';
 function request(c: ProviderContext, path: string, json?: object) {
   const origin = c.url || address;
@@ -90,7 +100,8 @@ export function deviceModels(s: Device): ModelSpec[] {
     id: name, provider: 'device', name, maker: 'ComfyUI', output: 'image',
     about: name === turbo ? 'Local image generation and variations · Apache-2.0' : 'Manual checkpoint · Review the model’s use restrictions.',
     promptKey: 'prompt', promptRequired: true, seed: 'seed',
-    aspect: { key: 'aspect', values: ['1:1','16:9','9:16'], initial: '1:1' },
+    aspect: { key: 'aspect', values: name===turbo ? ['1:1','4:3','3:4','16:9','9:16'] : ['1:1','16:9','9:16'], initial: '1:1' },
+    ...(name===turbo && {resolution:{ key:'quality', values:['draft','full'], initial:'draft', labels:{ draft:'Draft', full:'Full' } }}),
     extras: [], slots: { references: { key: 'image', accept: 'image', max: 1, list: false, required: false } }
   }));
   if (isWan(s.video) && s.video.ready && s.video.installed && s.comfy && !s.installing) images.push(wan);
@@ -130,7 +141,7 @@ export const device: Provider = {
     if (handle.model !== wan.id || !handle.id) throw new FinalError('The saved job is missing its clip number.');
     return collectVideo(handle.id, c);
   },
-  async generate({ model, prompt, aspect, seed, references, duration }, c) {
+  async generate({ model, prompt, aspect, seed, references, duration, resolution }, c) {
     const ref = references?.[0];
     if (model.id === wan.id) {
       const ratio = aspect ?? wan.aspect!.initial!;
@@ -153,10 +164,13 @@ export const device: Provider = {
       c.onAccepted?.({ id: reply.id, model: wan.id });
       return collectVideo(reply.id, c);
     }
-    const size = model.id === turbo ? 512 : 1024;
+    if (model.id === turbo && ((resolution && !['draft','full'].includes(resolution)) ||
+      (aspect && !model.aspect?.values.includes(aspect)))) throw new PlainError('Choose a listed shape and quality.');
+    const dimensions = model.id === turbo ? turboSize(aspect,resolution) :
+      {width:aspect==='9:16'?576:1024,height:aspect==='16:9'?576:1024};
     const result = await request(c, '/generate', {
-      provider: 'comfyui', model: model.id, prompt, seed,
-      width: aspect === '9:16' ? size * 9 / 16 : size, height: aspect === '16:9' ? size * 9 / 16 : size,
+      provider: 'comfyui', model: model.id, prompt, seed, ...dimensions,
+      ...(model.id===turbo && resolution==='full' && {quality:'full'}),
       ...(ref && { image: await toDataUrl(ref.blob) })
     });
     if (!/^data:image\/(png|jpeg|webp);base64,/.test(result.image)) throw Error('No image received.');

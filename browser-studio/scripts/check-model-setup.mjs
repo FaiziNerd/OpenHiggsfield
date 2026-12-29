@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
+import { selectFullImage } from './image-proof-options.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright-core');
 const out = process.env.STUDIO_SCREEN_DIR;
@@ -145,6 +146,16 @@ try {
     await button('Open Image').click();
     await button('Model: Z-Image Turbo').waitFor();
     assert.equal(new URLSearchParams(page.url().split('?')[1]).get('model'), 'device/Z-Image Turbo');
+    await selectFullImage(page);
+    await take('image-full');
+    for(const [aspect,size] of [['4:3','1024×768'],['3:4','768×1024'],['16:9','1024×576'],['9:16','576×1024'],['1:1','768×768']]){
+      await page.getByRole('button',{name:/^Shape: /}).click();
+      await page.getByRole('menuitemradio',{name:aspect,exact:true}).click();
+      await button('Size: Full · '+size).waitFor();
+    }
+    await button('Size: Full · 768×768').click();
+    await page.getByRole('menuitemradio',{name:'Draft · 512×512',exact:true}).click();
+    await button('Size: Draft · 512×512').waitFor();
     assert.equal(requests, 2);
     assert.ok(await page.evaluate(t => !JSON.stringify([localStorage, sessionStorage]).includes(t), token));
     await page.goto(base + '/#/gpu');

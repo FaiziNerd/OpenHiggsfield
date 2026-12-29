@@ -1,4 +1,4 @@
-import { providerById } from '@openhiggsfield/providers';
+import { providerById, turbo, turboSize } from '@openhiggsfield/providers';
 import { elements } from '@openhiggsfield/studio-core';
 import { Pick, Pop, toast } from '@openhiggsfield/ui';
 import { AtSign, Clock, Dices, Minus, Plus, Proportions, SlidersHorizontal, Sparkles, Volume2, VolumeX, WandSparkles, X } from 'lucide-react';
@@ -15,10 +15,15 @@ const NAMES: Record<string, string> = { adaptive: 'Auto', auto: 'Auto', landscap
 /** The settings the chosen model has. A model without a setting shows no control for it. */
 export function SettingChips({ draft, only }: { draft: Draft; only?: ('aspect' | 'resolution' | 'duration' | 'sound' | 'more')[] }) {
   const { model, now, settings, set } = draft; if (!model) return null; const show = (k: 'aspect' | 'resolution' | 'duration' | 'sound' | 'more') => !only || only.includes(k); const more = model.extras.length > 0 || model.seed;
+  const sizes = model.provider === 'device' && model.id === turbo && model.resolution
+    ? Object.fromEntries(model.resolution.values.map(value => {
+      const {width,height}=turboSize(now.aspect,value);
+      return [value, (model.resolution!.labels?.[value] ?? value) + ' · ' + width + '×' + height];
+    })) : model.resolution?.labels;
   return <>
     {show('duration') && model.duration && <Pick label="Length" value={now.duration} values={model.duration.values} names={Object.fromEntries(model.duration.values.map((v) => [v, /^\d+$/.test(v) ? `${v} s` : v]))} onChange={(duration) => set({ duration })} icon={<Clock size={14} />} />}
     {show('aspect') && model.aspect && <Pick label="Shape" value={now.aspect} values={model.aspect.values} names={NAMES} onChange={(aspect) => set({ aspect })} icon={<Proportions size={14} />} />}
-    {show('resolution') && model.resolution && <Pick label="Size" value={now.resolution} values={model.resolution.values} onChange={(resolution) => set({ resolution })} icon={<Sparkles size={14} />} />}
+    {show('resolution') && model.resolution && <Pick label="Size" value={now.resolution} values={model.resolution.values} names={sizes} onChange={(resolution) => set({ resolution })} icon={<Sparkles size={14} />} />}
     {show('sound') && model.sound && <button type="button" className="chip" aria-pressed={settings.sound} onClick={() => set({ sound: !settings.sound })}>{settings.sound ? <Volume2 size={14} /> : <VolumeX size={14} />}{settings.sound ? 'Sound on' : 'Sound off'}</button>}
     {show('more') && more && <Pop label="More settings" width={280} face={<SlidersHorizontal size={14} />}>{() => <div className="stack" style={{ padding: 8 }}>{model.extras.map((e) => <div key={e.key} className="row between"><span className="label">{e.label}</span><Pick label={e.label} value={now.extras[e.key] ?? ''} values={e.values} {...(e.labels ? { names: e.labels } : {})} onChange={(v) => set({ extras: { ...settings.extras, [e.key]: v } })} /></div>)}{model.seed && <label className="field"><span>Seed: the same number gives a similar result</span><span className="row"><input className="input" inputMode="numeric" placeholder="Random" value={settings.seed} onChange={(e) => set({ seed: e.target.value.replace(/\D/g, '').slice(0, 9) })} /><button type="button" className="icon-btn" aria-label="Pick a number" onClick={() => set({ seed: String(Math.floor(Math.random() * 1e8)) })}><Dices size={16} /></button></span></label>}</div>}</Pop>}
   </>;
