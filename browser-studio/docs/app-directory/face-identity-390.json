@@ -1,0 +1,49 @@
+{
+  "title": [
+    16,
+    76,
+    358,
+    80
+  ],
+  "search": [
+    57,
+    252,
+    304,
+    20
+  ],
+  "nav": [
+    16,
+    308,
+    358,
+    44
+  ],
+  "heading": [
+    16,
+    400,
+    358,
+    36
+  ],
+  "first": [
+    16,
+    484,
+    167,
+    279
+  ],
+  "second": [
+    207,
+    484,
+    167,
+    279
+  ],
+  "columns": 2,
+  "cards": [
+    "#/apps/face-swap",
+    "#/apps/older",
+    "#/apps/outfit",
+    "#/apps/hair",
+    "#/apps/pose",
+    "#/apps/together"
+  ],
+  "category": "Face & Identity",
+  "height": 1465
+}

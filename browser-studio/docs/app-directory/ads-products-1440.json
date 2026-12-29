@@ -1,0 +1,63 @@
+{
+  "title": [
+    96,
+    160,
+    1248,
+    48
+  ],
+  "search": [
+    137,
+    288,
+    185,
+    20
+  ],
+  "nav": [
+    371,
+    276,
+    969,
+    44
+  ],
+  "heading": [
+    96,
+    376,
+    1248,
+    36
+  ],
+  "first": [
+    96,
+    460,
+    230,
+    324
+  ],
+  "second": [
+    350,
+    460,
+    230,
+    324
+  ],
+  "columns": 5,
+  "cards": [
+    "#/apps/product-shot",
+    "#/apps/in-hand",
+    "#/apps/billboard",
+    "#/apps/packshots",
+    "#/apps/product-spin",
+    "#/apps/pour",
+    "#/apps/unbox",
+    "#/apps/ugc",
+    "#/apps/talking",
+    "#/apps/poster",
+    "#/apps/cover",
+    "#/apps/sticker",
+    "#/apps/seamless",
+    "#/apps/miniature",
+    "#/apps/relight",
+    "#/apps/animate",
+    "#/apps/new-angle",
+    "#/apps/nine-angles",
+    "#/apps/video-clean",
+    "#/apps/restyle"
+  ],
+  "category": "Ads & Products",
+  "height": 1933
+}

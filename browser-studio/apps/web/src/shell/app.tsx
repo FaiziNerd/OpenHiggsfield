@@ -36,7 +36,7 @@ export function App() {
   const route = useRoute(); const id = route.path[0] ?? 'home'; const feature = featureById(id); const frame = feature?.frame ?? 'site';
   useEffect(() => { document.title = id === 'home' || !feature ? 'OpenHiggsfield' : `${feature.name} · OpenHiggsfield`; }, [id, route.path.join('/')]);
   const Page = feature?.page; const body = Page ? <Page key={['image', 'video', 'library', 'community', 'image-editing', 'influencer', 'motion', 'layers'].includes(id) ? id + route.query.toString() : id} path={route.path.slice(1)} query={route.query} /> : <Empty page title="There is no page here" action={<LinkButton href="#/">Go home</LinkButton>}>The address may be old or mistyped.</Empty>;
-  const dock = ['home', 'community', 'library', 'profile', 'learn', 'gpu', 'pricing', 'sources', 'audio'].includes(id)
-    || (['canvas', 'studios', 'effects', 'apps'].includes(id) && route.path.length === 1);
+  const dock = ['home', 'community', 'library', 'profile', 'learn', 'gpu', 'pricing', 'sources', 'audio', 'apps'].includes(id)
+    || (['canvas', 'studios', 'effects'].includes(id) && route.path.length === 1);
   return <><a className="skip"  href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>{frame !== 'full' && <Header current={id} />}<main id="main" tabIndex={-1} className={`frame-${frame}`}><Guard key={route.path.join('/')}><Suspense fallback={<div className="page-wait"><Spinner size={22} /></div>}>{body}<ScrollPosition path={route.full||'home'}/></Suspense></Guard></main>{(frame === 'site' || (['image','video'].includes(route.full) && !route.query.size)) && <Footer />}{dock && <MobileDock current={id} />}<SourceDialog /><Approval /><Toasts /></>;
 }

@@ -16,7 +16,34 @@
         "Your photo (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Setting",
+          "kind": "choice",
+          "options": [
+            "plain grey studio",
+            "bright office",
+            "city street at dusk",
+            "warm library"
+          ],
+          "initial": "plain grey studio"
+        },
+        {
+          "name": "Clothes",
+          "kind": "choice",
+          "options": [
+            "keep mine",
+            "dark suit",
+            "simple knit",
+            "white shirt"
+          ],
+          "initial": "keep mine"
+        }
+      ],
+      "output": "image",
+      "aspect": "3:4",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/headshot.jpg"
     },
     {
       "app": "nine-angles",
@@ -24,7 +51,11 @@
         "Your picture (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "aspect": "1:1",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/nine-angles.jpg"
     },
     {
       "app": "new-angle",
@@ -32,13 +63,51 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Camera",
+          "kind": "choice",
+          "options": [
+            "from the left side",
+            "from the right side",
+            "from behind",
+            "from above",
+            "from low down",
+            "much closer",
+            "much further back"
+          ],
+          "initial": "from the left side"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/new-angle.jpg"
     },
     {
       "app": "storyboard-sheet",
       "slots": [],
       "fields": 2,
-      "model": "Model: Mini Pixel Art"
+      "controls": [
+        {
+          "name": "What happens?",
+          "kind": "text",
+          "initial": "A courier finds the city empty"
+        },
+        {
+          "name": "Drawn as",
+          "kind": "choice",
+          "options": [
+            "film stills",
+            "pencil sketches",
+            "ink and grey wash"
+          ],
+          "initial": "film stills"
+        }
+      ],
+      "output": "image",
+      "aspect": "16:9",
+      "model": "Model: Mini Pixel Art",
+      "preview": "apps/web/public/reel/storyboard-sheet.jpg"
     },
     {
       "app": "interior",
@@ -46,7 +115,23 @@
         "Photo of the room (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Style",
+          "kind": "choice",
+          "options": [
+            "calm Japanese and Nordic",
+            "mid-century",
+            "industrial loft",
+            "colourful and playful",
+            "classic"
+          ],
+          "initial": "calm Japanese and Nordic"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/interior.jpg"
     },
     {
       "app": "sketch",
@@ -54,7 +139,27 @@
         "Your drawing (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "What is it?",
+          "kind": "text",
+          "initial": "A lighthouse in a storm"
+        },
+        {
+          "name": "Finish",
+          "kind": "choice",
+          "options": [
+            "photo",
+            "oil painting",
+            "3D render",
+            "comic ink"
+          ],
+          "initial": "photo"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/sketch.jpg"
     },
     {
       "app": "skin",
@@ -62,7 +167,10 @@
         "Your photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/skin.jpg"
     },
     {
       "app": "relight",
@@ -70,7 +178,37 @@
         "Your photo (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Light",
+          "kind": "choice",
+          "options": [
+            "golden hour sun",
+            "soft window light",
+            "blue evening light",
+            "neon signs",
+            "single studio softbox",
+            "candlelight",
+            "moonlight"
+          ],
+          "initial": "golden hour sun"
+        },
+        {
+          "name": "From",
+          "kind": "choice",
+          "options": [
+            "the left",
+            "the right",
+            "behind",
+            "above",
+            "the front"
+          ],
+          "initial": "the left"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/relight.jpg"
     },
     {
       "app": "colourise",
@@ -78,7 +216,10 @@
         "Black and white photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/colourise.jpg"
     },
     {
       "app": "repair",
@@ -86,7 +227,10 @@
         "Damaged photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/repair.jpg"
     },
     {
       "app": "restyle",
@@ -94,7 +238,26 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Style",
+          "kind": "choice",
+          "options": [
+            "watercolour",
+            "oil painting",
+            "clay figures",
+            "paper cut-out",
+            "line drawing",
+            "pixel art",
+            "stained glass",
+            "hand-drawn animation"
+          ],
+          "initial": "watercolour"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/restyle.jpg"
     },
     {
       "app": "match-style",
@@ -103,7 +266,10 @@
         "Picture with the look (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/match-style.jpg"
     },
     {
       "app": "season",
@@ -111,7 +277,24 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Make it",
+          "kind": "choice",
+          "options": [
+            "deep winter snow",
+            "spring blossom",
+            "dry summer",
+            "autumn leaves",
+            "heavy rain",
+            "thick fog"
+          ],
+          "initial": "deep winter snow"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/season.jpg"
     },
     {
       "app": "expand",
@@ -119,7 +302,21 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "New shape",
+          "kind": "choice",
+          "options": [
+            "16:9 wide",
+            "9:16 tall",
+            "1:1 square"
+          ],
+          "initial": "16:9 wide"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/expand.jpg"
     },
     {
       "app": "face-swap",
@@ -128,7 +325,10 @@
         "Face to use (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/face-swap.jpg"
     },
     {
       "app": "outfit",
@@ -137,7 +337,10 @@
         "The clothes (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/outfit.jpg"
     },
     {
       "app": "hair",
@@ -145,7 +348,16 @@
         "Your photo (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Hair",
+          "kind": "text",
+          "initial": "short silver bob"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/hair.jpg"
     },
     {
       "app": "older",
@@ -153,7 +365,22 @@
         "Your photo (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Age",
+          "kind": "choice",
+          "options": [
+            "25",
+            "40",
+            "60",
+            "80"
+          ],
+          "initial": "25"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/older.jpg"
     },
     {
       "app": "pose",
@@ -162,7 +389,10 @@
         "The pose (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/pose.jpg"
     },
     {
       "app": "character-sheet",
@@ -170,7 +400,11 @@
         "Your character (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "aspect": "16:9",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/character-sheet.jpg"
     },
     {
       "app": "together",
@@ -179,7 +413,16 @@
         "Second person (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Where?",
+          "kind": "text",
+          "initial": "a small harbour in the evening"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/together.jpg"
     },
     {
       "app": "animate",
@@ -187,7 +430,17 @@
         "Your photo (image)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan Frames"
+      "controls": [
+        {
+          "name": "What moves?",
+          "kind": "text",
+          "initial": "wind in the hair, a slow blink"
+        }
+      ],
+      "output": "video",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/animate.jpg"
     },
     {
       "app": "start-end",
@@ -196,7 +449,17 @@
         "Last frame (image)"
       ],
       "fields": 3,
-      "model": "Model: Happy Wan Frames"
+      "controls": [
+        {
+          "name": "How?",
+          "kind": "text",
+          "initial": "one smooth camera move"
+        }
+      ],
+      "output": "video",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/start-end.jpg"
     },
     {
       "app": "video-face",
@@ -205,7 +468,10 @@
         "Your character (image)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan References"
+      "controls": [],
+      "output": "video",
+      "model": "Model: Happy Wan References",
+      "preview": "apps/web/public/reel/video-face.jpg"
     },
     {
       "app": "video-restyle",
@@ -213,7 +479,23 @@
         "Your clip (video)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan References"
+      "controls": [
+        {
+          "name": "Style",
+          "kind": "choice",
+          "options": [
+            "hand-drawn animation",
+            "clay stop motion",
+            "oil painting",
+            "ink comic",
+            "old film"
+          ],
+          "initial": "hand-drawn animation"
+        }
+      ],
+      "output": "video",
+      "model": "Model: Happy Wan References",
+      "preview": "apps/web/public/reel/video-restyle.jpg"
     },
     {
       "app": "video-scene",
@@ -221,7 +503,16 @@
         "Your clip (video)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan References"
+      "controls": [
+        {
+          "name": "New place",
+          "kind": "text",
+          "initial": "a snowy mountain pass"
+        }
+      ],
+      "output": "video",
+      "model": "Model: Happy Wan References",
+      "preview": "apps/web/public/reel/video-scene.jpg"
     },
     {
       "app": "video-clean",
@@ -229,7 +520,16 @@
         "Your clip (video)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan References"
+      "controls": [
+        {
+          "name": "What should go?",
+          "kind": "text",
+          "initial": "the person in the background"
+        }
+      ],
+      "output": "video",
+      "model": "Model: Happy Wan References",
+      "preview": "apps/web/public/reel/video-clean.jpg"
     },
     {
       "app": "talking",
@@ -238,7 +538,10 @@
         "The voice (audio)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan References"
+      "controls": [],
+      "output": "video",
+      "model": "Model: Happy Wan References",
+      "preview": "apps/web/public/reel/talking.jpg"
     },
     {
       "app": "product-shot",
@@ -246,7 +549,24 @@
         "Your product (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Set",
+          "kind": "choice",
+          "options": [
+            "wet black stone",
+            "sunlit linen",
+            "floating in mid-air",
+            "coloured paper",
+            "fresh ingredients around it",
+            "polished metal"
+          ],
+          "initial": "wet black stone"
+        }
+      ],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/product-shot.jpg"
     },
     {
       "app": "in-hand",
@@ -254,7 +574,17 @@
         "Your product (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Who?",
+          "kind": "text",
+          "initial": "a woman in her forties, laughing"
+        }
+      ],
+      "output": "image",
+      "aspect": "4:5",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/in-hand.jpg"
     },
     {
       "app": "billboard",
@@ -262,7 +592,23 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Where",
+          "kind": "choice",
+          "options": [
+            "a city corner at night",
+            "an underground station",
+            "a motorway",
+            "the side of a tall building"
+          ],
+          "initial": "a city corner at night"
+        }
+      ],
+      "output": "image",
+      "aspect": "16:9",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/billboard.jpg"
     },
     {
       "app": "packshots",
@@ -270,7 +616,11 @@
         "Your product (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "aspect": "16:9",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/packshots.jpg"
     },
     {
       "app": "product-spin",
@@ -278,7 +628,11 @@
         "Your product (image)"
       ],
       "fields": 1,
-      "model": "Model: Happy Wan Frames"
+      "controls": [],
+      "output": "video",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/product-spin.jpg"
     },
     {
       "app": "pour",
@@ -286,7 +640,24 @@
         "Your product (image)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan Frames"
+      "controls": [
+        {
+          "name": "Liquid",
+          "kind": "choice",
+          "options": [
+            "clear water",
+            "milk",
+            "orange juice",
+            "dark chocolate",
+            "golden oil"
+          ],
+          "initial": "clear water"
+        }
+      ],
+      "output": "video",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/pour.jpg"
     },
     {
       "app": "unbox",
@@ -294,7 +665,12 @@
         "Your product (image)"
       ],
       "fields": 1,
-      "model": "Model: Happy Wan Frames"
+      "controls": [],
+      "output": "video",
+      "aspect": "9:16",
+      "seconds": "8",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/unbox.jpg"
     },
     {
       "app": "ugc",
@@ -302,7 +678,18 @@
         "Your product (image)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan Frames"
+      "controls": [
+        {
+          "name": "What do they say?",
+          "kind": "text",
+          "initial": "I did not expect to like this so much"
+        }
+      ],
+      "output": "video",
+      "aspect": "9:16",
+      "seconds": "8",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/ugc.jpg"
     },
     {
       "app": "figurine",
@@ -310,7 +697,10 @@
         "Your photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/figurine.jpg"
     },
     {
       "app": "voxel",
@@ -318,7 +708,10 @@
         "Your picture (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/voxel.jpg"
     },
     {
       "app": "retro-3d",
@@ -326,7 +719,10 @@
         "Your picture (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/retro-3d.jpg"
     },
     {
       "app": "trading-card",
@@ -334,7 +730,29 @@
         "Your character (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Name",
+          "kind": "text",
+          "initial": "The Lamplighter"
+        },
+        {
+          "name": "Element",
+          "kind": "choice",
+          "options": [
+            "fire",
+            "water",
+            "forest",
+            "light",
+            "shadow"
+          ],
+          "initial": "fire"
+        }
+      ],
+      "output": "image",
+      "aspect": "3:4",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/trading-card.jpg"
     },
     {
       "app": "comic",
@@ -342,7 +760,17 @@
         "Your hero (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "What happens?",
+          "kind": "text",
+          "initial": "They miss the last train and meet a fox"
+        }
+      ],
+      "output": "image",
+      "aspect": "3:4",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/comic.jpg"
     },
     {
       "app": "game-intro",
@@ -350,7 +778,12 @@
         "Your character (image)"
       ],
       "fields": 1,
-      "model": "Model: Happy Wan Frames"
+      "controls": [],
+      "output": "video",
+      "aspect": "16:9",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/game-intro.jpg"
     },
     {
       "app": "sticker",
@@ -358,7 +791,11 @@
         "Your photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "aspect": "1:1",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/sticker.jpg"
     },
     {
       "app": "poster",
@@ -366,7 +803,29 @@
         "Your photo (image)"
       ],
       "fields": 3,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Title",
+          "kind": "text",
+          "initial": "THE LAST SIGNAL"
+        },
+        {
+          "name": "Genre",
+          "kind": "choice",
+          "options": [
+            "science fiction",
+            "thriller",
+            "romance",
+            "western",
+            "comedy"
+          ],
+          "initial": "science fiction"
+        }
+      ],
+      "output": "image",
+      "aspect": "3:4",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/poster.jpg"
     },
     {
       "app": "cover",
@@ -374,7 +833,17 @@
         "Your photo (image)"
       ],
       "fields": 2,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [
+        {
+          "name": "Words on it",
+          "kind": "text",
+          "initial": "I TRIED IT"
+        }
+      ],
+      "output": "image",
+      "aspect": "16:9",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/cover.jpg"
     },
     {
       "app": "emoji",
@@ -382,7 +851,11 @@
         "Your photo (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "aspect": "1:1",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/emoji.jpg"
     },
     {
       "app": "miniature",
@@ -390,7 +863,10 @@
         "Photo of a place (image)"
       ],
       "fields": 1,
-      "model": "Model: GPT Image 2 Edit"
+      "controls": [],
+      "output": "image",
+      "model": "Model: GPT Image 2 Edit",
+      "preview": "apps/web/public/reel/miniature.jpg"
     },
     {
       "app": "seamless",
@@ -398,13 +874,32 @@
         "Your picture (image)"
       ],
       "fields": 2,
-      "model": "Model: Happy Wan Frames"
+      "controls": [
+        {
+          "name": "What moves?",
+          "kind": "text",
+          "initial": "clouds and grass"
+        }
+      ],
+      "output": "video",
+      "seconds": "5",
+      "model": "Model: Happy Wan Frames",
+      "preview": "apps/web/public/reel/seamless.jpg"
     },
     {
       "app": "soundscape",
       "slots": [],
       "fields": 1,
-      "model": null
+      "controls": [
+        {
+          "name": "Which place?",
+          "kind": "text",
+          "initial": "a harbour before sunrise, ropes and gulls"
+        }
+      ],
+      "output": "audio",
+      "model": null,
+      "preview": "apps/web/public/reel/soundscape.jpg"
     }
   ]
 }

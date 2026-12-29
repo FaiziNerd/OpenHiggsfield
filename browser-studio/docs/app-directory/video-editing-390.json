@@ -1,0 +1,49 @@
+{
+  "title": [
+    16,
+    76,
+    358,
+    80
+  ],
+  "search": [
+    57,
+    252,
+    304,
+    20
+  ],
+  "nav": [
+    16,
+    308,
+    358,
+    44
+  ],
+  "heading": [
+    16,
+    400,
+    358,
+    36
+  ],
+  "first": [
+    16,
+    484,
+    167,
+    255
+  ],
+  "second": [
+    207,
+    484,
+    167,
+    255
+  ],
+  "columns": 2,
+  "cards": [
+    "#/apps/animate",
+    "#/apps/video-face",
+    "#/apps/start-end",
+    "#/apps/video-restyle",
+    "#/apps/video-scene",
+    "#/apps/video-clean"
+  ],
+  "category": "Video Editing",
+  "height": 1440
+}

@@ -1,0 +1,51 @@
+{
+  "title": [
+    96,
+    160,
+    1248,
+    48
+  ],
+  "search": [
+    137,
+    288,
+    185,
+    20
+  ],
+  "nav": [
+    371,
+    276,
+    969,
+    44
+  ],
+  "heading": [
+    96,
+    376,
+    1248,
+    36
+  ],
+  "first": [
+    96,
+    460,
+    230,
+    324
+  ],
+  "second": [
+    350,
+    460,
+    230,
+    324
+  ],
+  "columns": 5,
+  "cards": [
+    "#/apps/skin",
+    "#/apps/relight",
+    "#/apps/colourise",
+    "#/apps/repair",
+    "#/apps/restyle",
+    "#/apps/match-style",
+    "#/apps/season",
+    "#/apps/expand"
+  ],
+  "category": "Enhance & Style",
+  "height": 1237
+}

@@ -1,0 +1,63 @@
+{
+  "title": [
+    96,
+    160,
+    1248,
+    48
+  ],
+  "search": [
+    137,
+    288,
+    185,
+    20
+  ],
+  "nav": [
+    371,
+    276,
+    969,
+    44
+  ],
+  "heading": [
+    96,
+    376,
+    1248,
+    36
+  ],
+  "first": [
+    96,
+    460,
+    230,
+    324
+  ],
+  "second": [
+    350,
+    460,
+    230,
+    324
+  ],
+  "columns": 5,
+  "cards": [
+    "#/apps/sticker",
+    "#/apps/game-intro",
+    "#/apps/product-shot",
+    "#/apps/pose",
+    "#/apps/hair",
+    "#/apps/unbox",
+    "#/apps/colourise",
+    "#/apps/relight",
+    "#/apps/poster",
+    "#/apps/seamless",
+    "#/apps/voxel",
+    "#/apps/character-sheet",
+    "#/apps/emoji",
+    "#/apps/animate",
+    "#/apps/comic",
+    "#/apps/figurine",
+    "#/apps/older",
+    "#/apps/outfit",
+    "#/apps/cover",
+    "#/apps/season"
+  ],
+  "category": "Studio picks",
+  "height": 1933
+}

@@ -21,6 +21,8 @@ await checkBrowser(async({page,goto,width,button,link,capture,write,route})=>{
   await goto('#/apps');
   await search.fill('picture');
   await button('Professional').click();
+  await route('#/apps/camera-motion?q=picture');
+  await page.locator('.app-filters [aria-pressed=true]').filter({hasText:'Professional'}).waitFor();
   const filtered=page.url();
   const matches=APPS.filter(a=>a.group==='Professional'&&(a.name+' '+a.about).toLowerCase().includes('picture'));
   const ids=await page.locator('.app-directory section a[href*="/apps/"]').evaluateAll(els=>els.map(a=>a.hash.split('?')[0].slice(7)));
@@ -102,7 +104,12 @@ await checkBrowser(async({page,goto,width,button,link,capture,write,route})=>{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,app.id+' overflowed');
     const model=await page.locator('.app-split [aria-label^="Model:"]').first().getAttribute('aria-label',{timeout:250}).catch(()=>null);
     if(app.output==='audio')assert.doesNotMatch(model||'',/Kokoro/);
-    reports.push({app:app.id,slots:slots.map(s=>s.label+' ('+s.type+')'),fields:app.inputs.length,model});
+    const controls=app.inputs.filter(i=>!files[i.type]).map(i=>({
+      name:i.label,kind:i.type,options:i.options,initial:i.initial,
+    }));
+    reports.push({app:app.id,slots:slots.map(s=>s.label+' ('+s.type+')'),fields:app.inputs.length,
+      controls,output:app.output,aspect:app.aspect,seconds:app.seconds,model,
+      preview:'apps/web/public/reel/'+app.id+'.jpg'});
   }
   await write('forms',{apps:reports.length,effects:EFFECTS.length,matched:ids,reopened:['sketch','outfit-switch'],forms:reports});
   console.log(width,'checked',reports.length,'app forms and app/effect retention');
