@@ -1,5 +1,5 @@
 import type { Creation, Project } from '@openhiggsfield/contracts';
-import { asset, creations, isRunning, stop, breakdown, buildPrompt, editShot, exportBundle, keep, moveShot, moveName, newId, newShot, positionAt, projects, recordTake, removeShot, shotDrawing, withDrawing, toCsv, toMarkdown } from '@openhiggsfield/studio-core';
+import { asset, creations, isRunning, stop, breakdown, buildPrompt, editShot, exportBundle, keep, moveShot, moveName, newId, newShot, positionAt, projects, projectSources, recordTake, removeShot, shotDrawing, withDrawing, toCsv, toMarkdown } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Empty, IconButton, MenuItem, Pick, Pop, toast } from '@openhiggsfield/ui';
 import { ArrowLeft, ArrowRight, Box, Camera, Copy, Download, FileJson, Film, ImageIcon, Pause, Play, Plus, Undo2, Redo2, Scissors, Sheet, Text, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import { CountStepper, SettingChips } from '../../kit/composer.tsx';
 import { DrawButton } from '../../kit/draw.tsx';
 import { useDraft } from '../../kit/draft.ts';
 import { inspectSharedMedia } from '../../kit/duration.ts';
+import { IncludedFiles, type FileReview } from '../../kit/included-files.tsx';
 import { MediaButton } from '../../kit/media-pick.tsx';
 import { clock, save } from '../../kit/media.ts';
 import { cameraClip } from '../../kit/local.ts';
@@ -156,11 +157,15 @@ export function Board({ project }: { project: Project }) {
       if (!control.signal.aborted) toast((e as Error).message, { bad: true });
     } finally { say(shot.id, undefined); cameras.current.delete(shot.id); }
   };
+  const [included, setIncluded] = useState<FileReview>();
   const exportProject = async () => {
     try {
-      const bundle = await exportBundle(withView(project));
-      if (bundle.missing) throw Error('A source file is missing. Restore or replace it before sharing.');
-      save(bundle.file, file + '.openhiggsfield.json');
+      const film = withView(project);
+      setIncluded({ files: await projectSources(film), async save() {
+        const bundle = await exportBundle(film);
+        if (bundle.missing) throw Error('A source file is missing. Restore or replace it before sharing.');
+        save(bundle.file, file + '.openhiggsfield.json');
+      } });
     } catch (e) { toast((e as Error).message, { bad: true }); }
   };
   const render = async (toEditor = false) => {
@@ -185,6 +190,7 @@ export function Board({ project }: { project: Project }) {
   const text = (t: string, name: string, type: string) => save(new Blob([t], { type }), name); const file = project.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-') || 'film'; const draft = make === 'image' ? image : video;
   const startOf = (index: number) => lengths.slice(0, index).reduce((a, b) => a + b, 0); const select = (shotId: string) => { setPlaying(false); setId(shotId); setTime(startOf(project.shots.findIndex((s) => s.id === shotId))); };
   return <div className="board" onPointerDownCapture={history.separate} onFocusCapture={history.separate}>
+    {included && <IncludedFiles review={included} onClose={() => setIncluded(undefined)} />}
     <header className="board-top"><a className="icon-btn" href="#/cinema" aria-label="Back to Cinema Studio"><ArrowLeft size={17} /></a><input className="board-title" aria-label="Film title" value={project.title} onChange={(e) => change((p) => ({ ...p, title: e.target.value }))} /><span className="faint small">{project.shots.length} shots · {clock(total)}</span><div className="row">
       <IconButton label="Undo film change" disabled={!history.canUndo} onClick={history.undo}><Undo2 size={15}/></IconButton>
       <IconButton label="Redo film change" disabled={!history.canRedo} onClick={history.redo}><Redo2 size={15}/></IconButton>

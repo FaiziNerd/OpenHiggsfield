@@ -27,9 +27,13 @@ const profile = page => page.evaluate(async () => {
   return rows;
 });
 const buttonOn = (page, name) => page.getByRole('button', { name, exact: true });
-async function download(page, label) {
-  const pending = page.waitForEvent('download');
+async function download(page, label, originals) {
   await buttonOn(page, label).click();
+  const list = page.getByRole('dialog', { name: 'Check included files' });
+  await list.getByRole('listitem').first().waitFor();
+  assert.equal(await list.getByRole('listitem').count(), originals);
+  const pending = page.waitForEvent('download');
+  await buttonOn(page, 'Save project file').click();
   const item = await pending;
   return { name: item.suggestedFilename(), buffer: await readFile(await item.path()), mimeType: 'application/octet-stream' };
 }
@@ -70,7 +74,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write, bro
     await source.getByRole('tab', { name: 'Fade', exact: true }).click();
     await click('Open in Editing Room');
     await source.getByRole('link', { name: 'Share editable timeline' }).click();
-    const editFile = await download(source, 'Save editable timeline');
+    const editFile = await download(source, 'Save editable timeline', 3);
     const firstTimeline = timeline(editFile.buffer);
     await source.goto(base + '#/cinema');
     await source.locator('.cine-home').getByRole('button', { name: 'New project' }).click();
@@ -80,7 +84,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write, bro
     await source.getByRole('dialog').locator('input[type=file]').setInputFiles(jpg);
     await decodedPicture(source);
     await source.goto(base + '#/community/projects');
-    const filmFile = await download(source, 'Download with media');
+    const filmFile = await download(source, 'Download with media', 1);
     const cinema = JSON.parse(filmFile.buffer);
     assert.equal(cinema.project.title, 'The last dune');
     assert.equal(cinema.project.shots.length, 1);
@@ -122,7 +126,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write, bro
     await page.locator('.clip-video').first().waitFor();
     await capture('imported-edit');
     await page.getByRole('link', { name: 'Share editable timeline' }).click();
-    const secondTimeline = timeline((await download(page, 'Save editable timeline')).buffer);
+    const secondTimeline = timeline((await download(page, 'Save editable timeline', 3)).buffer);
     assert.deepEqual(secondTimeline, { ...firstTimeline, name: 'Night crossing' });
     await file.setInputFiles(filmFile);
     await button('Import Cinema project').click();
@@ -134,7 +138,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write, bro
     assert.equal(await page.getByLabel('Film title').inputValue(), 'Arrival');
     await capture('imported-film');
     await goto('#/community/projects');
-    const received = JSON.parse((await download(page, 'Download with media')).buffer);
+    const received = JSON.parse((await download(page, 'Download with media', 1)).buffer);
     assert.equal(received.project.title, 'Arrival');
     assert.notEqual(received.project.id, cinema.project.id);
     assert.notEqual(received.project.shots[0].imageId, cinema.project.shots[0].imageId);

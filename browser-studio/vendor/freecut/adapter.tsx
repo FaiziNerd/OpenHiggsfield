@@ -17,13 +17,13 @@ import { mediaLibraryService } from './src/features/media-library/services/media
 import { saveTimeline, useTimelineSettingsStore } from './src/features/editor/deps/timeline-store';
 import { createClassicTrack } from './src/features/timeline/utils/classic-tracks';
 import { createProjectObject } from './src/features/projects/utils/project-helpers';
-import { createProject, getProject, updateProject, getAllProjects } from './src/infrastructure/storage';
+import { createProject, getProject, getProjectMediaIds, updateProject, getAllProjects } from './src/infrastructure/storage';
 import { setWorkspaceRoot } from './src/infrastructure/storage/workspace-fs/root';
 import { CURRENT_SCHEMA_VERSION } from './src/shared/projects/migrations/types';
 import type { Project, ProjectTimeline } from './src/types/project';
 import type { MediaMetadata } from './src/types/storage';
 import type { Edit } from '@openhiggsfield/studio-core';
-import type { Room, RoomHost, RoomSummary } from '../../apps/web/src/features/editor/room';
+import type { Room, RoomHost, RoomSource, RoomSummary } from '../../apps/web/src/features/editor/room';
 
 let root: FileSystemDirectoryHandle;
 let active: string;
@@ -136,6 +136,30 @@ function show(project: Project) {
       .render(<TooltipProvider><RouterProvider router={router} /><GlobalTooltip /><Toaster /></TooltipProvider>);
   });
 }
+// The archive packs all project media, including files that no timeline plays.
+async function source(id: string, timeline: ProjectTimeline | undefined, fps: number): Promise<RoomSource> {
+  const media = await mediaLibraryService.getMedia(id);
+  const uses: RoomSource['uses'] = [];
+  const scenes = timeline ? [{ ...timeline, fps }, ...timeline.compositions ?? []] : [];
+  for (const { items, tracks, keyframes, fps } of scenes) for (const item of items) {
+    if (item.mediaId !== id) continue;
+    const track = tracks.find(t => t.id === item.trackId);
+    const rate = item.sourceFps || media?.fps || fps;
+    // Sound of a linked video plays from its audio item.
+    const paired = item.type === 'video' && !!item.linkedGroupId &&
+      items.some(other => other.type === 'audio' && other.mediaId === id && other.linkedGroupId === item.linkedGroupId);
+    const animated = keyframes?.some(k => k.itemId === item.id && k.properties.some(p => p.property === 'volume' && p.keyframes.length));
+    uses.push({
+      from: (item.sourceStart ?? 0) / rate, to: item.sourceEnd === undefined ? media?.duration ?? 0 : item.sourceEnd / rate,
+      silent: paired || !!track?.muted || (!animated && (item.volume ?? 0) <= -60),
+      hidden: item.type !== 'audio' && track?.visible === false,
+    });
+  }
+  const kind = (['image', 'video', 'audio'] as const).find(k => media?.mimeType.startsWith(k + '/'));
+  if (kind === 'video' && !media?.audioCodec) for (const use of uses) delete use.silent;
+  const file = media && await mediaLibraryService.getMediaFile(id);
+  return { id, name: media?.fileName ?? '', kind, size: file?.size || undefined, full: media?.duration ?? 0, uses };
+}
 const adapter: Room = {
   async open(edit, owner) {
     host = owner;
@@ -161,6 +185,11 @@ const adapter: Room = {
     const project = await updateProject(active, { name });
     useProjectStore.getState().setCurrentProject(project);
     await sync();
+  },
+  async sources() {
+    await adapter.save();
+    const { timeline, metadata } = await read(active);
+    return Promise.all((await getProjectMediaIds(active)).map(id => source(id, timeline, metadata.fps)));
   },
   async archive() {
     await adapter.save();

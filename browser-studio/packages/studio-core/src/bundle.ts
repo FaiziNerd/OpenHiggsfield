@@ -20,7 +20,7 @@ function mapMedia(value: unknown, change: (id: string, kind: Kind) => string, ke
   );
   return value;
 }
-function references(project: Project) {
+export function references(project: Project) {
   const map = new Map<string, Kind>();
   mapMedia(project, (id, kind) => {
     if (map.has(id) && map.get(id) !== kind) throw Error('One file cannot be both an image and a video.');

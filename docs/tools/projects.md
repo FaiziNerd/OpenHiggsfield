@@ -2,11 +2,11 @@
 
 [Open Projects](https://imagine-art.github.io/OpenHiggsfield/#/community/projects) · [All tools](README.md)
 
-To share a finished movie, export the video from [Editing Room](editing-room.md). To continue editing elsewhere, save a project file. Check the media before sending it. Editable projects can include full originals, including trimmed footage and muted audio.
+To share a finished movie, export the video from [Editing Room](editing-room.md). To continue editing elsewhere, save a project file. Before an editable project is saved, the studio lists every original it includes with its size. The list marks trimmed footage, muted sound and files that are no longer on the timeline or in a current shot. Those are still sent in full, so check the list before choosing **Save project file**.
 
 ## Multitrack projects
 
-In **Editing Room → Your edits**, open a project marked **Multitrack**. Select **Download project** to save the timeline and project media as a `.studio.zip` file. On the receiving device, open **Editing Room → Open project archive** and select the ZIP without unpacking it.
+In **Editing Room → Your edits**, open a project marked **Multitrack**. Select **Download project**, check the included files and choose **Save project file** to save the timeline and project media as a `.studio.zip` file. The archive holds everything in the project's media, even files you never placed on a track. On the receiving device, open **Editing Room → Open project archive** and select the ZIP without unpacking it.
 
 ## Linked timelines and Cinema projects
 
@@ -22,4 +22,4 @@ To open a file, choose **Community → Projects → Open project file** on the r
 
 Anyone with a remix link can read and copy the storyboard. You cannot revoke a copy someone has already made.
 
-If a source is missing, replace it in the original project and download a fresh copy.
+If the list marks a source as **Missing**, replace it in the original project and download a fresh copy.
