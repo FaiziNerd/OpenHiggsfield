@@ -16,4 +16,4 @@ The boat sails across a bathtub.
 
 **Export shot list** downloads a CSV. **Open in Cinema Studio** saves the shot list, cast and stills as a [film project](cinema.md). For a timed movie with sound, [make an animatic](animatic.md).
 
-**Rebuild storyboard** replaces shot edits, stills and individual recordings. Save a copy first.
+**Replace storyboard** shows how many edited shots it will keep, add or remove before asking to confirm. Shots whose sentence is unchanged keep their title, timing, framing, still, recording and other details. A changed sentence counts as a new shot, and repeated sentences are matched in order. Save a copy before a large rewrite.
