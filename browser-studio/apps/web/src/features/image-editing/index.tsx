@@ -1,4 +1,4 @@
-import { addCreation, hasExtent, previewSize, revise, sources, type DrawingHistory, type Mark, type Point } from '@openhiggsfield/studio-core';
+import { addCreation, creations, sourceIds, hasExtent, previewSize, revise, sources, type DrawingHistory, type Mark, type Point } from '@openhiggsfield/studio-core';
 import { Button, Compare, IconButton, LinkButton, Range, Segments, toast } from '@openhiggsfield/ui';
 import { Brush, Eraser, Redo2, Sparkles, Square, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -61,10 +61,13 @@ function Retouch({ photo, source, reset }: { photo: Media; source: ImageBitmap; 
     if (!proposal) return;
     status('Saving…'); error('');
     try {
-      const result = await addCreation(proposal.blob, { kind: 'image', from: 'image-editing',
+      const parents = sourceIds(photo.assetId);
+      const original = parents[0] && creations.find(parents[0]);
+      const name = original && (original.title || (original.from === 'upload' && original.prompt));
+      const result = await addCreation(proposal.blob, { kind: 'image', from: 'image-editing', sourceIds: parents,
         modelName: proposal.strength ? 'Z-Image Turbo · masked' : mode === 'prompt' ? 'Qwen Image Edit · masked' : mode === 'adjust' ? 'Local adjustment' : 'Texture fill',
         ...(proposal.strength && {provider:'device',model:'Z-Image Turbo',note:'Edit strength '+proposal.strength+'%'}),
-        prompt: mode === 'prompt' ? prompt : 'Edited ' + photo.name });
+        prompt: mode === 'prompt' ? prompt : 'Edited ' + (name || photo.name) });
       remember(result.id);
     } catch (e) { error((e as Error).message); }
     finally { status(''); }

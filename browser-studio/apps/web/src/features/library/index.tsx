@@ -1,7 +1,7 @@
 import type { Creation, MediaKind } from '@openhiggsfield/contracts';
-import { addCreation, creations } from '@openhiggsfield/studio-core';
+import { addCreation, annotateFiles, creations, moveToTrash, trash } from '@openhiggsfield/studio-core';
 import { Button, Compare, Dialog, Empty, IconButton, Pick, SearchBox, Segments, toast } from '@openhiggsfield/ui';
-import { Check, Clapperboard, Film, Heart, Images, MonitorUp, SplitSquareHorizontal, Upload, X } from 'lucide-react';
+import { Check, Clapperboard, Film, Heart, Images, MonitorUp, SplitSquareHorizontal, Trash2, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
 import { useLive } from '../../kit/live.ts';
@@ -11,29 +11,37 @@ import { CreationCard, Media, Viewer } from '../../kit/results.tsx';
 import { to } from '../../kit/router.ts';
 import { modelsOf, suggestedModel } from '../../kit/studio.ts';
 import { SequenceDialog } from './sequence-dialog.tsx';
+import { DetailsDialog, filename, TrashDialog } from './organize.tsx';
 import './library.css';
 
 type Filter = 'all' | MediaKind | 'favourites';
 const filters = [['all', 'All'], ['image', 'Images'], ['video', 'Videos'], ['audio', 'Sounds'], ['favourites', 'Favourites']] as const;
-function filename(c: Creation) { return c.prompt || c.modelName; }
-
-function Selection({ items, clear }: { items: Creation[]; clear: () => void }) {
-  const [action, setAction] = useState<'compare' | 'edit'>();
+function Selection({ items, collections, clear }: { items: Creation[]; collections: string[]; clear: () => void }) {
+  const [action, setAction] = useState<'compare' | 'edit' | 'details'>();
+  const [busy, wait] = useState(false);
   const [a, b] = items;
   const pair = items.length === 2 && a?.kind === 'image' && b?.kind === 'image';
   const model = pair && suggestedModel(modelsOf('video').filter((m) => m.slots.start && m.slots.end && !m.slots.video?.required && !m.slots.audio?.required));
   const liked = items.every((c) => c.favourite);
-  async function favourite() {
+  async function change(action: 'favourite' | 'trash') {
+    wait(true);
     try {
-      await Promise.all(items.map((c) => creations.save({ ...c, favourite: !liked })));
+      const ids = items.map(row => row.id);
+      if (action === 'trash') {
+        await moveToTrash(ids);
+        toast('Moved to Trash in Library.');
+      } else await annotateFiles(ids, { favourite: !liked });
       clear();
-    } catch (error) { toast((error as Error).message, { bad: true }); }
+    } catch (error) { toast((error as Error).message, { bad: true }); wait(false); }
   }
   return <div className="library-selection row wrap">
     <div className="row"><span className="small">{items.length} selected</span>
       <IconButton label="Clear selection" onClick={clear}><X size={16} /></IconButton>
-      <IconButton label={liked ? 'Remove selected favourites' : 'Favourite selection'} onClick={() => void favourite()}><Heart size={16} fill={liked ? 'currentColor' : 'none'} /></IconButton>
+      <IconButton label={liked ? 'Remove selected favourites' : 'Favourite selection'} disabled={busy} onClick={() => void change('favourite')}><Heart size={16} fill={liked ? 'currentColor' : 'none'} /></IconButton>
+      <IconButton label="Move to Trash" disabled={busy} onClick={() => void change('trash')}><Trash2 size={16} /></IconButton>
     </div>
+    <Button onClick={() => setAction('details')}>{items.length === 1 ? 'Edit details' : 'Set collection'}</Button>
+    {action === 'details' && <DetailsDialog items={items} collections={collections} close={() => setAction(undefined)} onSaved={clear} />}
     {pair && <>
       <Button onClick={() => setAction('compare')}><SplitSquareHorizontal size={14} />Compare</Button>
       <a className="btn btn-soft" href={to('ai/video', { start: a.id, end: b.id, model: model ? `${model.provider}/${model.id}` : undefined })}>
@@ -52,9 +60,14 @@ function Selection({ items, clear }: { items: Creation[]; clear: () => void }) {
 export default function Library({ query }: PageProps) {
   const all = useLive(creations.items);
   const view = useLive(opened);
-  const [detail, inspect] = useState<string>();
+  const [detail, inspect] = useState<string | undefined>(() => query.get('open') ?? undefined);
+  const removed = useLive(trash.items);
+  const [showTrash, showRemoved] = useState(false);
   const [show, setShow] = useState<Filter>(filters.find(([k]) => k === query.get('show'))?.[0] ?? 'all');
   const [find, setFind] = useState('');
+  const [collection, filter] = useState('');
+  const collections = [...new Set(all.flatMap(c => c.collection ? [c.collection] : []))].sort();
+  const current = collections.includes(collection) ? collection : '';
   const [sort, setSort] = useState('Newest');
   const [count, setCount] = useState(60);
   const [selected, select] = useState<string[]>([]);
@@ -62,10 +75,12 @@ export default function Library({ query }: PageProps) {
   const [over, drag] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const list = all.filter((c) => (show === 'all' || (show === 'favourites' ? c.favourite : c.kind === show)) &&
-    `${filename(c)} ${c.modelName} ${c.from}`.toLowerCase().includes(find.trim().toLowerCase()));
+    (!current || current === c.collection) &&
+    [c.title, c.collection, c.description, c.prompt, c.modelName, c.from].join(' ').toLowerCase().includes(find.trim().toLowerCase()));
   if (sort === 'Oldest') list.reverse();
   if (sort === 'Name') list.sort((a, b) => filename(a).localeCompare(filename(b)));
   const items = selected.flatMap((id) => all.find((c) => c.id === id) ?? []);
+  function reset() { select([]); setShow('all'); setFind(''); filter(''); setSort('Newest'); }
   function toggle(id: string) { select((ids) => ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]); }
   async function upload(files: File[]) {
     if (busy || !files.length) return;
@@ -79,7 +94,7 @@ export default function Library({ query }: PageProps) {
       } catch (error) { toast((error as Error).message, { bad: true }); }
     }
     if (added) {
-      setShow('all'); setFind(''); setSort('Newest');
+      reset();
       toast(`Added ${added} ${added === 1 ? 'file' : 'files'} to Library.`);
     }
     wait(false);
@@ -92,16 +107,24 @@ export default function Library({ query }: PageProps) {
       <div><h1 className="display page-title">Library</h1><p>Your files and generations stay in this browser. Download a copy to keep them.</p></div>
       <input ref={file} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime,audio/*" aria-label="Library files"
         onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
-      <Button tone="lime" onClick={() => file.current?.click()} busy={busy}><Upload size={16} />Import files</Button>
+      <div className="row wrap">
+        <Button onClick={() => showRemoved(true)}><Trash2 size={16} />Trash ({removed.length})</Button>
+        <Button tone="lime" onClick={() => file.current?.click()} busy={busy}><Upload size={16} />Import files</Button>
+      </div>
+      {showTrash && <TrashDialog close={() => showRemoved(false)} onRestore={reset}/>}
     </div>
     {query.get('import') === 'colab' && <button type="button" className="note row wrap" onClick={() => file.current?.click()}>
       <Upload size={18} /><strong>Choose your Colab result</strong>
       <span className="small">Import a downloaded image or clip up to 100 MB.</span>
     </button>}
     <div className="row wrap library-tools">
-      <Segments label="Show" value={show} options={filters} onChange={setShow} />
+      <Segments label="Show" value={show} options={filters} onChange={v => { select([]); setShow(v); }} />
       <span className="grow" />
-      <SearchBox value={find} onChange={setFind} label="Search your work" />
+      {!!collections.length && <select className="input" aria-label="Filter collection" value={current} onChange={e => { select([]); filter(e.target.value); }}>
+        <option value="">All collections</option>
+        {collections.map(name => <option key={name} value={name}>{name}</option>)}
+      </select>}
+      <SearchBox value={find} onChange={v => { select([]); setFind(v); }} label="Search your work" />
       <Pick label="Sort" value={sort} values={['Newest', 'Oldest', 'Name']} onChange={setSort} />
     </div>
     {!list.length && (!all.length ? <button type="button" className="library-empty" onClick={() => file.current?.click()} disabled={busy}>
@@ -123,7 +146,7 @@ export default function Library({ query }: PageProps) {
       })}</div>
       {list.length > count && <Button onClick={() => setCount(count + 60)}>Show more</Button>}
     </>}
-    {!!items.length && <Selection items={items} clear={() => select([])} />}
+    {!!items.length && <Selection items={items} clear={() => select([])} collections={collections} />}
     <Viewer id={view ?? detail} onClose={() => { inspect(undefined); opened.set(undefined); }} />
   </div>;
 }

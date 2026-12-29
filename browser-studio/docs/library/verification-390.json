@@ -1,0 +1,25 @@
+{
+  "imported": [
+    "jpg",
+    "jpg",
+    "mp4",
+    "wav"
+  ],
+  "compared": 2,
+  "slider": 51,
+  "restored": 3,
+  "permanentDeletions": 1,
+  "preservedMetadata": [
+    "prompt",
+    "title",
+    "description",
+    "collection",
+    "favourite"
+  ],
+  "unchangedDownloads": 3,
+  "revision": {
+    "from": "image-editing",
+    "parentCount": 1,
+    "pngBytes": 745024
+  }
+}

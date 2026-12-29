@@ -39,7 +39,7 @@ export function SequenceDialog({ items, close }: { items: Creation[]; close: () 
       <ol className="sequence-items">{order.map((c, i) => <li className="row" key={c.id}>
         <span className="small dim">{i + 1}</span>
         <div className="sequence-thumb"><Media creation={c} /></div>
-        <span className="grow cut">{c.prompt || c.modelName}<small>{c.kind}</small></span>
+        <span className="grow cut">{c.title || c.prompt || c.modelName}<small>{c.kind}</small></span>
         <IconButton label={`Move item ${i + 1} earlier`} disabled={!i || busy} onClick={() => move(i, -1)}><ArrowUp size={16} /></IconButton>
         <IconButton label={`Move item ${i + 1} later`} disabled={i === order.length - 1 || busy} onClick={() => move(i, 1)}><ArrowDown size={16} /></IconButton>
       </li>)}</ol>

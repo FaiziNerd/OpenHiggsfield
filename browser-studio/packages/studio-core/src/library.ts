@@ -1,6 +1,6 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, Project } from '@openhiggsfield/contracts';
-import { erase, readAll, readOne, write, type Table } from './database.ts';
+import { erase, purgeTrashed, readAll, readOne, updateSelection, write, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
 
 /** A saved list that the screen can follow. */
@@ -18,6 +18,51 @@ function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => nu
 export const trouble = live('');
 const newest = (a: { createdAt: number }, b: { createdAt: number }) => b.createdAt - a.createdAt; const latest = (a: { updatedAt: number }, b: { updatedAt: number }) => b.updatedAt - a.updatedAt;
 export const creations = shelf<Creation>('creations', newest);
+export type Trashed = Creation & {deletedAt:number};
+export const trash=shelf<Trashed>('trash',(a,b)=>b.deletedAt-a.deletedAt);
+export function sourceIds(...assets:(string|undefined)[]) {
+  const records=creations.items.get();
+  return [...new Set(assets.flatMap(assetId=>{
+    if(!assetId)return [];
+    const source=records.find(c=>c.assetId===assetId);
+    return source?[source.id]:[];
+  }))];
+}
+export async function moveToTrash(ids:string[]) {
+  const deletedAt=Date.now();
+  const moved=await updateSelection<Creation,Trashed>(ids,'creations','trash',row=>{
+    if(row.status!=='done')throw Error('Only finished files can be moved to Trash.');
+    return {...row,deletedAt};
+  });
+  creations.items.set(items=>items.filter(item=>!ids.includes(item.id)));
+  trash.items.set(items=>[...moved,...items.filter(item=>!ids.includes(item.id))]);
+}
+export async function restoreFiles(ids:string[]) {
+  const moved=await updateSelection<Trashed,Creation>(ids,'trash','creations',({deletedAt:_removed,...item})=>item);
+  trash.items.set(items=>items.filter(item=>!ids.includes(item.id)));
+  creations.items.set(items=>[...moved,...items.filter(item=>!ids.includes(item.id))].sort(newest));
+}
+export async function deleteForever(id:string) {
+  const freed=await purgeTrashed(id);
+  trash.items.set(items=>items.filter(item=>item.id!==id));
+  if(freed){
+    const url=links.get(freed);
+    if(url)URL.revokeObjectURL(url);
+    links.delete(freed);
+    known.delete(freed);
+  }
+}
+export async function annotateFiles(ids:string[],changes:Pick<Creation,'title'|'description'|'collection'|'favourite'>){
+  const saved=await updateSelection<Creation,Creation>(ids,'creations','creations',row=>({
+    ...row,
+    ...(changes.title!==undefined&&ids.length===1&&{title:changes.title.trim().slice(0,140)}),
+    ...(changes.description!==undefined&&ids.length===1&&{description:changes.description.trim().slice(0,2000)}),
+    ...(changes.collection!==undefined&&{collection:changes.collection.trim().slice(0,80)}),
+    ...(changes.favourite!==undefined&&{favourite:changes.favourite}),
+  }));
+  const revised=new Map(saved.map(c=>[c.id,c]));
+  creations.items.set(items=>items.map(item=>revised.get(item.id)??item));
+}
 export const elements = shelf<Element>('elements', newest);
 export const boards = shelf<Board>('boards', newest);
 export const projects = shelf<Project>('projects', latest);
@@ -54,4 +99,4 @@ export async function addCreation(blob: Blob, about: Pick<Creation, 'kind' | 'pr
 }
 export async function removeCreation(id: string) { const item = creations.find(id); await creations.remove(id); if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId); }
 /** True while a project, element, board, edit or canvas still shows the file. */
-export function inUse(assetId: string) { return [projects, elements, boards, edits, flows, creations].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }
+export function inUse(assetId: string) { return [projects, elements, boards, edits, flows, creations, trash].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }

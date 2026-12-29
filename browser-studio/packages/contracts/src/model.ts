@@ -33,7 +33,7 @@ export interface ModelSpec {
   partial?: boolean;
 }
 
-export interface MediaInput { blob: Blob; name?: string }
+export interface MediaInput { blob: Blob; name?: string; /** Local lineage, removed before provider submission. */ assetId?: string }
 
 export interface GenerateRequest {
   model: ModelSpec;

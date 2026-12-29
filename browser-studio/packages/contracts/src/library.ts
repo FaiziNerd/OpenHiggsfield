@@ -18,6 +18,11 @@ export interface Creation {
   handle?: JobHandle;
   assetId?: string;
   favourite?: boolean;
+  /** Private Library annotations. They never replace the original generation prompt. */
+  title?: string;
+  collection?: string;
+  description?: string;
+  sourceIds?: string[];
   aspect?: string;
   seed?: number;
   resolution?: string;

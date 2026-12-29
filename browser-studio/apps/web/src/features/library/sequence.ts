@@ -19,7 +19,7 @@ export async function assemble(items: Creation[], options: Sequence) {
   let soundEnd = 0;
   for (const item of items) {
     const { assetId, kind } = item;
-    const name = item.prompt.slice(0, 60) || item.modelName;
+    const name = (item.title || item.prompt).slice(0, 60) || item.modelName;
     const blob = await asset(assetId);
     if (!assetId || !blob || item.status !== 'done') throw new Error(`${name} is unavailable. Remove it and try again.`);
     const full = kind === 'image' ? 60 : await lengthOfMedia(blob, kind);

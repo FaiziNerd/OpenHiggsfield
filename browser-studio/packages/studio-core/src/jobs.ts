@@ -1,6 +1,6 @@
 /** Runs generations and keeps their results. A job that was accepted is written down first, so closing the page does not lose it. */
 import { PlainError, type Creation, type GenerateRequest, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { addCreation, creations, keep } from './library.ts';
+import { addCreation, creations, keep, sourceIds } from './library.ts';
 import { newId } from './store.ts';
 
 const running = new Map<string, AbortController>();
@@ -29,7 +29,20 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
 }
 /** Starts one generation. The returned promise ends when it is finished or failed; it never throws. */
 export async function generate(request: GenerateRequest, provider: Provider, context: ProviderContext, from: string, id = newId('made')): Promise<Creation> {
+  // Keep lineage in this browser. Strip the local IDs from every media slot.
+  const assets: string[] = [];
+  const clean = ({ assetId, ...media }: NonNullable<GenerateRequest['start']>) => {
+    if (assetId) assets.push(assetId);
+    return media;
+  };
+  const submission = { ...request };
+  for (const slot of ['start', 'end', 'video', 'audio'] as const) {
+    if (request[slot]) submission[slot] = clean(request[slot]);
+  }
+  if (request.references) submission.references = request.references.map(clean);
+  const parents = sourceIds(...assets);
   const creation: Creation = {
+    ...(parents.length ? { sourceIds: parents } : {}),
     id, kind: request.model.output, status: 'waiting', prompt: request.prompt, provider: provider.id,
     model: request.model.id, modelName: request.model.name, from, createdAt: Date.now(),
     ...(request.aspect ? { aspect: request.aspect } : {}),
@@ -38,7 +51,7 @@ export async function generate(request: GenerateRequest, provider: Provider, con
     ...(request.duration ? { duration: request.duration } : {}),
     ...(request.voice ? { voice: request.voice } : {}),
   };
-  await creations.save(creation).catch(() => {}); return follow(creation, provider, context, (c) => provider.generate(request, c));
+  await creations.save(creation).catch(() => {}); return follow(creation, provider, context, (c) => provider.generate(submission, c));
 }
 /** Collects a job from an earlier visit. */
 export async function resume(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {

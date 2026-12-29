@@ -1,6 +1,6 @@
 import type { MixSettings } from '@openhiggsfield/on-device';
 import { dub } from '@openhiggsfield/providers';
-import { addCreation } from '@openhiggsfield/studio-core';
+import { addCreation, sourceIds } from '@openhiggsfield/studio-core';
 import { Button, Field, Range, Segments } from '@openhiggsfield/ui';
 import { useRef, useState } from 'react';
 import { MediaSlot } from '../../kit/media-pick.tsx';
@@ -58,7 +58,7 @@ export function Translate({ effects = false }: { effects?: boolean }) {
       const { convert } = await import('../../kit/convert.ts');
       const file = await convert(clip.blob, 'dub', task.signal, tell, audio, effects ? settings : undefined);
       task.signal.throwIfAborted();
-      await addCreation(file, { kind: 'video', from: effects ? 'audio/sound' : 'audio/translate',
+      await addCreation(file, { kind: 'video', sourceIds: sourceIds(clip.assetId, local ? recording?.assetId : undefined), from: effects ? 'audio/sound' : 'audio/translate',
         modelName: effects ? 'Browser sound mix' : local ? 'Browser voiceover' : 'ElevenLabs Dubbing',
         prompt: clip.name + ' · ' + (local ? recording!.name : target) });
       tell('Saved to your video library.');
