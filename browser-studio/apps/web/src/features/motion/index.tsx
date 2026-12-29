@@ -11,7 +11,6 @@ import { MoveGrid } from '../../kit/move-pick.tsx';
 import { Results, useMade } from '../../kit/results.tsx';
 import { ratioOf } from '../../kit/local.ts';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
-import { sceneFor, scenePicture } from '@openhiggsfield/scenes';
 import Transfer from './transfer.tsx';
 import { applyMove, readCamera, saveCamera, start, withPhoto, type CameraDraft } from './draft.ts';
 import './motion.css';
@@ -19,7 +18,10 @@ import './motion.css';
 type Kit = typeof import('@openhiggsfield/on-device');
 type Operation = { at?: number; words: string };
 async function example() {
-  const blob = await scenePicture({ ...sceneFor('Old car on a road'), world:'temple', mood:'golden', seed:.7 });
+  // A long corridor shows the depth in every move.
+  const response = await fetch('./reel/world-tunnel.jpg');
+  if (!response.ok) throw Error('The example picture is missing.');
+  const blob = await response.blob();
   return { blob, name:'Example picture' };
 }
 

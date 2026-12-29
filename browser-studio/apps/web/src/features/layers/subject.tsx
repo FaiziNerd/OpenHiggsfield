@@ -33,7 +33,7 @@ export function SubjectLanding({pick,opening}:{pick:(file?:Media)=>void;opening:
         <h1>Transparent<br/>backgrounds</h1>
         <p>Keep the subject and clear the space around it. Your picture stays on this device.</p>
       </div>
-      <Compare before={<img src="./reel/product-shot.jpg" alt="Orange bottle in the studio"/>}
+      <Compare before={<img src="./reel/product-shot.jpg" alt="Blue steel flask on a limestone table"/>}
         after={<div className="checker"><img src={cutout} alt="Bottle cut out with U²-NetP"/></div>}/>
       {opening ? <p>Opening picture…</p> :
         <MediaSlot label="Remove the background" accept="image" value={undefined} onChange={pick} title="Choose a picture"/>}

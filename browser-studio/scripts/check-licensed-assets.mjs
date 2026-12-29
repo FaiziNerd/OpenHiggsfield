@@ -21,7 +21,7 @@ const wasm = files.filter(f=>f.endsWith('.wasm'));
 assert.equal(wasm.length,1);
 assert.deepEqual(await readFile(join(built,wasm[0])),await readFile(join(root,'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm')));
 const manifest = JSON.parse(await readFile(join(root,'docs/preview-media.json'),'utf8'));
-// The comparison tool also ships one transparent derivative of our own product render.
+// The comparison tool also ships one transparent derivative of our own product picture.
 // Check both copies, the original input, the model manifest and the recorded output digest.
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = JSON.parse(await readFile(join(root,'docs/local-runs/cutout.json'),'utf8'));
@@ -33,7 +33,7 @@ assert.equal(report.file,'apps/web/public/'+cutout);
 assert.equal(report.model,'U²-NetP');
 assert.equal(report.licence,'Apache-2.0');
 assert.equal(report.weights,'309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8');
-assert.equal(report.sha256,'37f7c8b57a1e62f65d4aeda48c1aa4fe44b07148e78c512b05c26820db2c0605');
+assert.equal(report.sha256,'5512b373c1f8a2601e9eccd32434c15ef7c12dffd42b036fa531cec524cd5f09');
 assert.equal(report.networkRequests,0);
 assert.equal(report.reopened,true);
 assert.equal(report.backend,'wasm');
@@ -43,7 +43,7 @@ assert.ok(subject.includes(report.weights));
 assert.match(credits,/U²-NetP, by [^\n]+\nApache-2\.0\nhttps:\/\/huggingface\.co\/nfa04\/u2netp-onnx\/tree\//);
 assert.ok(credits.includes('https://huggingface.co/nfa04/u2netp-onnx/tree/'+revision));
 assert.ok(credits.includes('https://github.com/danielgatis/rembg'));
-assert.equal(manifest.find(item=>item.path===input)?.sha256,'caa6ecd38352de9f4abcf53aef05ce7248dba8ee74e9c49aa68773c541633300');
+assert.equal(manifest.find(item=>item.path===input)?.sha256,'08662093f10f10ea21812ed9d462ce112ee289c68c17c12169a5039648f31150');
 for (const item of [...manifest,{path:cutout,bytes:report.bytes,sha256:report.sha256}]) {
   const content = await readFile(join(built,item.path));
   assert.equal(content.length,item.bytes,item.path);

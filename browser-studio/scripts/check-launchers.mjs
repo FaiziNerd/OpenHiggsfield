@@ -91,7 +91,7 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       assert.equal((await rect(track))[0],x);
     }
     if(!video) {
-      const choice=button('Small gold watch resting across a red glove');
+      const choice=button('Hand holding a glass perfume bottle against the low sun');
       await choice.click();
       assert.equal(await choice.getAttribute('aria-pressed'),'true');
     }

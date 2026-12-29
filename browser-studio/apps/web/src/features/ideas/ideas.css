@@ -3,7 +3,7 @@
   isolation:isolate;position:relative;min-height:100svh;margin-top:-52px;
   padding:clamp(64px,calc(var(--idea-top) + 50svh - 450px),calc(var(--idea-top) + 120px)) 0 84px;
 }
-.ideas-intro>.ideas-scene {position:absolute;inset:0;z-index:-2;filter:hue-rotate(var(--shift));width:100%;height:100%;background:#203142}
+.ideas-intro>.ideas-scene {position:absolute;inset:0;z-index:-2;width:100%;height:100%;background:#203142}
 .ideas-intro:after {position:absolute;content:"";inset:0;z-index:-1;background:radial-gradient(ellipse,#0c0e16bc,#0c0d1459),linear-gradient(transparent 64%,#0e1014)}
 .ideas-intro>h1 {--tw:min(calc(100% - 32px),var(--idea-tx));display:grid;align-items:center;width:var(--tw);min-height:var(--idea-title);font-size:var(--idea-font);line-height:var(--idea-leading);letter-spacing:-.05em;font-weight:550;margin:0 0 0 calc((100% - var(--tw))*var(--idea-origin));text-wrap:balance;text-align:center}
 .ideas-intro>p {width:min(680px,100% - 40px);margin:8px auto 0;min-height:var(--idea-description);display:grid;align-items:center;font-size:18px;line-height:24px;text-align:center;text-wrap:pretty}

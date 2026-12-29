@@ -25,20 +25,20 @@ export const shots = [
   ['Cut to sound','Arrange your takes, place the voiceover and trim the shot to the end of the sentence.','soundscape','editor']
 ] as const;
 export const cases = [
-  ['Product photography','product-shot','A green glass perfume bottle on a sunlit ledge'],
-  ['Social posts','sticker','An orange cat asleep inside a blue coffee cup'],
-  ['Cover art','cover','A violet archway over a moonlit black lake'],
-  ['Storyboards','storyboard-sheet','Two cyclists cross an empty bridge in heavy fog'],
-  ['Packaging','packshots','A scarlet tea tin with a white crane emblem'],
-  ['Interiors','interior','A curved oak chair beside a tall paper lantern']
+  ['Product photography','product-shot','A blue steel flask on pale limestone in a splash of water'],
+  ['Social posts','sticker','A thumb peels a fox sticker off a scratched aluminium suitcase'],
+  ['Cover art','cover','A man in a white suit floats in a pool full of oranges'],
+  ['Storyboards','storyboard-sheet','Eight pencil frames of a rooftop chase pinned to a desk'],
+  ['Packaging','packshots','Six juice bottles throw coloured shadows on limestone steps'],
+  ['Interiors','interior','A green velvet reading nook in an old railway carriage']
 ] as const;
 export const movieCases = [
-  ['Independent film','night-crossing','A cyclist crosses the rainlit street as the camera pulls back'],
-  ['Advertising','product-spin','A bottle turns slowly against an amber background'],
-  ['Short videos','game-intro','A small robot waves as the lift doors close'],
-  ['Product demos','unbox','A box opens and a green glass bottle rises'],
-  ['Animation','violet-gate','A violet arch glows as paper birds fly through it'],
-  ['Travel films','amber-dunes','The camera rises above a dune to reveal the sea']
+  ['Independent film','night-crossing','A night bus drives through the shallow sea as the camera pulls back'],
+  ['Advertising','product-spin','A bentwood chair spins on a turntable in a black studio'],
+  ['Short videos','game-intro','A knight steers a small boat through a flooded cathedral'],
+  ['Product demos','unbox','A parcel opens and an alpine meadow grows out of it'],
+  ['Animation','violet-gate','A round violet gate opens in the snow and warm light spills out'],
+  ['Travel films','amber-dunes','The camera follows two hikers along the edge of a huge dune']
 ] as const;
 export const questions = [
   ['Where do my results go?', 'Open Library in this browser. Download finished media before clearing site data or changing browsers.'],
@@ -56,39 +56,39 @@ export const questions = [
 // Every short example works with the browser model's 12-word limit.
 export const variations = {
   'product-shot':[
-    ['in-hand','Small gold watch resting across a red glove'],
-    ['pour','Citrus soda pouring into a frosted glass'],
-    ['product-spin','Pair of enamel rings on a marble pedestal'],
-    ['unbox','Blue camera emerging from an open paper box']
+    ['in-hand','Hand holding a glass perfume bottle against the low sun'],
+    ['pour','Golden olive oil folding like silk ribbon on a white plate'],
+    ['product-spin','Bentwood chair spinning on a turntable, multiple exposure'],
+    ['unbox','Alpine meadow growing out of an open cardboard parcel']
   ],
   sticker:[
-    ['emoji','Small yellow robot holding a letter'],
-    ['voxel','Tiny square purple sheep wearing red boots'],
-    ['miniature','Pine tree growing in a white coffee cup'],
-    ['comic','Pink cloud raining tiny yellow stars']
+    ['emoji','Plasticine girl in a yellow rain hat, laughing'],
+    ['voxel','Sperm whale and diver built from small wooden cubes'],
+    ['miniature','Tiny fishing village inside an open sardine tin'],
+    ['comic','Cut-paper fox carrying a lantern across a rope bridge']
   ],
   cover:[
-    ['night-crossing','Dark alley glowing with blue paper lanterns'],
-    ['after-hours','Teal roadster reflected in a midnight puddle'],
-    ['amber-dunes','Solitary traveller under two amber suns'],
-    ['soundscape','White headphones floating over concentric rings']
+    ['night-crossing','Double-decker bus driving through the shallow sea at night'],
+    ['after-hours','Mint green coupe at a seaside petrol station after midnight'],
+    ['amber-dunes','Two hikers on the sharp ridge of an orange dune'],
+    ['soundscape','Cellist playing alone on a cracked frozen lake']
   ],
   'storyboard-sheet':[
-    ['start-end','A courier pushes open a heavy wooden door'],
-    ['video-scene','A red balloon escapes above the rooftops'],
-    ['nine-angles','A blue satellite drifting past a cratered moon'],
-    ['new-angle','Low angle view of a hovering orange bus']
+    ['start-end','One diver shown nine times from tower to water'],
+    ['video-scene','Man carries a cello case across a jungle rope bridge'],
+    ['nine-angles','Racing driver in an orange helmet from nine angles'],
+    ['new-angle','Dancer in an orange skirt seen through a glass floor']
   ],
   packshots:[
-    ['billboard','Two-tone poster for a summer lemonade stand'],
-    ['trading-card','Playing card featuring a silver owl'],
-    ['poster','Green paper sleeve around a ceramic mug'],
-    ['figurine','Tiny violet figurine in a clear gift box']
+    ['billboard','Painted swimmer on a wall with real water pouring out'],
+    ['trading-card','Foil trading card of a tree frog doing judo'],
+    ['poster','Coral paper lantern printed on a deep navy sheet'],
+    ['figurine','Painted figurine of a girl riding a giant snail']
   ],
   interior:[
-    ['relight','Wide circular window catching the last orange sunlight'],
-    ['sketch','Ink sketch of an arched library doorway'],
-    ['studio-arc','Red cylindrical plinth on a dark stage'],
-    ['seamless','Repeating pattern of yellow stars on a navy rug']
+    ['relight','Fisherman lit half by blue window, half by an orange flame'],
+    ['sketch','Grey heron stepping out of its own ink drawing'],
+    ['studio-arc','Red enamel kettle on red discs, water arc in the air'],
+    ['seamless','Block-printed toucans, figs and tigers in indigo and red']
   ]
 } as const;

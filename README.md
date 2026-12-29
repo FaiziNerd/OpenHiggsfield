@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/studio-dark.webp">
-    <img src="docs/brand/studio-light.webp" width="100%" alt="OpenHiggsfield">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/hero.jpg">
+    <img src="docs/brand/hero.webp" width="100%" alt="OpenHiggsfield. A night film shoot in the desert: a whole motel room hangs from a crane with water pouring from its floor while a small crew films it.">
   </picture>
 </h1>
 
@@ -18,17 +18,23 @@
   <strong><a href="https://imagine-art.github.io/OpenHiggsfield/">Open the studio</a> &nbsp; · &nbsp; <a href="https://github.com/imagine-art/OpenHiggsfield/releases/latest">Download</a> &nbsp; · &nbsp; <a href="docs/">Docs</a></strong>
 </p>
 
-[![Editing Room with a sample car clip and controls for colour, focus and camera motion](docs/screens/preview/editing-room-tool-moments-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments)
+[![Editing Room with a mint green car at a petrol station and controls for colour, focus and camera motion](docs/screens/preview/editing-room-tool-moments-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments)
 
 ## What you can make
 
-| [![Film references in Cinema Studio](docs/screens/preview/cinema-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/cinema) | [![Camera path and strength controls beside a still](docs/screens/preview/motion-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion) |
+| [![Film references in Cinema Studio](docs/screens/preview/cinema-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/cinema) | [![White horses gallop through a hotel corridor, with camera move and strength controls beside them](docs/screens/preview/motion-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion) |
 | --- | --- |
 | [**Short films**](https://imagine-art.github.io/OpenHiggsfield/#/cinema) · Plan a scene shot by shot. | [**Moving photos**](https://imagine-art.github.io/OpenHiggsfield/#/motion) · Add a slow push into a still. |
 | [![A portrait crop over a wide video frame](docs/screens/preview/reframe-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/reframe) | [![Title and animation controls in Motion Design](docs/screens/preview/motion-design-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) |
 | [**Vertical clips**](https://imagine-art.github.io/OpenHiggsfield/#/reframe) · Crop a wide shot for a phone. | [**Animated titles**](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) · Make a title or logo move. |
 
 [Try an editable project](examples/README.md) or [browse the desktop and phone screens](https://imagine-art.github.io/OpenHiggsfield/screen-guide/).
+
+## Made with ImagineArt
+
+![Picture wall with a double-decker bus driving through the sea, white horses in a hotel corridor, a knight in a boat inside a flooded cathedral, a man floating among oranges, a dinner party on the ceiling, a round violet gate in the snow, a lighthouse in a storm, a coat made of red umbrellas, an astronaut watering a sunflower, a dancer in gold silk under water, a heron stepping out of a drawing and a stag beside a chandelier](docs/brand/gallery.webp)
+
+We made these pictures with [ImagineArt](https://www.imagine.art/) from our own prompts, and the clips with Happy Wan. They are the covers and samples in the browser studio. [Read every prompt](browser-studio/docs/preview-media.json).
 
 ## What runs where
 

@@ -12,9 +12,9 @@ function Art({id}:{id:string}) {
   return <img src={'./reel/'+id+'.jpg'} alt="" loading="lazy"/>;
 }
 const steps = [
-  ['Describe a subject','Begin with a clear silhouette, one action and a place.','after-hours','A teal roadster speeds past on a wet evening street'],
-  ['Choose the model','Check its inputs, frame size and controls before you start.','violet-gate','An ancient violet gate glows between tall columns at dusk'],
-  ['Review the result','Compare your takes and download a copy from Library.','amber-dunes','Wide view of red dunes under a pale amber sky']
+  ['Describe a subject','Begin with a clear silhouette, one action and a place.','after-hours','A mint green coupe under the lights of a seaside petrol station, its driver asleep on the bonnet'],
+  ['Choose the model','Check its inputs, frame size and controls before you start.','violet-gate','A woman and a white fox wait in the snow before a huge round violet gate'],
+  ['Review the result','Compare your takes and download a copy from Library.','amber-dunes','Two small hikers cross the sharp ridge of an orange dune']
 ] as const;
 
 function VideoTools(){

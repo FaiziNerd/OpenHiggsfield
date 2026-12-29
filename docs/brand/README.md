@@ -6,7 +6,6 @@
 | :--- | :--- |
 | `mark.svg` / `mark.png` | Square app icon (`256×256` SVG / `512×512` PNG) |
 | `logo-on-light.svg` / `logo-on-dark.svg` | Outlined dual-theme wordmarks |
-| `studio-light.webp` / `studio-dark.webp` | README banners made from Home, Image Editing and Camera Moves |
-| `hero-banner.webp` | Full-bleed cinema README hero |
-| `storyboard.webp` | Multi-shot visual storyboard |
+| `hero.webp` / `hero.jpg` | Animated README header, and the still for people who turn motion off |
+| `gallery.webp` | Picture wall for the README, 1800 px wide |
 | `social-preview.png` | `1280×640` GitHub Social Preview |
