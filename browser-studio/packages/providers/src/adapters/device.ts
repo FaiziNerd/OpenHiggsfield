@@ -15,6 +15,7 @@ export interface Device {
 export interface VideoChoice {
   model: string; name: string; license: string; gb: number;
   installed: boolean; ready: boolean; canInstall: boolean; reason?: string;
+  variant?: 'standard' | 'compact';
 }
 export const wan: ModelSpec = {
   id: 'wan-t2v', provider: 'device', name: 'Wan 2.1 VACE 1.3B', maker: 'Wan', output: 'video',
@@ -25,8 +26,10 @@ export const wan: ModelSpec = {
   extras: [], slots: { references: { key: 'images', accept: 'image', max: 1, list: true, required: false } }
 };
 export const isWan = (video?: VideoChoice): video is VideoChoice =>
-  !!video && video.model === wan.id && video.name === wan.name && video.license === 'Apache-2.0' &&
-  Number.isFinite(video.gb) && video.gb > 0;
+  !!video && video.model === wan.id && video.license === 'Apache-2.0' &&
+  Number.isFinite(video.gb) && video.gb > 0 &&
+  (video.variant === 'compact' ? video.name === wan.name + ' · Compact'
+    : (!video.variant || video.variant === 'standard') && video.name === wan.name);
 
 export const turbo = 'Z-Image Turbo';
 export const isTurbo = (choice?: DeviceChoice | null) =>
@@ -104,7 +107,9 @@ export function deviceModels(s: Device): ModelSpec[] {
     ...(name===turbo && {resolution:{ key:'quality', values:['draft','full'], initial:'draft', labels:{ draft:'Draft', full:'Full' } }}),
     extras: [], slots: { references: { key: 'image', accept: 'image', max: 1, list: false, required: false } }
   }));
-  if (isWan(s.video) && s.video.ready && s.video.installed && s.comfy && !s.installing) images.push(wan);
+  if (isWan(s.video) && s.video.ready && s.video.installed && s.comfy && !s.installing) {
+    images.push({ ...wan, name: s.video.name });
+  }
   return images;
 }
 

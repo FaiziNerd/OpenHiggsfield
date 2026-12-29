@@ -1,0 +1,32 @@
+{
+  "fixture": "apps/web/public/reel/after-hours.mp4",
+  "name": "Wan 2.1 VACE 1.3B",
+  "request": {
+    "action": "submit",
+    "model": "wan-t2v",
+    "prompt": "A single bright yellow sailboat glides across a deep blue lake. Ripples trail behind the boat, sunlight sparkles on the water, steady wide shot.",
+    "seed": 137,
+    "ratio": "16:9",
+    "seconds": 3
+  },
+  "replies": [
+    "pending",
+    "completed"
+  ],
+  "unchangedDownloads": 2,
+  "decodedFixture": {
+    "width": 640,
+    "height": 360,
+    "frames": 96,
+    "duration": 4,
+    "codec": "avc1.64001e",
+    "audioTracks": 0
+  },
+  "measurements": {
+    "width": 640,
+    "height": 360,
+    "duration": 4,
+    "tones": 539,
+    "maxChange": 17.652134773662553
+  }
+}

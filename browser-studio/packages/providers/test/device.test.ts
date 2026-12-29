@@ -51,6 +51,13 @@ const clip = {
   model: 'wan-t2v', name: 'Wan 2.1 VACE 1.3B', license: 'Apache-2.0', installed: true, ready: true, canInstall: false, gb: 11
 };
 const video = deviceModels({ ...status, models: [], video: clip })[0]!;
+it('preserves the verified compact name and rejects inconsistent video packs', () => {
+  const compact = { ...clip, variant: 'compact' as const, name: clip.name + ' · Compact', gb: 4.5 };
+  expect(deviceModels({ ...status, models: [], video: compact })[0]?.name).toBe(compact.name);
+  for (const patch of [{ variant: 'standard' as const }, { name: clip.name }, { license: 'Restricted' }]) {
+    expect(deviceModels({ ...status, models: [], video: { ...compact, ...patch } })).toEqual([]);
+  }
+});
 const adapter = providerById('device')!;
 const mp4 = 'data:video/mp4;base64,' + btoa('\x00\x00\x00\x10ftypisom');
 const sendClip = { model: video, prompt: 'A blue kite drifting over a field', duration: '4', aspect: '9:16', seed: 42 };

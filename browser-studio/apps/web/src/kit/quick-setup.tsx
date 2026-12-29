@@ -156,7 +156,7 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     </div>}
     {canFilm && film && <div className="starter-help">
       <h2>{film.name}</h2>
-      <p>Make a silent clip of 3 to 5 seconds. The {film.gb} GB download stays on this computer. <a href="https://huggingface.co/Comfy-Org/Wan-2.1" target="_blank" rel="noreferrer"><u>Apache-2.0 license</u></a></p>
+      <p>Make a silent clip of 3 to 5 seconds. The {film.gb} GB download stays on this computer. <a href={film.variant === 'compact' ? 'https://huggingface.co/samuelchristlie/Wan2.1-VACE-1.3B-GGUF' : 'https://huggingface.co/Comfy-Org/Wan-2.1'} target="_blank" rel="noreferrer"><u>Apache-2.0 license</u></a></p>
       <Button tone="lime" busy={busy} onClick={() => void install(true)}><Download size={16} />{status?.error ? 'Retry video download' : 'Download video model'}</Button>
     </div>}
     {goal?.id === 'z-image' && (error || (found && noMatch && !status?.installing)) &&

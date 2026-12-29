@@ -93,10 +93,11 @@ export async function begin() {
   await Promise.all(Object.entries(sources.get()).filter(([, s]) => s.on).map(([id]) => refresh(id).catch((e) => toast(`${providerById(id)?.name}: ${(e as Error).message}`, { bad: true }))));
   if (launcher) {
     const { token, origin } = launcher;
-    const reopenClip = creations.items.get().some(c => c.provider === 'device' && c.kind === 'video' && c.handle);
-    const pairing = inspectDevice(token, origin, AbortSignal.timeout(12000), reopenClip || /video|canvas/.test(location.hash))
+    // Reuse settings must find the video model after a fresh visit to Library.
+    const clips = creations.items.get().filter(c => c.provider === 'device' && c.kind === 'video');
+    const pairing = inspectDevice(token, origin, AbortSignal.timeout(12000), clips.length > 0 || /video|canvas/.test(location.hash))
       .then(status => applyDeviceStatus(token, status, origin)).catch(() => {});
-    if (reopenClip) await pairing;
+    if (clips.some(c => c.handle)) await pairing;
   }
   for (const c of creations.items.get()) if ((c.status === 'waiting' || c.status === 'running') && !isRunning(c.id) && (isOn(c.provider) || !c.handle)) { const p = providerById(c.provider); if (p) void resume(c, p, contextOf(p.id)); }
 }
