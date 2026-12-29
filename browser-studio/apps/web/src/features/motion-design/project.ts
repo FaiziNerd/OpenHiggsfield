@@ -1,4 +1,5 @@
-import { createStore, del, get, set, update, values } from 'idb-keyval';
+import { createStore, del, set, update, values } from 'idb-keyval';
+import { sharedDraft } from '../../kit/shared-draft.ts';
 import { bars, first, stack, type Design } from './paint.ts';
 
 export interface Scene extends Design { id: string; mark?: { blob: Blob; name: string } }
@@ -40,8 +41,7 @@ export function locate(p: Composition, at: number) {
 // of each source logo, independent of the library and subsequent edits.
 let storage: ReturnType<typeof createStore> | undefined;
 const store = () => storage ??= createStore('openhiggsfield-motion', 'designs');
-export const draft = () => get<Composition>('draft', store());
-export const saveDraft = (p: Composition) => set('draft', p, store());
+export const designDraft = () => sharedDraft<Composition>(store, 'openhiggsfield-motion', 'draft');
 export async function keepVersion(input: Omit<Version,'number'>): Promise<Version> {
   let number = 0;
   await update<{ seq: number }>('sequence', old => ({ seq: number = (old?.seq ?? 0) + 1 }), store());
