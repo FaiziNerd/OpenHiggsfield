@@ -15,12 +15,22 @@ On a first visit the studio offers two choices. To return to them later, open **
 - **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. In Image, open **Size** to switch from Draft to Full. A full square is 768 × 768. [Other shapes and sizes](browser-studio/docs/studio-tools.md#native-image-size). **Make speech** opens Kokoro in Audio. The first speech job needs up to 124 MB.
 - **Make pixel art** opens Mini Pixel Art in Image. Describe one object in up to 12 English words, then choose **Generate**. The first use needs up to 50 MB. This model draws a 16 × 16 PNG. The viewer enlarges the preview and preserves the original pixels in the download. See the [actual result](browser-studio/docs/local-runs/sprite.jpg), [PNG](browser-studio/docs/local-runs/sprite.png) and [run details](browser-studio/docs/local-runs/sprite.json).
 - **Choose a model** shows which supported local models are ready. The check reads the installed tools and files without generating.
+- **Choose a model → Use a provider** opens the [private launcher instructions](#use-a-provider-for-one-image). Opening an image model does not send a prompt.
 - **Use browser tools** opens local editors for photos, video, motion and storyboards. **Use the cloud** opens a separate Google Colab notebook for review. Availability and charges depend on your account.
 - **Advanced** contains pairing, server settings, provider keys and workflow checks. Restricted SDXL and SD 1.5 downloads remain manual and require a separate license review.
 
 ![Two choices for getting started on a phone](browser-studio/docs/setup/first-start-390.jpg)
 
 For local model generation, [download the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it and open **Start OpenHiggsfield**. Choose an image or video task. If prompted, choose **Start ComfyUI Desktop** and wait while the studio checks for models. If the separate app is missing, [install ComfyUI Desktop](https://www.comfy.org/download), complete its setup and restart the studio launcher. For a manual installation, open ComfyUI yourself and choose **Check again**. The launcher connects automatically on this computer. No model weights ship in the launcher. Check the download size and licence before approving a model. See the [launcher guide](runtime/README.md) for requirements and troubleshooting.
+
+## Use a provider for one image
+
+1. [Get the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest) and unzip it. Open **Start with provider**. The filename is `Start with provider.command` on macOS, `Start with provider.cmd` on Windows or `Start with provider.sh` on Linux.
+2. Select fal, Replicate or ImagineArt with the arrow keys and press Enter. Paste your own API key into the private launcher prompt. Keep that window open for this session. The browser receives only the service name and local connection details.
+3. In the tab that opens, select **Choose a model → Use a provider**. Review the service and select **Open Image**. The launcher supports FLUX.1 Schnell through fal or Replicate, and ImagineArt 1.5 through ImagineArt. These shortcuts accept text only.
+4. Check the provider’s current pricing and your account limits. Write your prompt, select **Generate** and review the prompt and service before you confirm. Each approved request asks for one image and may incur a charge. If a request fails, check the provider history before trying again.
+
+Close the launcher to end the session. Reopen **Start with provider** to switch services. Advanced setup remains available for separate connections.
 
 ## Give a storyboard sound
 

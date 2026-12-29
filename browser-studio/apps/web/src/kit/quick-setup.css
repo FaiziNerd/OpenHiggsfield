@@ -28,6 +28,9 @@
 .starter-models button:disabled {color:#b2b2b5;cursor:default}
 .starter-models button>span+span {flex-shrink:0;font-size:13px}
 .starter-models small,.starter-browser small {display:block;font-size:13px}
+.starter-provider {max-width:480px;list-style:decimal;text-align:left;padding-left:1.4rem;line-height:1.5}
+.starter-provider li+li {margin-top:9px}
+.starter-provider li::marker {color:var(--accent);font-weight:700}
 .starter-browser a {padding:11px;letter-spacing:-.01em}
 .starter-browser img {width:80px;aspect-ratio:1;object-fit:cover;border-radius:10px}
 .starter-manual {border-top:1px solid #28282a;padding-top:18px}

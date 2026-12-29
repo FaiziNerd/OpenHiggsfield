@@ -1,0 +1,26 @@
+{
+  "providers": [
+    "fal",
+    "replicate",
+    "imagineart"
+  ],
+  "blockedUnknown": true,
+  "declinedWithoutSubmission": true,
+  "setupCalls": 0,
+  "requests": [
+    {
+      "provider": "fal",
+      "prompt": "Offline request for fal"
+    },
+    {
+      "provider": "replicate",
+      "prompt": "Offline request for Replicate"
+    },
+    {
+      "provider": "imagineart",
+      "prompt": "Offline request for ImagineArt"
+    }
+  ],
+  "fixture": "apps/web/public/reel/product-shot.jpg",
+  "externalRequests": 0
+}

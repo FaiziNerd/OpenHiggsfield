@@ -55,8 +55,10 @@ export function AddReferences({ draft, label = 'Add reference pictures' }: { dra
 export function ElementButton({ draft }: { draft: Pick<Draft, 'prompt' | 'setPrompt'> }) { const people = useLive(elements.items); return <Pop label="Use an element" width={230} face={<AtSign size={15} />}>{(close) => <>{people.map((e) => <button key={e.id} type="button" className="menu-item" onClick={() => { draft.setPrompt(`${draft.prompt}${draft.prompt && !/\s$/.test(draft.prompt) ? ' ' : ''}@${handle(e.name)} `); close(); }}>{e.name}<span className="end">{e.kind}</span></button>)}{!people.length && <p className="dim small" style={{ padding: 10 }}>Elements are people, places and things that stay the same.</p>}<a className="menu-item" href="#/character" onClick={close}><Plus size={14} />New element</a></>}</Pop>; }
 export function InputStatus({ draft }: { draft: Draft }) {
   const { conflict, alternative, unknownModel } = draft;
-  if (!conflict && !unknownModel) return null;
+  const hosted = draft.model?.provider === 'launcher-image';
+  if (!conflict && !unknownModel && !hosted) return null;
   return <div className="input-status small" role="status">
+    {hosted && <span>One image from text. {draft.model?.maker} receives your prompt and may charge you. Review before sending.</span>}
     {unknownModel && <span>The requested model is unavailable. Review the selected model before generating.</span>}
     {conflict && <span>{conflict}</span>}
     {alternative && <button type="button" onClick={() => draft.choose(alternative)}>
@@ -67,5 +69,6 @@ export function InputStatus({ draft }: { draft: Draft }) {
 export function GenerateButton({ draft, onClick, children = 'Generate', className = '', blocked }: { draft: Pick<Draft, 'sending'>; blocked?: string; onClick: () => void; children?: ReactNode; className?: string }) { return <button type="button" className={`generate ${className}`} disabled={draft.sending || Boolean(blocked)} title={blocked || undefined} onClick={onClick}><span>{children}</span></button>; }
 /** The floating bar used by the image page and the studios. */
 export function Dock({ draft, placeholder, onSend, before, extra, label }: { draft: Draft; placeholder: string; onSend: () => void; before?: ReactNode; extra?: ReactNode; label?: ReactNode }) {
-  return <div className="dock"><div className="dock-main">{before}<InputStatus draft={draft} /><ReferenceStrip draft={draft} /><PromptBox draft={draft} placeholder={placeholder} improve={draft.model?.provider !== "browser-image"} onSend={onSend} /><div className="row wrap dock-chips">{draft.kind === 'image' || draft.model?.slots.references || draft.model?.slots.start ? <AddReferences draft={draft} /> : null}<ElementButton draft={draft} /><ModelChip draft={draft} /><SettingChips draft={draft} /><CountStepper draft={draft} />{extra}</div></div><GenerateButton draft={draft} onClick={onSend} blocked={draft.conflict}>{label ?? 'Generate'}</GenerateButton></div>;
+  const hosted = draft.model?.provider === 'launcher-image';
+  return <div className="dock"><div className="dock-main">{before}<InputStatus draft={draft} /><ReferenceStrip draft={draft} /><PromptBox draft={draft} placeholder={placeholder} improve={draft.model?.provider !== "browser-image"} onSend={onSend} /><div className="row wrap dock-chips">{!hosted && (draft.kind === 'image' || draft.model?.slots.references || draft.model?.slots.start) ? <AddReferences draft={draft} /> : null}<ElementButton draft={draft} /><ModelChip draft={draft} /><SettingChips draft={draft} />{!hosted && <CountStepper draft={draft} />}{extra}</div></div><GenerateButton draft={draft} onClick={onSend} blocked={draft.conflict}>{label ?? 'Generate'}</GenerateButton></div>;
 }

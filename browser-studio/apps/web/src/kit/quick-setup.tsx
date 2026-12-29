@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
-import { browserSpeech, installModel, isTurbo, isWan, pixelArt, startDesktop, wan, type Device } from '@openhiggsfield/providers';
+import { browserSpeech, inspectDevice, installModel, isTurbo, isWan, pixelArt, preferredImage, startDesktop, wan, type Device } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
@@ -17,7 +17,50 @@ const browserTools = [
   ['Make an animatic', 'Turn a story and your audio into video', '#/storyboard-generator?mode=animatic', 'storyboard-sheet'],
   ['Design motion', 'Animate titles, logos and charts', '#/motion-design', 'ember-tide']
 ] as const;
-type Page = 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud';
+type Page = 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud' | 'provider';
+
+function ProviderSetup({close}:{close?:()=>void}) {
+  const [status,set] = useState<Device>();
+  const [busy,wait] = useState(!!launcher);
+  const [retry,refresh] = useState(0);
+  const [failed,warn] = useState(false);
+  useEffect(()=>{
+    if (!launcher) return;
+    const stop = new AbortController();
+    wait(true);warn(false);set(undefined);
+    void inspectDevice(launcher.token,launcher.origin,AbortSignal.any([stop.signal,AbortSignal.timeout(8000)]))
+      .then(s=>{if(!stop.signal.aborted)set(s);})
+      .catch(()=>{if(!stop.signal.aborted)warn(true);})
+      .finally(()=>{if(!stop.signal.aborted)wait(false);});
+    return ()=>stop.abort();
+  },[retry]);
+  const selected = preferredImage(status);
+  return <section className="starter-result">
+    <Cloud/>
+    {busy ? <div className="row"><Spinner/>Checking this launcher…</div> :
+      selected && status && launcher ? <>
+        <h2>{selected.name}</h2>
+        <p>Selected in your private launcher. Send a text prompt for one image. {selected.maker} may charge your account. You’ll review each prompt before it is sent.</p>
+        <Button tone="lime" onClick={()=>{
+          if (!launcher) return;
+          applyDeviceStatus(launcher.token,status,launcher.origin);
+          close?.();window.location.hash=modelRoute(selected);
+        }}>Open Image with {selected.maker} <ArrowRight size={15}/></Button>
+        <small className="dim">To switch providers, close the launcher and reopen Start with provider.</small>
+      </> : <>
+        <h2>Start with provider</h2>
+        <p>Make a picture through fal, Replicate or ImagineArt. Each service may charge you. Check your plan before sending a prompt.</p>
+        <ol className="starter-provider">
+          <li>On your computer, unzip the desktop launcher and open <strong>Start with provider</strong> in the folder.</li>
+          <li>Use the arrow keys to choose a service and press Enter. Paste your key into the private launcher prompt. It lasts until you close that window.</li>
+          <li>In the new studio tab, open <strong>Choose a model → Use a provider</strong> and select Open Image.</li>
+        </ol>
+        <a className="btn btn-lime" href={release} target="_blank" rel="noreferrer"><Download size={15}/>Get the launcher</a>
+      </>}
+    {failed && <p role="alert">The launcher did not answer. Open Start with provider again.</p>}
+    {launcher && !busy && <Button size="small" tone="plain" onClick={()=>refresh(retry+1)}>Check again</Button>}
+  </section>;
+}
 
 function LocalLauncher({ desktop, busy, start }: { desktop?: Device['desktop']; busy: boolean; start: () => void }) {
   if (launcher) {
@@ -185,10 +228,11 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
   const [advanced, toggle] = useState(false);
   function enter(next: Page) { choose(next); toggle(false); }
   const title = page === 'start' ? 'How would you like to start?' : page === 'goal' ? 'What do you want to do?' :
-    page === 'best' ? 'Your best available model' : page === 'choose' ? 'Choose a model' : page === 'browser' ? 'Create in this browser' : 'Use the cloud';
+    page === 'best' ? 'Your best available model' : page === 'choose' ? 'Choose a model' : page === 'browser' ? 'Create in this browser' :
+      page === 'provider' ? 'Use a provider' : 'Use the cloud';
   return <div className="starter">
     <div className="starter-body">
-      {page !== 'start' && <Button tone="plain" size="small" onClick={() => enter(page === 'best' ? 'goal' : 'start')}><ArrowLeft size={14} />Back</Button>}
+      {page !== 'start' && <Button tone="plain" size="small" onClick={() => enter(page === 'best' ? 'goal' : page==='provider' ? 'choose' : 'start')}><ArrowLeft size={14} />Back</Button>}
       <h1>{title}</h1>
       {page === 'start' && <>
         <p>Use a model on your computer or start with a browser tool. Nothing downloads until you approve it.</p>
@@ -203,9 +247,11 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
         <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(pixelArt); }}>Make pixel art<ArrowRight size={14} /></button>
       </div>}
       {page === 'choose' && <>
+        <Button tone="soft" onClick={()=>enter('provider')}><Cloud size={16}/>Use a provider</Button>
         <a href={modelRoute(pixelArt)} onClick={close} className="btn btn-soft">Mini Pixel Art · 16 × 16 · 50 MB</a>
         <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 124 MB</a>
       </>}
+      {page==='provider' && <ProviderSetup close={close}/>}
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
         <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.jpg'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}

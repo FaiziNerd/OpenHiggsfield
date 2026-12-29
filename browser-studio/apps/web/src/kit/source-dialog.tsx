@@ -15,6 +15,10 @@ const MAKES = { image: 'Images', video: 'Video', audio: 'Sound', text: 'Text' };
 /** One service: what it does, its key or address, and a real test before it is saved. */
 export function SourceCard({ provider: p, start = false, onDone }: { provider: Provider; start?: boolean; onDone?: () => void }) {
   const all = useLive(sources); const list = useLive(modelLists)[p.id]; const saved = all[p.id]; const [open, setOpen] = useState(start); const [key, setKey] = useState(saved?.key ?? ''); const [url, setUrl] = useState(saved?.url || (p.id === 'comfyui' && launcher?.comfy) || p.defaultUrl || ''); const [chatModel, setChat] = useState(saved?.chat ?? ''); const [remember, setRemember] = useState(saved?.remember ?? false); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  if (p.id === 'launcher-image') return <section className="source">
+    <h3>Start with provider</h3>
+    <p className="dim">Open the private launcher to make a picture through fal, Replicate or ImagineArt. See Choose a model → Use a provider. Charges may apply.</p>
+  </section>;
   if (p.id === 'device') return <DeviceCard onDone={onDone} />;
   if (p.needs === 'none') return <section className="source"><div className="row"><span className="source-icon"><Cpu size={18} /></span><div className="grow"><h3 className="row wrap">{p.name}<Badge>Built in</Badge></h3><p className="dim small">{p.about}</p></div><a className="btn btn-small btn-soft" href={list?.models[0] ? modelRoute(list.models[0]) : '#/sources'} onClick={onDone}>Open</a></div></section>;
   const needsUrl = p.needs !== 'key' || !p.inBrowser; const needsKey = p.needs === 'key';

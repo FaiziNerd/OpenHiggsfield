@@ -55,7 +55,7 @@ export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', 
     if (sending) return []; if (conflict) { toast(conflict, { bad: true }); return []; } if (!model) { toast('No model fits this yet. Connect a source first.', { bad: true }); return []; } setSending(true);
     try {
       const used = mentioned(text, people); const room = Math.max(0, (model.slots.references?.max ?? (model.slots.start && !start && !more.start ? 1 : 0)) - (more.references?.length ?? refs.length)); const pictures = await elementPictures(used, room); const full = request(describeElements(text, used), more); if (!full) return [];
-      if (pictures.length) full.references = [...(full.references ?? []), ...pictures]; const jobs: Promise<Creation>[] = []; for (let i = 0; i < settings.count; i++) { const job = run(full.seed !== undefined ? { ...full, seed: full.seed + i } : full, label); if (!job) break; jobs.push(job); }
+      if (pictures.length) full.references = [...(full.references ?? []), ...pictures]; const jobs: Promise<Creation>[] = []; for (let i = 0; i < (model.provider==='launcher-image' ? 1 : settings.count); i++) { const job = run(full.seed !== undefined ? { ...full, seed: full.seed + i } : full, label); if (!job) break; jobs.push(job); }
       setSending(false); return await Promise.all(jobs);
     } finally { setSending(false); }
   }

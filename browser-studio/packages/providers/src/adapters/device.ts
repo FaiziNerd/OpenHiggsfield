@@ -9,6 +9,8 @@ export interface Device {
   comfy: boolean; installing: boolean; progress: number; error?: string; models: string[];
   recommendation: DeviceChoice | null;
   manualOptions?: DeviceChoice[];
+  providers?: string[];
+  preferredProvider?: 'fal' | 'replicate' | 'imagineart';
   video?: VideoChoice;
   desktop?: 'start' | 'install' | 'opening' | 'manual' | 'restart';
 }
@@ -46,16 +48,17 @@ export function turboSize(aspect = '1:1', resolution = 'draft') {
 }
 
 const address = 'http://127.0.0.1:8789';
-function request(c: ProviderContext, path: string, json?: object) {
+export function deviceRequest(c: ProviderContext, path: string, json?: object, paid = false) {
   const origin = c.url || address;
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || new URL(origin).origin !== origin) {
     throw new Error('The local runner must be on this computer.');
   }
   const fetchLocal: typeof fetch = (input, init) => (c.fetch ?? fetch)(input, { ...init, redirect: 'error', credentials: 'omit' });
   return callJson('the local runner', origin + path, { ...c, fetch: fetchLocal }, {
-    headers: { Authorization: 'Bearer ' + c.key }, ...(json && { json })
+    headers: { Authorization: 'Bearer ' + c.key }, ...(json && { json }), paid
   });
 }
+const request = deviceRequest;
 const videoRequest = (context: ProviderContext, action: string, data: object = {}) =>
   request(context, '/local-video', { action, model: wan.id, ...data });
 export async function inspectDevice(key: string, url = '', signal?: AbortSignal, video = false): Promise<Device> {

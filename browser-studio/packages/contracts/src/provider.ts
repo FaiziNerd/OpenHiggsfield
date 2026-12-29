@@ -13,6 +13,8 @@ export interface ProviderContext {
   onStatus?: (text: string) => void;
   /** Called as soon as the service accepts a job, before waiting, so a paid job is never lost. */
   onAccepted?: (handle: JobHandle) => void;
+  /** A launcher image may cost money. Ask once immediately before each submission. */
+  approveImage?: (service: string, model: string, prompt: string) => boolean;
   /** Supplied by the page so providers stay independent of the on-device package. */
   speak?: (options: { text: string; voice: string; speed: number; signal?: AbortSignal; onStatus?: (text: string) => void }) => Promise<Blob>;
   makeSprite?: (options: { prompt: string; seed: number; signal?: AbortSignal; onProgress: (percent: number, label: string) => void }) => Promise<Blob>;

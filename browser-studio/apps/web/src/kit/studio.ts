@@ -1,6 +1,6 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { browserSpeech, pixelArt, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { browserSpeech, pixelArt, launcherImage, preferredImage, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
 import { creations, trash, elements, flows, boards, edits, generate, isRunning, live, projects, projectTrash, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
@@ -12,6 +12,12 @@ export const LISTED_ON = snapshot.taken;
 export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
 const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
 export const contextOf = (id: string): ProviderContext => {
+  if (id === launcherImage.id) return {
+    key: launcher?.token ?? '',url:launcher?.origin ?? '',
+    approveImage:(service,model,prompt)=>window.confirm(
+      'Send this text to '+service+' for one '+model+' image? The provider may charge your account. Check your plan and price before continuing.\n\n'+prompt
+    ),
+  };
   if (id === pixelArt.provider) return { key: '', url: '', makeSprite: async options => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Reload this page to make a sprite.'); });
     return kit.makeSprite(options);
@@ -24,7 +30,7 @@ export const contextOf = (id: string): ProviderContext => {
   if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
   return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? '') };
 };
-export const isOn = (id: string) => providerById(id)?.needs === 'none' || Boolean(sources.get()[id]?.on);
+export const isOn = (id: string) => id===launcherImage.id ? !!launcher && modelLists.get()[id]?.state==='ready' : providerById(id)?.needs === 'none' || Boolean(sources.get()[id]?.on);
 export const anySource = (all: Record<string, Source> = sources.get()) => Object.values(all).some((s) => s.on);
 
 /** Opened when something needs a source, with the reason as its first line. */
@@ -45,6 +51,10 @@ export function disconnect(id: string) { saveSource(id, undefined); setList(id, 
 
 /** Publish exactly the checkpoint list that was verified with this pairing token. */
 export function applyDeviceStatus(key: string, status: Device, url = launcher?.origin ?? '') {
+  if (launcher && launcher.origin===url && launcher.token===key) {
+    const model = preferredImage(status);
+    setList(launcherImage.id,model ? {models:[model],state:'ready'} : {models:[],state:'listed'});
+  }
   const models = deviceModels(status);
   if (!status.comfy || status.installing || !models.length) {
     if (sources.get().device) disconnect('device');
