@@ -49,6 +49,8 @@ export interface GenerateRequest {
   end?: MediaInput;
   references?: MediaInput[];
   video?: MediaInput;
+  /** Optional local motion guide. White in a frame marks the area to regenerate. */
+  mask?: MediaInput;
   audio?: MediaInput;
 }
 export interface MediaResult { kind: MediaKind; blob: Blob }
