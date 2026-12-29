@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+import {checkBrowser,root} from './check-browser.mjs';
+
+await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>{
+  const dialog=page.getByRole('dialog');
+  const prompt=page.getByRole('textbox',{name:'Prompt',exact:true});
+  const model=page.locator('main button[aria-label^="Model:"]');
+  const media=async file=>dialog.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/'+file));
+  const close=async()=>{await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})};
+  const rect=locator=>locator.evaluate(el=>{const b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)});
+  const facts={};
+  await goto('#/ai/image');
+  await button('Model: Mini Pixel Art').waitFor();
+  await page.locator('.image-ideas img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+  await capture('image');
+  facts.view=await rect(page.locator('.image-top a'));
+  assert.deepEqual(facts.view,[width-94,52,78,32]);
+  facts.ideas=[];
+  const expected=mobile?[[89,255,67],[137,254,68],[190,259,58],[236,258,62]]:[[452,233,158],[580,235,154],[715,244,136],[836,239,145]];
+  for(let i=0;i<4;i++){
+    const box=await rect(page.locator('.image-ideas button').nth(i));
+    facts.ideas.push(box);
+    for(let j=0;j<3;j++)assert.ok(Math.abs(box[j]-expected[i][j])<=4,'Image idea '+i+' '+box);
+  }
+  await button('Use prompt · Orange lighthouse').click();
+  assert.equal(await prompt.inputValue(),'Orange lighthouse');
+  await button('More settings').click();
+  await page.getByPlaceholder('Random').fill('137');
+  await page.keyboard.press('Escape');
+  await button('More').click();
+  assert.equal(await page.getByRole('group',{name:'How many'}).innerText(),'2/4');
+  await button('Fewer').click();
+  await model.click();
+  await button('Connected').click();
+  const search=dialog.getByRole('searchbox');
+  await search.fill('qwen image');
+  await dialog.getByText(/No model matches/).waitFor();
+  await search.fill('');
+  await button('All').click();
+  await button('References').click();
+  await search.fill('Qwen Image Edit 2511');
+  await capture('image-models');
+  await dialog.locator('.model-row').first().click();
+  await button('Style').click();
+  await dialog.locator('.style-grid button').first().click();
+  await button('Remove style').click();
+  await button('Add reference pictures').click();
+  await media('new-angle.jpg');
+  await button('Remove new-angle.jpg').waitFor();
+  assert.equal(await prompt.inputValue(),'Orange lighthouse');
+  await capture('image-reference');
+  await button('Remove new-angle.jpg').click();
+  await model.click();
+  await dialog.getByRole('button',{name:/Choose automatically/}).click();
+  await button('Model: Mini Pixel Art').waitFor();
+  await button('More settings').click();
+  assert.equal(await page.getByPlaceholder('Random').inputValue(),'137');
+  await page.keyboard.press('Escape');
+  await page.locator('.image-top a').click();
+  await route('#/assets');
+  await goto('#/ai/video');
+  await page.locator('.video-studio').waitFor();
+  await capture('video');
+  facts.controls=await rect(page.locator('.video-studio .side'));
+  if(!mobile){
+    assert.deepEqual(facts.controls,[8,60,332,832]);
+    facts.steps=await rect(page.locator('.how-card').first());
+    assert.equal(await page.locator('.how-card').count(),3);
+    assert.ok(Math.abs(facts.steps[2]-318)<=3);
+    assert.ok(Math.abs(facts.steps[3]-378)<=6);
+  }
+  await prompt.fill('A lantern flickers as the road bends left');
+  await model.click();
+  await dialog.getByRole('button',{name:/Choose automatically/}).click();
+  await button('Pick the best available model').waitFor();
+  await close();
+  assert.equal(await prompt.inputValue(),'A lantern flickers as the road bends left');
+  await model.click();
+  await button('First + last frames').click();
+  await search.fill('Happy Wan Frames');
+  await capture('video-models');
+  await dialog.locator('.model-row').first().click();
+  for(const [name,file] of [['Start','amber-dunes.jpg'],['End','violet-gate.jpg']]){
+    await page.locator('.slot-ask').filter({hasText:name+' frame'}).click();
+    await media(file);
+    await page.locator('.slot-media img[alt="'+file+'"]').waitFor();
+  }
+  await button('Swap frames').click();
+  facts.frames=await page.locator('.slot-media img').evaluateAll(images=>images.map(i=>i.alt));
+  assert.deepEqual(facts.frames,['violet-gate.jpg','amber-dunes.jpg']);
+  await capture('video-frames');
+  for(const [trigger,name] of [['Camera','Dolly In'],['Second move','Pan Left']]){
+    await button(trigger).click();
+    await search.fill(name);
+    await dialog.getByRole('button',{name,exact:true}).click();
+  }
+  await page.getByRole('tab',{name:'In sequence'}).click();
+  await page.locator('.camera-directions summary').click();
+  const directions=page.locator('.camera-directions p');
+  const first=await directions.innerText();
+  await button('Reverse camera order').click();
+  const second=await directions.innerText();
+  assert.notEqual(first,second);
+  assert.match(second,/First half.*Second half/);
+  await button('Sound on').click();
+  await button('Sound off').waitFor();
+  for(const label of ['Length','Shape','Size']){
+    const chip=page.locator('main button[aria-label^="'+label+':"]');
+    await chip.click();
+    const item=page.locator('[role=menuitemradio][aria-checked=false]').first();
+    facts[label]=await item.innerText();
+    await item.click();
+    assert.equal(await chip.innerText(),facts[label]);
+  }
+  await capture('video-directions');
+  assert.equal(await prompt.inputValue(),'A lantern flickers as the road bends left');
+  await page.locator('.video-assets').click();
+  await route('#/assets');
+  await write('composers',facts);
+  console.log(width,facts);
+});

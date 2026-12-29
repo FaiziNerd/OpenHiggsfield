@@ -1,12 +1,12 @@
 import type { Creation, GenerateRequest, MediaKind, ModelSpec } from '@openhiggsfield/contracts';
 import { elements, guidedPrompt } from '@openhiggsfield/studio-core';
 import { useEffect, useMemo, useState } from 'react';
-import { mediaConflict } from '@openhiggsfield/providers';
+import { mediaConflict, pixelArt, browserSpeech, turbo, wan } from '@openhiggsfield/providers';
 import { toast } from '@openhiggsfield/ui';
 import { useKept, useLive } from './live.ts';
 import { input, type Media } from './media.ts';
 import { describeElements, elementPictures, mentioned } from './mentions.ts';
-import { describe, modelLists, modelsOf, run, suggestedModel } from './studio.ts';
+import { describe, isOn, modelLists, modelsOf, run, suggestedModel } from './studio.ts';
 import { sources } from '@openhiggsfield/studio-core';
 
 type SlotName = 'start' | 'end' | 'video' | 'audio';
@@ -39,6 +39,12 @@ export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', 
   const attachments = { ...slots, start, end, references: refs };
   const conflict = model && mediaConflict(model, attachments);
   const alternative = conflict ? suggestedModel(models.filter((m) => !m.partial && !mediaConflict(m, attachments))) : undefined;
+  // Automatic selection is opt-in and never chooses paid or manual models.
+  const automatic = () => {
+    const compatible = (m:ModelSpec) => !m.partial && isOn(m.provider) && !mediaConflict(m,attachments);
+    return models.find(m=>m.provider==='device'&&(m.id===turbo||m.id===wan.id)&&compatible(m))
+      ?? models.find(m=>(m.provider===pixelArt.provider||m.provider===browserSpeech.provider)&&compatible(m));
+  };
   function request(text: string, more: Partial<GenerateRequest> = {}): GenerateRequest | undefined {
     if (!model) return undefined; const seed = settings.seed.trim() ? Number(settings.seed) : undefined;
     return { model, prompt: guidedPrompt(text, [start?.drawing, end?.drawing, ...refs.map((r) => r.drawing)]), ...(model.aspect ? { aspect: now.aspect } : {}), ...(model.resolution ? { resolution: now.resolution } : {}), ...(model.duration ? { duration: now.duration } : {}), ...(model.voice ? { voice: now.voice } : {}), ...(model.sound ? { sound: settings.sound } : {}), ...(model.seed && Number.isInteger(seed) ? { seed: seed! } : {}), extras: now.extras,
@@ -54,7 +60,7 @@ export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', 
     } finally { setSending(false); }
   }
   return {
-    kind, from, frames, prompt, setPrompt, models, model, conflict, alternative,
+    kind, from, frames, prompt, setPrompt, models, model, conflict, alternative, automatic,
     unknownModel: asked && model && asked !== model.id && asked !== key(model) ? asked : undefined,
     choose: (m: ModelSpec) => { setAsked(undefined); setChosen(key(m)); }, now, settings, set: (patch: Partial<Settings>) => {
       setOverrides((current) => {

@@ -1,13 +1,15 @@
 .image-page { position:relative; min-height:calc(100dvh - 52px); padding-bottom:228px }
-.image-top { display:flex; justify-content:flex-end; gap:8px; padding:4px 16px; align-items:center }
-.image-hero { display:grid; align-content:center; min-height:calc(100dvh - 328px); padding:36px 16px }
-.image-hero h1 { font-size:clamp(23px,3vw,35px); letter-spacing:-.045em; overflow-wrap:anywhere }
-.image-hero p { font-size:15px }
-.image-ideas { display:flex; margin:0 auto 24px; justify-content:center; isolation:isolate }
-.image-ideas button { width:min(21vw,146px); aspect-ratio:1; margin-inline:-1.5%; background:#000; border-radius:12px; overflow:hidden; box-shadow:0 0 52px #ffb87814; transition:transform .2s ease }
+.image-top { display:flex; justify-content:flex-end; gap:8px; padding:0 16px; align-items:center }
+.image-top>.btn { height:32px;min-height:32px }
+.image-top>a { width:78px }
+.image-hero { display:grid; align-content:center; justify-items:center; min-height:calc(100dvh - 314px); padding:36px 16px }
+.image-hero h1 { font-size:clamp(23px,3vw,35px); line-height:36px; letter-spacing:-.045em; overflow-wrap:anywhere }
+.image-hero p { font-size:15px; line-height:24px; margin:8px 0 0 }
+.image-ideas { display:flex; margin:0 auto 26px; justify-content:center; isolation:isolate }
+.image-ideas button { width:min(21vw,136px); aspect-ratio:1; margin-inline:-5px; background:#000; border-radius:12px; overflow:hidden; box-shadow:0 0 52px #ffb87814; transition:transform .2s ease }
 .image-ideas img { width:100%; height:100%; object-fit:cover; opacity:.84 }
-.image-ideas button:nth-child(1) { rotate:-9deg }
-.image-ideas button:nth-child(2) { rotate:4deg; z-index:1 }
+.image-ideas button:nth-child(1) { rotate:-10deg }
+.image-ideas button:nth-child(2) { rotate:8deg; z-index:1 }
 .image-ideas button:nth-child(3) { border-radius:50% }
 .image-ideas button:nth-child(4) { rotate:-4deg }
 .image-ideas button:hover, .image-ideas button:focus-visible { z-index:2; transform:translateY(-8px) scale(1.09) }
@@ -25,8 +27,11 @@
 .style-grid button:hover .art { box-shadow:0 0 0 2px var(--lime) }
 @media (max-width:820px) {
   .image-page { padding-bottom:0; display:flex; flex-direction:column }
-  .image-top { padding:10px 12px }
-  .image-hero { min-height:0; flex:1; padding:24px 14px; grid-template-columns:minmax(0,1fr) }
+  .image-hero { flex:1; padding:24px 16px; grid-template-columns:minmax(0,1fr) }
+  .image-hero h1{font-size:20px;line-height:20px}
+  .image-hero p{max-width:358px}
+  .image-ideas{margin-bottom:24px}
+  .image-ideas button{width:clamp(52px,14.87vw,98px);border-radius:8px}
   .image-results { flex:1 }
   .dock-place { position:sticky; margin-top:16px; bottom:8px; padding-bottom:8px }
 }

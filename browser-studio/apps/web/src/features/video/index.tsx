@@ -53,7 +53,7 @@ function Composer({ path, query }: PageProps) {
       <div className="row wrap"><SettingChips draft={draft} /><CountStepper draft={draft} /></div>
       {tab === 'edit' && <VideoTools clip={draft.slots.video} />}{tab === 'recreate' && <LipSync portrait={draft.references[0]} />}
     </div><div className="side-foot"><GenerateButton draft={draft} onClick={send} blocked={draft.conflict} /></div></aside>
-    <div className="main">{made.length ? <><h1 className="section-title">Your videos</h1><div style={{ height: 14 }} /><Results list={made} /></> : <div className="how">
+    <div className="main"><a className="btn btn-soft video-assets" href="#/assets">View Library</a>{made.length ? <><h1 className="section-title">Your videos</h1><div style={{ height: 14 }} /><Results list={made} /></> : <div className="how">
       <span className="small dim">How it works</span>
       <h1 className="display page-title">Make your AI video in three steps</h1>
       <p className="dim">From references to a finished video</p>

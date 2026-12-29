@@ -48,7 +48,7 @@ export default function ImagePage({ path, query }: PageProps) {
             <img src={`./reel/${cover}.jpg`} alt="" />
           </button>)}</div>
         <h1 className="display page-title">Make a picture with<br /><span className="title-lime">{draft.model?.name ?? 'Image Studio'}</span></h1>
-        <p>{sprite ? pixelArt.about : 'Describe a scene, character or style, or choose an example above.'}</p>
+        <p>{sprite ? 'Draw a 16 × 16 sprite from English words. First use needs up to 50 MB.' : 'Describe a scene, character or style, or choose an example above.'}</p>
       </div>}
     <div className="dock-place"><Dock draft={draft} before={!sprite && !draft.references.length ? <div><MediaButton accept="image" label="Draw on a picture" onPick={([m]) => setDraw(m)}><Pencil size={14} />Draw on a picture</MediaButton></div> : null} placeholder={sprite ? "Describe an object in up to 12 English words" : "Describe the picture"} onSend={send} extra={sprite ? <small className="dim">16 × 16 PNG</small> : look ? <span className="chip"><Palette size={14} /><button type="button" onClick={() => setChoosing(true)}>{look.name}</button><button type="button" aria-label="Remove style" onClick={() => setStyle('')}><X size={13} /></button></span> : <button type="button" className="chip" onClick={() => setChoosing(true)}><Palette size={14} />Style</button>} /></div>
     {draw && <DrawDialog source={draw.blob} close={() => setDraw(undefined)} apply={(drawing, flat) => draft.setReferences([{ ...draw, drawing: flat ? drawing : undefined, flat }])} />}
