@@ -285,7 +285,6 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | es6-promise-pool 2.5.0 | MIT |
 | fastdom 1.0.12 | MIT |
 | fflate 0.8.4 | MIT |
-| fflate 0.8.2 | MIT |
 | fill-range 7.1.1 | MIT |
 | flatbuffers 25.9.23 | Apache-2.0 |
 | fountain-js 1.2.4 | MIT |
@@ -299,8 +298,8 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | glur 1.1.2 | MIT |
 | guid-typescript 1.0.9 | ISC |
 | hachure-fill 0.5.2 | MIT |
-| html-parse-stringify 3.1.0 | MIT |
-| i18next 25.6.0 | MIT |
+| html-parse-stringify 4.0.1 | MIT |
+| i18next 26.7.2 | MIT |
 | i18next-browser-languagedetector 8.2.0 | MIT |
 | iconv-lite 0.6.3 | MIT |
 | idb 8.0.3 | ISC |
@@ -322,14 +321,13 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | jotai 2.11.0 | MIT |
 | jotai-scope 0.7.2 | MIT |
 | js-binary-schema-parser 2.0.3 | MIT |
-| katex 0.16.47 | MIT |
+| katex 0.18.2 | MIT |
 | khroma 2.1.0 | MIT |
 | konva 10.14.0 | MIT |
 | langium 3.3.1 | MIT |
 | layout-base 1.0.2 | MIT |
 | layout-base 2.0.1 | MIT |
 | lib0 0.2.121 | MIT |
-| lodash-es 4.17.21 | MIT |
 | lodash-es 4.18.1 | MIT |
 | lodash.debounce 4.0.8 | MIT |
 | lodash.throttle 4.1.1 | MIT |
@@ -346,8 +344,8 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | mp4box 2.6.0 | BSD-3-Clause |
 | multimath 2.0.0 | MIT |
 | mutf-8 1.2.6 | MIT |
-| nanoid 4.0.2 | MIT |
-| nanoid 3.3.3 | MIT |
+| nanoid 5.1.16 | MIT |
+| nanoid 3.3.20 | MIT |
 | nbtify 2.2.0 | MIT |
 | normalize-path 3.0.0 | MIT |
 | oauth4webapi 3.8.9 | MIT |
@@ -385,7 +383,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | react-dom 19.3.1 | MIT |
 | react-hook-form 7.72.1 | MIT |
 | react-hotkeys-hook 5.2.4 | MIT |
-| react-i18next 16.2.4 | MIT |
+| react-i18next 17.1.13 | MIT |
 | react-remove-scroll 2.7.2 | MIT |
 | react-remove-scroll-bar 2.3.9 | MIT |
 | react-resizable-panels 3.0.6 | MIT |
@@ -425,7 +423,6 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | use-sidecar 1.1.3 | MIT |
 | use-sync-external-store 1.7.0 | MIT |
 | uuid 14.0.3 | MIT |
-| void-elements 3.1.0 | MIT |
 | vscode-jsonrpc 8.2.0 | MIT |
 | vscode-languageserver 9.0.1 | MIT |
 | vscode-languageserver-protocol 3.17.5 | MIT |
@@ -437,7 +434,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | y-protocols 1.0.7 | MIT |
 | y-websocket 3.0.0 | MIT |
 | yjs 13.6.33 | MIT |
-| zod 4.3.6 | MIT |
+| zod 4.6.7 | MIT |
 | zustand 4.5.7 | MIT |
 | zustand 5.0.12 | MIT |
 
