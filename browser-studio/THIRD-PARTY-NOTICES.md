@@ -27,6 +27,8 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | --- | --- |
 | @fontsource-variable/inter 6.0.1 | OFL-1.1 |
 | @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
+| @pdf-lib/standard-fonts 1.0.0 | MIT |
+| @pdf-lib/upng 1.0.1 | MIT |
 | @protobufjs/aspromise 1.1.2 | BSD-3-Clause |
 | @protobufjs/base64 1.1.2 | BSD-3-Clause |
 | @protobufjs/codegen 2.0.5 | BSD-3-Clause |
@@ -51,6 +53,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | guid-typescript 1.0.9 | ISC |
 | idb-keyval 6.3.0 | Apache-2.0 |
 | isomorphic.js 0.2.5 | MIT |
+| konva 10.14.0 | MIT |
 | lib0 0.2.121 | MIT |
 | long 5.3.2 | Apache-2.0 |
 | lucide-react 1.96.0 | ISC |
@@ -59,11 +62,14 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | oflow 0.4.0 | MIT |
 | onnxruntime-common 1.30.0 | MIT |
 | onnxruntime-web 1.30.0 | MIT |
+| pako 1.0.11 | (MIT AND Zlib) |
+| pdf-lib 1.17.1 | MIT |
 | platform 1.3.6 | MIT |
 | protobufjs 7.6.6 | BSD-3-Clause |
 | react 19.3.1 | MIT |
 | react-dom 19.3.1 | MIT |
 | scheduler 0.28.0 | MIT |
+| tslib 1.14.1 | 0BSD |
 | undici-types 8.9.0 | MIT |
 | y-protocols 1.0.7 | MIT |
 | y-websocket 3.0.0 | MIT |

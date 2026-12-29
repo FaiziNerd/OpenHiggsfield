@@ -17,10 +17,18 @@ const separate = {
 for (const [path, p] of [...seen].sort((a, b) => a[1].name.localeCompare(b[1].name))) {
   const meta = JSON.parse(read(`${path}/package.json`));
   const license = String(meta.license ?? '');
-  if (!allowed.test(license)) wrong.push(`${p.name} has the licence "${license}", which is not on the allowed list.`);
   const title = `${p.name} ${p.version}`;
+  // pdf-lib uses pako's MIT wrapper and Zlib implementation. Preserve both
+  // texts: the npm package's top-level LICENSE contains only its MIT terms.
+  const pako = title === 'pako 1.0.11' && license === '(MIT AND Zlib)';
+  if (!allowed.test(license) && !pako) wrong.push(`${p.name} has the licence "${license}", which is not on the allowed list.`);
   const file = readdirSync(join(root, path)).find((n) => /^licen[cs]e/i.test(n));
-  const text = file ? read(join(path,file)).trim() : separate[title] && read(join('licenses',separate[title])).trim();
+  let text = file ? read(join(path,file)).trim() : separate[title] && read(join('licenses',separate[title])).trim();
+  if (pako) {
+    const header = read(join(path, 'lib/zlib/deflate.js')).match(/^\/\/ \(C\) 1995[\s\S]+?source distribution\./m)?.[0];
+    if (!header) wrong.push('pako needs the original Zlib source notice.');
+    else if (text) text += '\n\n' + header;
+  }
   if (!text) wrong.push(title + ' needs a copy of its licence.');
   parts.push({ title, license, url: `https://www.npmjs.com/package/${p.name}`, text });
 }

@@ -1,0 +1,28 @@
+{
+  "chapters": 2,
+  "pages": 3,
+  "reading": "rtl",
+  "overflowRecovered": true,
+  "cancelled": true,
+  "sourcePixelsRestored": true,
+  "archive": [
+    "ch001-p001.png",
+    "ch002-p001.png",
+    "ch002-p002.png"
+  ],
+  "pdfRgbMatchesArchive": [
+    "4900544f454d7684f04e3bac821ca61ac508df8a4196e8954fcaa33300ed7852",
+    "edadd91847e0da9b8d2c9fb8c6f7ffb42854d8cf3df36bfbcbfd51ed49c5d50d",
+    "07fa19902286119b82c9357b382be1c1c07244cce01bb8038aa04770b6e50209"
+  ],
+  "webtoon": {
+    "width": 800,
+    "height": 8820,
+    "hash": "b88048424240c769503d10a20e66814ee8bdffbe976744dd85eac9cbfaf66c17"
+  },
+  "centerDelta": [
+    0.19444444444442865,
+    0.36111111111111427,
+    0.22222222222220012
+  ]
+}
