@@ -8,6 +8,9 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Project | By | Licence | What |
 | --- | --- | --- | --- |
+| [OpenFal](https://github.com/imagine-art/OpenFal) | ImagineArt and contributors | Apache-2.0 | Subject worker adapted to the browser studio's bundled ONNX Runtime Web CPU backend |
+| [rembg](https://github.com/danielgatis/rembg) | Daniel Gatis | MIT | U²-NetP normalization and foreground matte pipeline adapted to JavaScript |
+| [U²-NetP](https://huggingface.co/nfa04/u2netp-onnx/tree/8e72726f035efc3d1918c96b020d536f2b69ba0c) | Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar Zaiane and Martin Jagersand | Apache-2.0 | Optional compact foreground segmentation weights for Layers and Canvas |
 | [PySceneDetect](https://github.com/Breakthrough/PySceneDetect/blob/50123cbf5b66b018e8f61220197b5d26dda68aba/scenedetect/detectors/content_detector.py) | Brandon Castellano | BSD-3-Clause | HSV frame score adapted to a browser canvas in packages/on-device/src/cuts.ts |
 | [OpenHeyGen](https://github.com/imagine-art/OpenHeyGen) | ImagineArt and contributors | Apache-2.0 | Podcast speaker and script parser in apps/web/src/features/audio/dialogue-script.ts |
 | [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) | AnticPan | MIT | Adapted text-to-sprite sampler in packages/on-device/src/vendor/pixel and first-use L-P1 model files. Uses the massless file checker and ONNX Runtime Web |

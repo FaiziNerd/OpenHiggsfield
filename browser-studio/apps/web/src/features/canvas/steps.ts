@@ -40,7 +40,7 @@ export async function work(node: FlowNode, inputs: Record<string, Value>, tell: 
     ], [], signal);
     return { port: 'text', text: reply.content.trim() };
   }
-  if (node.type === 'cutout') return image(await (await import('@openhiggsfield/on-device')).cutOut(need(), { fine: node.data.what !== 'person', onProgress: progress }));
+  if (node.type === 'cutout') return image(await (await import('@openhiggsfield/on-device')).cutOut(need(), { fine: node.data.what !== 'person', quick:node.data.what==='quick', onProgress: progress, signal }));
   if (node.type === 'enlarge') return image(await (await import('@openhiggsfield/on-device')).enlarge(need(), 2, progress));
   if (node.type === 'camera') {
     const blob = await cameraClip(need(), { move: node.data.move ?? 'dolly-in', seconds: 4 }, progress, signal);

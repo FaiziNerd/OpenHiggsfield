@@ -4,6 +4,7 @@ Open `#/todo` for direct links. The registry tracks screen placeholders. An empt
 
 | Screen | Implementation and constraints |
 | --- | --- |
+| [Remove a background](subject/review.md) | Choose Quick in Layers or Canvas for compact U²-NetP subject cutouts, up to 5 MB. The 600 × 640 example was verified on this Mac. |
 | [Layers](layers/review.md) | Paint a selection, lift or erase it, then edit text, masks, opacity, position and scale. Exact area fills with nearby texture on this device. Save a layered OpenRaster file to reopen your stack. Share a visible PNG when hidden pixels need to stay private. |
 | [Storyboard → Animatic](animatic/review.md) | Mix a soundtrack and one recording per shot. Preview before exporting. **Export animatic** keeps an editable timeline and its source files in this browser. Use **Reopen edit** from Library to adjust linked audio and captions. |
 | [Storyboard → Cinema](storyboard/review.md) | Create up to eight shots, add cast pictures, redraw one camera sketch or use a connected Z-Image model for a draft. Compare the previous still. **Open in Cinema Studio** saves the selected pictures and cast. Copy a saved storyboard from the Storyboard page. |

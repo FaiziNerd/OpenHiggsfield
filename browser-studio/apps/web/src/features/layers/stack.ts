@@ -83,14 +83,14 @@ function crop(source: HTMLCanvasElement, rect: ReturnType<typeof area>) {
 }
 
 /** Work in base pixels. Only the overlap of the crop's matte and the selection can leave a hole. */
-export async function extract(base: Layer, marks: Mark[], mode: 'lift' | 'erase' | 'subject', subject: 'any' | 'person' | 'exact', tell: Progress) {
+export async function extract(base: Layer, marks: Mark[], mode: 'lift' | 'erase' | 'subject', subject: 'any' | 'person' | 'exact' | 'quick', tell: Progress) {
   const { cutOut, eraseArea } = await import('@openhiggsfield/on-device');
   const { width, height } = base.image; const mask = surface(width, height);
   if (mode === 'subject') mask.fillRect(0, 0, width, height); else paint(mask, marks, true);
   let object: Layer | undefined;
   if (mode !== 'erase') {
     const box = area(mask); const source = crop(base.image, box);
-    const matte = subject === 'exact' ? source : await readImage(await cutOut(await png(source), { fine: subject === 'any', onProgress: tell }), box.width, box.height);
+    const matte = subject === 'exact' ? source : await readImage(await cutOut(await png(source), { fine: subject === 'any', ...(subject==='quick'?{quick:true}:{}), onProgress: tell }), box.width, box.height);
     mask.globalCompositeOperation = 'source-in'; mask.drawImage(matte, box.x, box.y);
     const f = area(mask);
     object = layer(crop(mask.canvas, f), 'Subject', base.x + (f.x + f.width / 2 - width / 2) * base.scale, base.y + (f.y + f.height / 2 - height / 2) * base.scale);

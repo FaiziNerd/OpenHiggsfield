@@ -1,0 +1,37 @@
+{
+  "hero": [
+    80,
+    108,
+    1280,
+    649
+  ],
+  "heading": [
+    105,
+    133,
+    547,
+    96
+  ],
+  "comparison": [
+    720,
+    117,
+    631,
+    631
+  ],
+  "action": [
+    105,
+    301,
+    547,
+    48
+  ],
+  "guide": [
+    16,
+    817,
+    1408,
+    112
+  ],
+  "clear": 314951,
+  "opaque": 57247,
+  "sha256": "37f7c8b57a1e62f65d4aeda48c1aa4fe44b07148e78c512b05c26820db2c0605",
+  "exactExample": true,
+  "checksModel": false
+}

@@ -12,6 +12,7 @@ import './quick-setup.css';
 const release = 'https://github.com/imagine-art/OpenHiggsfield/releases/latest';
 const notebook = 'https://colab.research.google.com/github/imagine-art/OpenHiggsfield/blob/main/runtime/Studio-Colab.ipynb';
 const browserTools = [
+  ['Remove a background', 'Cut out the main subject on this device', '#/apps/image-background-remover', 'product-shot'],
   ['Edit a photo', 'Brush, remove or adjust a region', '#/image-editing', 'relight'],
   ['Edit a video', 'Cut, brighten and change perspective', '#/editing-room?tool=moments', 'video-restyle'],
   ['Make an animatic', 'Turn a story and your audio into video', '#/storyboard-generator?mode=animatic', 'storyboard-sheet'],

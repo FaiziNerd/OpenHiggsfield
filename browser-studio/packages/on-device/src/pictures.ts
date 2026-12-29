@@ -1,6 +1,7 @@
 import { clearModels as clear, downloadNote, runJob } from './vendor/massless/image-ai.js';
 import { fitWithin, modnetSize, resizeChannel, upscaleCheck, WORK_MAX } from './vendor/massless/image-tools.js';
 import type { Progress } from './stage.ts';
+import { subjectMask } from './subject.ts';
 
 export type LocalModel = 'depth' | 'modnet' | 'birefnet' | 'esrgan';
 /** What the first use of a model will download, in words, before anything is downloaded. */
@@ -17,13 +18,14 @@ const png = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) =
 const options = (transfer: Transferable[], onProgress?: Progress) => ({ transfer, ...(onProgress ? { onProgress } : {}) });
 
 /** Removes the background. `fine` uses a bigger, slower model that is better with hair and thin edges. */
-export async function cutOut(blob: Blob, { fine = false, onProgress }: { fine?: boolean; onProgress?: Progress } = {}): Promise<Blob> {
+export async function cutOut(blob: Blob, { fine = false, quick = false, onProgress, signal }: { fine?: boolean; quick?: boolean; onProgress?: Progress; signal?:AbortSignal } = {}): Promise<Blob> {
   const { canvas, context, w, h } = await pixels(blob);
-  const size = fine ? { w: 512, h: 512 } : modnetSize(w, h);
+  const size = quick ? { w:320,h:320 } : fine ? { w: 512, h: 512 } : modnetSize(w, h);
   const small = document.createElement('canvas'); small.width = size.w; small.height = size.h;
   const input = small.getContext('2d', { willReadFrequently: true })!; input.drawImage(canvas, 0, 0, size.w, size.h);
   const { data } = input.getImageData(0, 0, size.w, size.h);
-  const { matte } = await runJob<{ matte: Uint8Array }>('remove-bg', { model: fine ? 'birefnet' : 'modnet', rgba: data, w: size.w, h: size.h }, options([data.buffer], onProgress));
+  const matte = quick ? await subjectMask(data,onProgress,signal) :
+    (await runJob<{ matte: Uint8Array }>('remove-bg', { model: fine ? 'birefnet' : 'modnet', rgba: data, w: size.w, h: size.h }, options([data.buffer], onProgress))).matte;
   const full = resizeChannel(matte, size.w, size.h, w, h); const picture = context.getImageData(0, 0, w, h);
   for (let i = 0; i < full.length; i++) picture.data[i * 4 + 3] = (picture.data[i * 4 + 3]! * full[i]!) / 255;
   context.putImageData(picture, 0, 0); return png(canvas);

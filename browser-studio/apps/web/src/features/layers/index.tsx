@@ -11,17 +11,18 @@ import { Surface, surfaceHelp } from '../../kit/surface.tsx';
 import { exportLayers, type Format } from './export.ts';
 import { composite, extract, frame, layer, masked, readImage, reorder, transform, typeset, type Layer, type Scene, type Tool } from './stack.ts';
 import { readProject } from './project.ts';
+import { SubjectLanding } from './subject.tsx';
 import './layers.css';
 
 const tools = [['box', 'Box', Square], ['brush', 'Paint', Brush], ['move', 'Move', Move], ['scale', 'Scale', Scaling]] as const;
 const colours = ['none', '#ffffff', '#111111', '#d1fe17', '#ff4a90', '#2a6bff', '#f0cfc4'];
-function Editor({ photo, original, reset, restored }: { photo: Pick<Media, 'name' | 'assetId'>; original: Layer; reset: () => void; restored?: Scene }) {
+function Editor({ photo, original, reset, restored, quick }: { quick?:boolean; photo: Pick<Media, 'name' | 'assetId'>; original: Layer; reset: () => void; restored?: Scene }) {
   const [scene, setScene] = useState<Scene>(restored ?? { layers: [original], id: original.id, back: 'none' });
   const [past, setPast] = useState<Scene[]>([]); const [marks, setMarks] = useState<Mark[]>([]);
   const [tool, setTool] = useState<Tool>(restored ? 'move' : 'box'); const [size, setSize] = useState(60);
   const [brush, setBrush] = useState<'eraser' | 'brush'>('eraser');
   const [matte, setMatte] = useState(false);
-  const [what, setWhat] = useState<'any' | 'person' | 'exact'>('exact'); const [busy, setBusy] = useState<{ at: number; words: string }>();
+  const [what, setWhat] = useState<'any' | 'person' | 'exact' | 'quick'>(quick ? 'quick' : 'exact'); const [busy, setBusy] = useState<{ at: number; words: string }>();
   const { layers, id, back } = scene; const { width, height } = original.image;
   const base = layers.find((l) => l.id === original.id)!; const current = layers.find((l) => l.id === id)!;
   const selecting = tool === 'box' || tool === 'brush';
@@ -73,7 +74,7 @@ function Editor({ photo, original, reset, restored }: { photo: Pick<Media, 'name
     if (object) { object.name = `Object ${layers.length}`; next.unshift(object); }
     update({ layers: next, id: object?.id ?? base.id }); setTool('move'); setMarks([]);
     const name = object ? 'Cut out' : 'Erase';
-    await addCreation(await png(masked(object ?? background)), { kind: 'image', prompt: `${name} from ${photo.name}`, from: 'layers', modelName: name, sourceIds: sourceIds(photo.assetId) });
+    await addCreation(await png(masked(object ?? background)), { kind: 'image', prompt: `${name} from ${photo.name}`, from: 'layers', modelName: object && what==='quick' ? 'U²-NetP' : name, sourceIds: sourceIds(photo.assetId) });
   });
   const download = (format: Format) => void work(async () => {
     const all = [...layers];
@@ -108,8 +109,8 @@ function Editor({ photo, original, reset, restored }: { photo: Pick<Media, 'name
     <fieldset className="panel stack" disabled={!!busy}>
       <div className="row between"><h1 className="display">Layers</h1><Button size="small" disabled={!past.length} onClick={() => { setScene(past.at(-1)!); setPast(past.slice(0, -1)); setTool('move'); setMarks([]); }}><Undo2 size={15} />Undo</Button></div>
       {selecting ? <>
-        <Segments label="Subject" value={what} options={[['any', 'Anything'], ['person', 'Person'], ['exact', 'Exact area']]} onChange={setWhat} />
-        <p className="small dim">{what === 'exact' ? 'Keep the exact shape you draw. Fill with nearby texture. No downloads.' : <>Find edges inside your selection. First use downloads about {what === 'any' ? '100–192' : '7'} MB for cut-out, plus the runtime. Erasing uses nearby texture without a download.</>} Your picture stays here.</p>
+        <Segments label="Subject" value={what} options={[['quick', 'Quick'], ['any', 'Anything'], ['person', 'Person'], ['exact', 'Exact area']]} onChange={setWhat} />
+        <p className="small dim">{what === 'quick' ? 'U²-NetP finds the main subject. First use needs up to 5 MB. Runs on the CPU.' : what === 'exact' ? 'Keep the exact shape you draw. Fill with nearby texture. No downloads.' : <>Find edges inside your selection. First use downloads about {what === 'any' ? '100–192' : '7'} MB for cut-out, plus the runtime. Erasing uses nearby texture without a download.</>} Your picture stays here.</p>
         <Button tone="lime" disabled={!marks.length} onClick={() => separate('lift')}><Scissors size={15} />Lift object and fill hole</Button>
         <Button disabled={!marks.length} onClick={() => separate('erase')}><Eraser size={15} />Erase selection</Button>
         {what !== 'exact' && !marks.length && <><Button tone="line" onClick={() => separate('subject')}>Cut out the whole subject</Button>
@@ -147,7 +148,7 @@ function Editor({ photo, original, reset, restored }: { photo: Pick<Media, 'name
     </fieldset>
   </div>;
 }
-export default function Layers({ query }: PageProps) {
+export default function Layers({ query,path }: PageProps) {
   const [photo, setPhoto] = useState<Media>(); const [original, setOriginal] = useState<Layer>();
   const [project, setProject] = useState<{ name: string; scene: Scene; original: Layer }>();
   const [reading, setReading] = useState(false);
@@ -167,7 +168,8 @@ export default function Layers({ query }: PageProps) {
     return () => { active = false; };
   }, [photo]);
   if (project) return <Editor photo={project} original={project.original} restored={project.scene} reset={() => setProject(undefined)} />;
-  if (original && photo) return <Editor photo={photo} original={original} reset={() => { setPhoto(undefined); setOriginal(undefined); }} />;
+  if (original && photo) return <Editor quick={path?.[0]==='subject'} photo={photo} original={original} reset={() => { setPhoto(undefined); setOriginal(undefined); }} />;
+  if(path?.[0]==='subject')return <SubjectLanding pick={setPhoto} opening={!!photo}/>;
   return <div className="page center"><Fan names={['Singer portrait', 'Car at noon', 'Glass bottle product', 'Paper temple', 'Red jacket character']} /><h1 className="display page-title">Take it <span className="title-lime">apart</span></h1><p>Draw a box or paint over one object at a time. Lift it into a layer or erase it.</p>
     <div className="layers-ask stack">{photo || reading ? 'Opening picture…' : <>
       <MediaSlot accept="image" label="Add a picture" hint="Drop it here" value={undefined} onChange={setPhoto} />

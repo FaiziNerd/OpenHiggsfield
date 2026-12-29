@@ -8,7 +8,7 @@ const destinations = new Map([
   ['epidemic-sfx-intro','audio/sound'], ['ai-video-translator','audio/translate'],
   ['ai/image/edit','image-editing'], ['ai-influencer-studio','influencer/studio'], ['ai/video/edit','video/edit'],
   ['ai/video/recreate','video/recreate'], ['supercomputer','agent'], ['academy','learn'], ['community/contests','contests'],
-  ['mangaka-intro','studios/comic'], ['original-series','studios/series'], ['short-drama','studios/short-drama'], ['anime-studio','studios/anime'], ['shorts-studio','studios/shorts'], ['faceless-studio','studios/faceless'], ['generate','cinema'], ['marketing-studio','studios/marketing'],
+  ['apps/image-background-remover','layers/subject'], ['mangaka-intro','studios/comic'], ['original-series','studios/series'], ['short-drama','studios/short-drama'], ['anime-studio','studios/anime'], ['shorts-studio','studios/shorts'], ['faceless-studio','studios/faceless'], ['generate','cinema'], ['marketing-studio','studios/marketing'],
   ['ai-motion-design','motion-design'], ['ai-motion-designer','motion-design'], ['storyboard-generator','storyboard']
 ]);
 export function parse(hash: string): Route { const [original = '', query = ''] = hash.split('?'); const path = destinations.get(original) ?? original; return { full: path, path: path.split('/').filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } }), query: new URLSearchParams(query) }; }

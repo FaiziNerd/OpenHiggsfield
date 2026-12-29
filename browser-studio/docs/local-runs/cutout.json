@@ -1,0 +1,15 @@
+{
+  "model": "U²-NetP",
+  "licence": "Apache-2.0",
+  "weights": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+  "seconds": 1.326,
+  "input": "apps/web/public/reel/product-shot.jpg",
+  "backend": "wasm",
+  "file": "apps/web/public/example-cutout.png",
+  "reads": 1,
+  "bytes": 130559,
+  "sha256": "37f7c8b57a1e62f65d4aeda48c1aa4fe44b07148e78c512b05c26820db2c0605",
+  "reopened": true,
+  "networkRequests": 0,
+  "captured": "2026-12-29T05:10:05.567Z"
+}
