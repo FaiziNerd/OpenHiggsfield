@@ -2,7 +2,7 @@
 
 [Open Image](https://imagine-art.github.io/OpenHiggsfield/#/ai/image) · [All tools](README.md)
 
-Train an adapter for a subject or style on your [connected ComfyUI server](../local-model.md). This experimental workflow can use substantial GPU memory. It uploads your training images to that server.
+Train an adapter for a subject or style on your [connected ComfyUI server](../local-model.md#connect-comfyui-for-other-workflows). This experimental workflow can use substantial GPU memory. It uploads your training images to that server.
 
 1. In Image, select **Open full editor** if the start screen appears. Choose **Train a LoRA → Check training support**. Select an installed SD 1.5 or SDXL checkpoint.
 2. Pick 10 to 30 PNG, JPEG or WebP pictures under 20 MB each. Keep the subject near the centre. Training uses a 512 × 512 centre crop and one caption for the entire set.
