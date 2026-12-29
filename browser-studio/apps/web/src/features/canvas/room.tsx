@@ -4,7 +4,7 @@ import { ArrowLeft, Copy, Link2, LockKeyhole, Network, Plus, Save, Users } from 
 import { flows } from '@openhiggsfield/studio-core';
 import type { Flow } from '@openhiggsfield/contracts';
 import { Button, Dialog, Field, LinkButton, toast } from '@openhiggsfield/ui';
-import { useLive } from '../../kit/live.ts';
+import { useKept, useLive } from '../../kit/live.ts';
 import { go, to } from '../../kit/router.ts';
 import { Desk, type Collaborator, type Point } from './desk.tsx';
 import { CanvasGraph } from './graph.ts';
@@ -108,7 +108,8 @@ function Room({ session, close }: { session: Session; close: () => void }) {
 export default function CanvasRoom({ query }: { query: URLSearchParams }) {
   const items = useLive(flows.items);
   const [source, select] = useState(query.get('source') ?? '');
-  const [name, rename] = useState('');
+  const [displayName] = useKept('profile.name', '');
+  const [name, rename] = useState(displayName);
   const [code, input] = useState(query.get('code') ?? '');
   const [relay, toggle] = useState(false);
   const [session, enter] = useState<Session>();
@@ -140,7 +141,7 @@ export default function CanvasRoom({ query }: { query: URLSearchParams }) {
         <Button tone="lime" disabled={!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(code) || (useRelay && !relay)} onClick={() => join(code)}><Link2 size={16} />Join room</Button>
       </article>
     </div>
-    <div className="canvas-privacy small"><LockKeyhole size={16} /><p>Everyone with the code on this connection can edit the title, text, settings and wiring. Files and results stay local. Each person runs their own boxes.</p></div>
+    <div className="canvas-privacy small"><LockKeyhole size={16} /><p>Editors see your display name and pointer. Everyone with the code on this connection can edit the title, text, settings and wiring. Files and results stay local. Each person runs their own boxes.</p></div>
   </div></div>;
 }
 const codeName = () => crypto.randomUUID().slice(0, 4);

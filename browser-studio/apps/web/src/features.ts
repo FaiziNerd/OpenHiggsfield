@@ -9,6 +9,7 @@ type Load = () => Promise<{ default: ComponentType<PageProps> }>;
 const f = (id: string, name: string, about: string, frame: Feature['frame'], load: Load, more: Partial<Feature> = {}): Feature => ({ id, name, about, frame, page: lazy(load), ...more });
 export const FEATURES: Feature[] = [
   f('home', 'Home', 'Start here', 'site', () => import('./features/home/index.tsx'), { hidden: true }),
+  f('profile', 'Profile', 'Your local name, library and recent projects', 'site', () => import('./features/profile/index.tsx')),
   f('image', 'Image', 'Pictures from words and other pictures', 'app', () => import('./features/image/index.tsx')),
   f('video', 'Video', 'Create, edit and recreate clips', 'app', () => import('./features/video/index.tsx')),
   f('audio', 'Audio', 'Speech, voice change, sounds and music', 'app', () => import('./features/audio/index.tsx')),

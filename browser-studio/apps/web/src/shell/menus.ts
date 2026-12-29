@@ -7,6 +7,8 @@ import { modelRoute } from '../kit/model-route.ts';
 import { modelsOf } from '../kit/studio.ts';
 export interface Link { name: string; href: string; about?: string; isNew?: boolean; scene?: string; art?: Partial<Scene> }
 export const covers: Record<string, string> = {
+  '#/ai/image': 'headshot', '#/ai/video': 'video-scene', '#/ai-influencer': 'older',
+  '#/ai/video/edit': 'video-restyle', '#/generate': 'start-end',
   '#/image': 'headshot', '#/image-editing': 'relight', '#/character': 'character-sheet', '#/layers': 'packshots', '#/upscale': 'repair',
   '#/video': 'video-scene', '#/motion': 'motion-action-run', '#/effects': 'reel-sand-storm-1024', '#/video/recreate': 'video-face',
   '#/cinema': 'start-end', '#/studios/anime': 'app-comic-book', '#/studios/ads': 'product-shot',
@@ -17,8 +19,65 @@ export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }
 const makers = (kind: 'image' | 'video', count: number): Link[] => { const seen = new Set<string>(); const out: ModelSpec[] = []; for (const m of modelsOf(kind)) { const key = m.maker || m.name; if (!seen.has(key)) { seen.add(key); out.push(m); } } return out.slice(0, count).map((m) => ({ name: m.name, about: m.maker, href: modelRoute(m) })); };
 export const studioLinks: Link[] = [{ name: 'Cinema Studio', href: '#/cinema', about: 'Direct a film shot by shot', art: { world: 'signal', mood: 'dusk', seed: 0.31 } }, ...STUDIOS.map((s) => ({ name: s.name, href: `#/studios/${s.id}`, about: s.card, art: STUDIO_ART[s.id]! })), { name: 'Editing Room', href: '#/editor', about: 'Cut, sound, titles', scene: 'Editing room stage' }];
 export const menus: Record<string, () => Menu> = {
-  image: () => ({ cards: [{ name: 'Create an image', href: '#/image', about: 'Words in, pictures out', scene: 'Portrait of a woman in a red coat' }, { name: 'Elements', href: '#/character', about: 'Keep a face the same', scene: 'Character portrait sheet' }, { name: 'Edit image', href: '#/image-editing', about: 'Brush and inpaint a region', isNew: true }, { name: 'Upscale', href: '#/upscale', about: 'Bigger and sharper, free', scene: 'Mountain detail peaks' }], columns: [{ title: 'Features', links: [{ name: 'AI Influencer', href: '#/ai-influencer', about: 'Create or animate a portrait' }, { name: 'Layers', href: '#/layers', about: 'Cut out and erase' }, { name: 'Moodboards', href: '#/moodboard', about: 'Collect a look, take its colours' }, { name: 'Relight', href: '#/apps/relight', about: 'Change the light after the photo' }, { name: 'Outfit swap', href: '#/apps/outfit', about: 'Try clothes on a photo' }, { name: 'All apps', href: '#/apps', about: 'Small tools that do one thing' }] }, { title: 'Models', links: makers('image', 9) }] }),
-  video: () => ({ cards: [{ name: 'Create a video', href: '#/video', about: 'From words or a picture', scene: 'Car chase at night' }, { name: 'Camera Moves', href: '#/motion', about: 'On your computer, free', isNew: true, scene: 'Drone over peaks' }, { name: 'Effects', href: '#/effects', about: 'One photo, one effect', scene: 'Fire in the dunes flame' }, { name: 'Recreate', href: '#/video/recreate', about: 'Your character in a clip', scene: 'Dance stage' }], columns: [{ title: 'Features', links: [{ name:'Motion Design',href:'#/motion-design',about:'Animate type, data and logos',isNew:true }, {name:'Storyboard Generator',href:'#/storyboard',about:'Plan a sequence from a script'}, { name: 'Reframe', href: '#/ai/video/reframe', about: 'Crop and resize on this device' }, { name: 'Edit a video', href: '#/video/edit', about: 'Change a clip with words' }, { name: 'Editing Room', href: '#/editor', about: 'Cut, sound, titles, export' }, { name: 'Canvas', href: '#/canvas', about: 'Connect models like building blocks' }, { name: 'Lip sync', href: '#/video/lip-sync', about: 'Animate a portrait with your voice' }, { name: 'Talking photo', href: '#/apps/talking', about: 'A picture that speaks' }, { name: 'Animate a photo', href: '#/apps/animate', about: 'Small believable motion' }] }, { title: 'Models', links: makers('video', 9) }] }),
+  image: () => ({
+    cards: [
+      { name: 'Create Image', href: '#/ai/image' },
+      { name: 'Edit Image', href: '#/image-editing' },
+      { name: 'Elements', href: '#/character' },
+      { name: 'AI Influencer', href: '#/ai-influencer' }
+    ],
+    columns: [
+      { title: 'Features', links: [
+        { name: 'Upscale', href: '#/upscale' },
+        { name: 'Layers', href: '#/layers', about: 'Cut out or erase' },
+        { name: 'Moodboards', href: '#/moodboard' },
+        { name: 'Relight', href: '#/apps/relight' },
+        { name: 'Outfit swap', href: '#/apps/outfit' },
+        { name: 'Image tools', href: '#/image' },
+        { name: 'All apps', href: '#/apps' }
+      ] },
+      { title: 'Models', links: makers('image', 9) }
+    ]
+  }),
+  video: () => ({
+    cards: [
+      { name: 'Create Video', href: '#/ai/video' },
+      { name: 'Edit Video', href: '#/ai/video/edit' },
+      { name: 'Cinema Studio', href: '#/generate' },
+      { name: 'Effects', href: '#/effects' }
+    ],
+    columns: [
+      { title: 'Features', links: [
+        { name: 'Camera Moves', href: '#/motion' },
+        { name: 'Recreate', href: '#/ai/video/recreate' },
+        { name: 'Anime Studio', href: '#/anime-studio' },
+        { name: 'Editing Room', href: '#/editing-room' },
+        { name: 'Reframe', href: '#/ai/video/reframe' },
+        { name: 'Motion Design', href: '#/motion-design' },
+        { name: 'Storyboard Generator', href: '#/storyboard' },
+        { name: 'Canvas', href: '#/canvas' },
+        { name: 'Lip sync', href: '#/video/lip-sync' },
+        { name: 'Talking photo', href: '#/apps/talking' },
+        { name: 'Animate a photo', href: '#/apps/animate' },
+        { name: 'Video tools', href: '#/video' }
+      ] },
+      { title: 'Models', links: makers('video', 9) }
+    ]
+  }),
+  community: () => ({ cards: [], columns: [
+    { title: 'Explore', links: [
+      { name: 'Originals', href: '#/community/originals' },
+      { name: 'Shots', href: '#/community/generations' },
+      { name: 'Creators', href: '#/community/creators' },
+      { name: 'Contests', href: '#/community/contests' }
+    ] },
+    { title: 'Your work', links: [
+      { name: 'Projects', href: '#/community/projects' },
+      { name: 'Saved', href: '#/community/saved' },
+      { name: 'Live Canvas', href: '#/canvas/room' },
+      { name: 'Profile', href: '#/profile' }
+    ] }
+  ] }),
   studios: () => ({ cards: studioLinks, columns: [{title:'Plan',links:[{name:'All studios',href:'#/studios'},{name:'Storyboard Generator',href:'#/storyboard'}]},{title:'Finish',links:[{name:'Motion Design',href:'#/motion-design'}]}] }),
-  more: () => ({ cards: [], columns: [{ title: 'Your work', links: [{ name: 'Projects', href: '#/community/projects', about: 'Find, share and remix films' }, { name: 'Library', href: '#/library', about: 'Everything you made' }, { name: 'Elements', href: '#/character', about: 'People, places, things' }, { name: 'Moodboards', href: '#/moodboard', about: 'Looks and colours' }] }, { title: 'Tools', links: [{ name:'Motion Design',href:'#/motion-design' },{ name:'Storyboard Generator',href:'#/storyboard' },{ name:'Marketing Studio',href:'#/studios/marketing' },{ name: 'Apps', href: '#/apps', about: 'Small tools' }, { name: 'Effects', href: '#/effects', about: 'One photo, one effect' }, { name: 'Canvas', href: '#/canvas', about: 'Building blocks' }, { name: 'Upscale', href: '#/upscale', about: 'Free, in this browser' }] }, { title: 'Project', links: [{ name: 'GPU', href: '#/gpu', about: 'ComfyUI and Google Colab' }, { name: 'Sources', href: '#/sources', about: 'Keys and local models' }, { name: 'Studio tools', href: '#/todo', about: 'Setup and compatibility' }, { name: 'Languages', href: '#/languages', about: 'English, Español, العربية' }, { name: 'GitHub', href: 'https://github.com/imagine-art/OpenHiggsfield', about: 'Code and issues' }, { name: 'Discord', href: 'https://discord.gg/ETFn9MzWvG', about: 'Talk to the people building it' }] }] }),
+  more: () => ({ cards: [], columns: [{ title: 'Your work', links: [{ name: 'Profile', href: '#/profile', about: 'Local name and recent projects' }, { name: 'Community', href: '#/community' }, { name: 'Projects', href: '#/community/projects', about: 'Find, share and remix films' }, { name: 'Library', href: '#/library', about: 'Everything you made' }, { name: 'Elements', href: '#/character', about: 'People, places, things' }, { name: 'Moodboards', href: '#/moodboard', about: 'Looks and colours' }] }, { title: 'Tools', links: [{ name:'Motion Design',href:'#/motion-design' },{ name:'Storyboard Generator',href:'#/storyboard' },{ name:'Marketing Studio',href:'#/studios/marketing' },{ name: 'Apps', href: '#/apps', about: 'Small tools' }, { name: 'Effects', href: '#/effects', about: 'One photo, one effect' }, { name: 'Canvas', href: '#/canvas', about: 'Building blocks' }, { name: 'Live Canvas', href: '#/canvas/room' }, { name: 'Upscale', href: '#/upscale', about: 'Free, in this browser' }] }, { title: 'Project', links: [{ name: 'GPU', href: '#/gpu', about: 'ComfyUI and Google Colab' }, { name: 'Sources', href: '#/sources', about: 'Keys and local models' }, { name: 'Studio tools', href: '#/todo', about: 'Setup and compatibility' }, { name: 'Languages', href: '#/languages', about: 'English, Español, العربية' }, { name: 'GitHub', href: 'https://github.com/imagine-art/OpenHiggsfield', about: 'Code and issues' }, { name: 'Discord', href: 'https://discord.gg/ETFn9MzWvG', about: 'Talk to the people building it' }] }] }),
 };

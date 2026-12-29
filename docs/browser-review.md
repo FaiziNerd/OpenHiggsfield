@@ -6,6 +6,12 @@ Chrome checked the routes below on the local browser build at 1440 and 390 pixel
 
 The image and video launchers passed prompt selection, model search and prompt transfer into the editor. App search retained the Soundscape query after opening its form and going back. Studio marketing uses the project's existing preview media. The featured titles, offers and home card art differ from the public reference.
 
+## Navigation and local profile
+
+After the public homepage finished loading at 390 pixels, the bottom bar exposed Home, Community, Generate, Library and Profile. Generate used `/start/imagine`, which resolved to the Image composer. Desktop Image and Video menus grouped four visual shortcuts above separate tool and model lists. The local studio uses its own media and skips hosted promotions.
+
+In production Chrome the mobile bar opened Image, Community, Library and Profile. The Image composer left the bottom edge free for its own controls. On desktop the Image menu expanded features and models independently. The Video menu accepted the down arrow and Enter to open the full composer. A saved local display name survived reload, appeared in the Live Canvas lobby and remained editable before joining. Recent projects reopened the saved canvas, and Favourites opened the matching Library filter. Signed-in public profiles and cloud libraries were outside these checks.
+
 ## Additional workflow checks
 
 Chrome at 1440 and 390 pixels verified the dedicated motion editor, storyboard planner, Canvas template duplication and Marketing Studio. The desktop motion run downloaded an MP4 and the narrow run downloaded a PNG. A four-frame storyboard opened in Cinema and created an animatic in Editing Room. Both layouts saved 4:5 and 9:16 campaign variants. The stored shot lists retained the product guide and opening message. Returning to discovery restored the prior scroll position. Desktop keyboard search and the mobile menu opened Motion Design.
@@ -31,7 +37,7 @@ The production build ran from a project subdirectory under Chrome at 1440 × 900
 | Open Image | An example filled the prompt. A portrait aspect produced an 864 × 1152 request in the simulated local workflow. |
 | Make a new edit | Reordered pictures, a clip, a sound track, the edit name, a vertical shape and two fades survived reload. Playback advanced the playhead. |
 
-Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 207 Vitest tests in 39 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
+Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 211 Vitest tests in 40 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
 
 ## Reframe
 
@@ -96,6 +102,9 @@ These earlier local renders predate the GPU and Community changes. See the [curr
 |---|---:|---:|
 | `#/` | Pass | Pass |
 | `#/image` | Pass | Pass |
+| `#/start/imagine` | Pass | Pass |
+| `#/gallery/all` | Pass | Pass |
+| `#/profile` | Pass | Pass |
 | `#/ai/image` | Pass | Pass |
 | `#/ai/video` | Pass | Pass |
 | `#/assets` | Pass | Pass |

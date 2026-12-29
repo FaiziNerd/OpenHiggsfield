@@ -19,6 +19,14 @@ Run `npm run rooms` for the optional [ws](https://github.com/websockets/ws) 8.23
 
 Run `npm run check` and `npm run test:rooms` from browser-studio. Tests simulate ComfyUI and paid API responses. GPU training, portrait quality and paid dubbing require separate verification. The browser smoke test used a synthetic 24 fps clip, real FFmpeg core files, two local tabs and the Arabic language switch.
 
+## Navigation and profile
+
+On a phone, use the lower navigation bar on Home, Community, Library and Profile. **Generate** opens the full Image composer through `#/start/imagine`. **Library** opens `#/gallery/all`. The top menu retains Video, search and the rest of the tools. The lower bar hides in editors and during a Library selection.
+
+On desktop, hover over **Image** or **Video**, or focus the link and press the down arrow. Each menu has four primary tools, with independent **More** buttons for features and models. Choose **Image tools** or **Video tools** for the introductory guides. **Community** has shortcuts for projects, Live Canvas and Profile.
+
+At `#/profile`, set a local display name, reopen a recent film, timeline or graph, or jump to favourites. A blank name restores Guest. The name is stored in this browser and suggested before joining a Live Canvas room. Other editors see the name you choose when you join.
+
 ## Live Canvas
 
 1. Open **Work together** in Canvas. The people icon in an existing graph starts from that graph. Choose a display name, connection and starting copy, then select **Start room**.

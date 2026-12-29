@@ -7,6 +7,24 @@ globalThis.screenGuide = [
   ],
   [
     "OpenHiggsfield",
+    "#/start/imagine",
+    "preview/start-imagine-1440.jpg",
+    "preview/start-imagine-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
+    "#/gallery/all",
+    "preview/gallery-all-1440.jpg",
+    "preview/gallery-all-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
+    "#/profile",
+    "preview/profile-1440.jpg",
+    "preview/profile-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
     "#/image",
     "preview/image-1440.jpg",
     "preview/image-390.jpg"

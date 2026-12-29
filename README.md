@@ -30,6 +30,14 @@ npm start
 
 The launcher builds the app, starts the local helper and opens the studio. For a static deployment run `npm run build` and serve `apps/web/dist` over HTTP or HTTPS. Build from the checkout so the notebook and licences in the parent directory are available. Keep the local helper on your own computer.
 
+## Find tools and recent work
+
+| Phone navigation | Local profile |
+|---|---|
+| ![Home with five shortcuts along the bottom](docs/screens/preview/home-390.jpg) | ![Local name, recent projects and workspace controls](docs/screens/preview/profile-390.jpg) |
+
+On a phone, tap the lime button to open Image or use the menu for Video. **Profile** lets you reopen recent work and set the display name suggested in Live Canvas. The name and project list stay in this browser. On desktop, hover over Image or Video to find tools and models, or press the down arrow while focused on either link.
+
 ## Edit one area of a photo
 
 ![Image editing entry screen with the photo chooser](docs/screens/preview/image-editing-1440.jpg)

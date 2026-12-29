@@ -14,11 +14,13 @@ The [current review](browser-review.md) covers image and video composers, mixed-
 
 ### Creation and navigation review, 29 December 2026
 
-The signed-out reference and the static production build were compared in Chrome at 1440 × 900 and 390 × 844. The current screen table covers 52 routes and states. The app uses different artwork, its own identity and actual provider connections. Account-only views, hosted offers and model quality remain unverified.
+The signed-out reference and the static production build were compared in Chrome at 1440 × 900 and 390 × 844. The current screen table covers 55 routes and states. The app uses different artwork, its own identity and actual provider connections. Account-only views, hosted offers and model quality remain unverified.
 
 | Public entry | Browser destination and behavior |
 |---|---|
-| Home and shortcuts | Image and Video open the full composers at `#/ai/image` and `#/ai/video`. Studios opens Cinema at `#/generate`. The phone drawer groups four visual shortcuts with search and the tool list. |
+| Home and shortcuts | Image and Video open the full composers at `#/ai/image` and `#/ai/video`. Studios opens Cinema at `#/generate`. The Image and Video menus open four tools directly and expand features and models separately. The phone drawer retains search and the full list. |
+| Phone navigation | Home, Community, Generate, Library and Profile stay within reach on discovery pages. `#/start/imagine` opens the Image composer. `#/gallery/all` opens Library with its optional filters. Editing screens hide the bar to leave room for the active controls. |
+| `/profile` | `#/profile` shows a browser-local name, counts, recent projects and workspace settings. Live Canvas suggests the name before joining. Account management and cross-device profiles remain unavailable. |
 | `/ai-image`, `/ai-video` | `#/image` and `#/video` retain the introductory guides. On phones the Video button opens the full composer. |
 | `/image-editing` | `#/image-editing` has a full-width photographic launcher, mask selection, browser adjustments, texture removal and a ComfyUI proposal. `#/layers` remains available for separating objects. |
 | `/ai-influencer` | `#/ai-influencer` shows three selectable examples. `#/ai-influencer-studio` opens the trait editor, and `#/ai-influencer-studio?mode=photo` accepts a portrait and optional motion clip. |

@@ -1,6 +1,6 @@
 # Static build screen check
 
-29 December 2026 · 52 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
+29 December 2026 · 55 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
 
 Chrome loaded the production build from a project subdirectory on a loopback server. The images show the first viewport at the listed CSS widths. The check flags empty pages, uncaught JavaScript exceptions and horizontal document overflow. It uses an empty browser profile without pairing or provider accounts. Empty, permission and setup states are expected. The captures do not verify all interactions, paid services, account-only screens or visual equivalence.
 
@@ -12,7 +12,7 @@ The Pages workflow also includes the guide under `screen-guide/`, with a button 
 
 ## Workflow checks and limits
 
-243 checks passed across 207 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
+247 checks passed across 211 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
 
 ### Hardware recommendation
 
@@ -32,6 +32,9 @@ node docs/check-screens.mjs '#/ai/video/reframe'
 | Route | Desktop | Mobile | Check |
 |---|---|---|---|
 | `#/home` | [1440](screens/preview/home-1440.jpg) | [390](screens/preview/home-390.jpg) | Rendered |
+| `#/start/imagine` | [1440](screens/preview/start-imagine-1440.jpg) | [390](screens/preview/start-imagine-390.jpg) | Rendered |
+| `#/gallery/all` | [1440](screens/preview/gallery-all-1440.jpg) | [390](screens/preview/gallery-all-390.jpg) | Rendered |
+| `#/profile` | [1440](screens/preview/profile-1440.jpg) | [390](screens/preview/profile-390.jpg) | Rendered |
 | `#/image` | [1440](screens/preview/image-1440.jpg) | [390](screens/preview/image-390.jpg) | Rendered |
 | `#/video` | [1440](screens/preview/video-1440.jpg) | [390](screens/preview/video-390.jpg) | Rendered |
 | `#/audio` | [1440](screens/preview/audio-1440.jpg) | [390](screens/preview/audio-390.jpg) | Rendered |
