@@ -32,13 +32,13 @@
     },
     {
       "section": "guide-movie-tools",
-      "height": 1667,
+      "height": 1757,
       "links": 3,
       "buttons": 0
     },
     {
       "section": "guide-scenes",
-      "height": 523,
+      "height": 631,
       "links": 3,
       "buttons": 0
     },
@@ -50,19 +50,19 @@
     },
     {
       "section": "guide-shots",
-      "height": 613,
+      "height": 549,
       "links": 4,
       "buttons": 2
     },
     {
-      "section": "guide-selector",
-      "height": 825,
-      "links": 0,
-      "buttons": 16
+      "section": "guide-catalogue",
+      "height": 552,
+      "links": 14,
+      "buttons": 1
     },
     {
       "section": "guide-cases",
-      "height": 810,
+      "height": 706,
       "links": 0,
       "buttons": 9
     },
@@ -74,19 +74,19 @@
     },
     {
       "section": "guide-lessons",
-      "height": 736,
+      "height": 776,
       "links": 12,
       "buttons": 2
     },
     {
       "section": "guide-faq",
-      "height": 824,
-      "links": 0,
+      "height": 1124,
+      "links": 2,
       "buttons": 0
     },
     {
       "section": "guide-more",
-      "height": 1044,
+      "height": 1664,
       "links": 58,
       "buttons": 0
     }

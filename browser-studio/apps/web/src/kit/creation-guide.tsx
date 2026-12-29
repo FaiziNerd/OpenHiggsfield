@@ -3,7 +3,8 @@ import {ArrowRight} from 'lucide-react';
 import {useState} from 'react';
 import type {Draft} from './draft.ts';
 import {GuideRail} from './guide-rail.tsx';
-import {imageTools,videoTools,shots,lessons,cases,movieCases,questions} from './guide-data.ts';
+import {imageTools,videoTools,shots,lessons,cases,movieCases,questions,variations} from './guide-data.ts';
+import {modelRoute} from './model-route.ts';
 import './creation-guide.css';
 
 type Guide = {video:boolean; draft:Draft; expand:()=>void};
@@ -46,18 +47,48 @@ function VideoTools(){
     </section>
   </>;
 }
+function ImageCase({item,compose}:{item:typeof cases[number];compose:(text:string)=>void}){
+  const [index,choose]=useState(0);
+  const [title,id,original]=item;
+  const ideas=[[id,original] as const,...variations[id]];
+  const [cover,text]=ideas[index]!;
+  return <article>
+    <button className="guide-idea" onClick={()=>compose(text)} title={text}><Art id={cover}/><span>{title}<ArrowRight size={20}/></span></button>
+    <div className="guide-variations" role="group" aria-label={title}>
+      {ideas.map(([pic,prompt],i)=><button key={pic} onClick={()=>choose(i)} aria-label={prompt} title={prompt} aria-pressed={i===index}><Art id={pic}/></button>)}
+    </div>
+  </article>;
+}
+function MovieModels({draft,open,compose}:{draft:Draft;open:()=>void;compose:()=>void}){
+  const models=draft.models.filter((m,i,list)=>list.findIndex(q=>q.name===m.name)===i).slice(0,14);
+  return <section className="guide-catalogue">
+    <div className="guide-centre">
+      <h2>Explore video models in OpenHiggsfield</h2>
+      <p>Compare frame inputs, lengths and aspect ratios. You can browse every model before connecting a provider.</p>
+      <button className="btn btn-white" onClick={open}>Explore all models</button>
+    </div>
+    <div className="guide-badges">{models.map((m,i)=><a key={m.name} href={modelRoute(m)} title={m.name} className={'badge-'+i} onClick={e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();draft.choose(m);compose();
+    }}>
+      <strong>{m.name}</strong><small>{m.maker||m.provider}</small>
+    </a>)}</div>
+  </section>;
+}
 function ModelGuide({video,draft,compose}:Omit<Guide,'expand'>&{compose:()=>void}){
+  const [explore,setExplore]=useState(false);
   const [filter, search] = useState('');
   const [index, preview] = useState(0);
   const [all, setAll] = useState(false);
   const results=draft.models.filter(m=>(m.name+' '+m.provider).toLowerCase().includes(filter.trim().toLowerCase()));
   const selected=results[index]??results[0];
   const shown=all||filter?results:results.slice(0,video?14:5);
+  if(video&&!explore)return <MovieModels draft={draft} compose={compose} open={()=>{setExplore(true);requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.guide-selector input')?.focus())}}/>;
   return <section className="guide-selector">
     <h2>Explore {video?'video':'image'} models</h2>
-    <p className="guide-intro">Preview a model’s inputs and output options. The list includes models that need a separate connection.</p>
+    <p className="guide-intro">Compare inputs and output options. Some models require a separate connection. The example artwork comes from our scene library.</p>
     {selected&&<div className="guide-comparison" aria-live="polite">
-      {!video&&<div><h3>Example subject</h3><Art id={selected.provider==='browser-image'?'voxel':'product-shot'}/><p>{selected.provider==='browser-image'?'A single green bottle with a gold stopper':'Green glass perfume bottle on a ledge, backlit at sunrise'}</p></div>}
+      {!video&&<div><h3>Example subject</h3><Art id={selected.provider==='browser-image'?'voxel':'product-shot'}/><p>{selected.provider==='browser-image'?'Small red block robot on a pale floor':'Amber perfume bottle on a ledge, backlit at sunrise'}</p></div>}
       <div>
         <h3>{selected.name}</h3>
         {!video&&<Art id={selected.slots.references?'packshots':'poster'}/>}
@@ -73,6 +104,7 @@ function ModelGuide({video,draft,compose}:Omit<Guide,'expand'>&{compose:()=>void
       <input type="search" className="input" placeholder="Search by model or provider" aria-label="Search by model or provider" value={filter} onChange={e=>{search(e.target.value);preview(0)}}/>
       {!filter&&results.length>(video?14:5)&&<button className="btn btn-soft" aria-expanded={all} onClick={()=>{setAll(!all);preview(0)}}>{all?'Show fewer':'All models'}</button>}
       {selected&&<button className="btn btn-white" onClick={()=>{draft.choose(selected);compose()}}>Use this model</button>}
+      {video&&<button className="btn btn-soft" onClick={()=>setExplore(false)}>Back to featured models</button>}
     </div>
   </section>;
 }
@@ -104,6 +136,7 @@ function Guides({video}:{video:boolean}) {
     </section>
     <section className="guide-faq"><h2>Frequently asked questions</h2>
       {questions.map(([q,a],i)=><details name="creation-questions" key={q} open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
+      {video&&<div className="guide-help"><a className="btn btn-soft" href="#/learn?lesson=film">Plan a film</a><a className="btn btn-soft" href="#/learn?lesson=camera">Camera guide</a></div>}
     </section>
     <section className="guide-more"><h2>More creative tools</h2><div>{routes.map(([name,to])=><a className="chip" key={to} href={'#/'+to}>{name}</a>)}</div></section>
   </>;
@@ -134,9 +167,9 @@ export function CreationGuide({video, draft, expand}:Guide){
       <div className="guide-caption"><div><h2>Find a starting point for your project</h2><p>Pick an example to load its prompt. Adjust the details before you generate.</p></div>
         <button className="btn btn-white" onClick={()=>compose()}>Start a draft</button>
       </div>
-      <GuideRail name="examples">{(video?movieCases:cases).map(([title,src,prompt])=><button key={src} onClick={()=>compose(prompt)}>
+      <GuideRail name="examples">{video?movieCases.map(([title,src,prompt])=><button className="guide-idea" key={src} onClick={()=>compose(prompt)}>
         <Art id={src}/><span>{title}<ArrowRight size={20}/></span>
-      </button>)}</GuideRail>
+      </button>):cases.map(item=><ImageCase key={item[1]} item={item} compose={compose}/>)}</GuideRail>
     </section>
     {!video&&<section className="guide-animate"><div><h2>Turn a picture into a moving scene</h2>
       <p>Use an image as the first frame of a video or move the camera over a still in your browser.</p>

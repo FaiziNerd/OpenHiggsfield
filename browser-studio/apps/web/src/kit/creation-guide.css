@@ -54,9 +54,13 @@
 .guide-track{display:flex;gap:20px;touch-action:pan-y pinch-zoom;text-align:left}
 .guide-track>*{position:relative;flex:0 0 32%;min-width:0;border-radius:18px;overflow:hidden}
 .guide-track>*:focus-visible{outline-offset:-3px}
-.guide-cases .guide-track button{aspect-ratio:.74}
+.guide-cases .guide-idea{position:relative;display:block;width:100%;aspect-ratio:.74}
 .guide-cases button span{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;padding:88px 24px 24px;background:linear-gradient(transparent,#000c);text-align:left;font:700 28px/1.1 var(--display);text-transform:uppercase}
 .guide-cases .guide-track img{height:100%}
+.guide-variations{position:absolute;inset:16px 14px auto;display:flex;gap:6px;justify-content:center}
+.guide-variations button{padding:2px;border-radius:12px;background:#1818189e}
+.guide-variations button[aria-pressed=true]{background:#fff}
+.guide-variations button img{width:clamp(34px,4vw,54px);aspect-ratio:1;border-radius:10px}
 .guide-cases svg{flex:none}
 .guide-shots .guide-track>*{flex-basis:40%}
 .guide-shots .guide-track>*:nth-child(2){flex-basis:28%}
@@ -85,6 +89,41 @@
 .guide-faq p{margin:8px 24px 24px 0}
 .guide-more>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .guide-more .chip{height:auto;min-height:32px;padding:6px 14px;white-space:normal}
+.guide-catalogue{display:grid;place-items:center}
+.guide-badges,.guide-centre{grid-area:1/1}
+.guide-centre{width:min(45%,580px);z-index:1}
+.guide-badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:22px;min-height:820px;width:100%;align-items:center;justify-items:center}
+.guide-badges a{display:grid;align-content:center;gap:8px;padding:14px 12px;width:100%;max-width:198px;height:122px;border-radius:24px;background:radial-gradient(ellipse at top left,#333,#131313);border:1px solid #ffffff15}
+.guide-badges a:hover{border-color:var(--lime)}
+.guide-badges strong{line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.guide-badges small{color:#aaa}
+.guide-badges:before{content:"";grid-column:2/5;grid-row:2/5}
+.guide-badges .badge-1{grid-column:3}
+.guide-badges .badge-2{grid-column:5}
+.guide-badges .badge-10{grid-column:2}
+.guide-badges .badge-11{grid-column:3}
+.guide-badges .badge-12{grid-column:4}
+.guide-badges .badge-13{grid-column:5}
+.guide-help{display:flex;gap:12px;justify-content:center;margin-top:24px}
+.launch-video + .creation-guide .guide-cases h2{display:none}
+@media(min-width:951px){
+ .creation-guide .guide-image-tools{padding-inline:max(96px,calc(50% - 624px))}
+ .guide-image-tools .guide-caption h2{font-size:50px;line-height:56px;max-width:620px}
+ .guide-image-tools img{aspect-ratio:1.52}
+ .guide-transition{margin-top:172px}
+ .guide-transition img{aspect-ratio:.72}
+ .creation-guide .guide-scenes{padding-block:140px}
+ .creation-guide .guide-selector{padding-block:40px}
+ .creation-guide .guide-lessons{padding-block:122px}
+ .creation-guide .guide-faq{padding-block:136px}
+ .creation-guide .guide-shots{padding-block:106px}
+ .creation-guide .guide-cases{padding-block:106px}
+ .creation-guide .guide-animate{padding-block:62px}
+ .creation-guide .guide-more{padding-bottom:112px}
+ .launch-video + .creation-guide .guide-cases{padding-block:86px}
+ .launch-video + .creation-guide .guide-cases .guide-track>*{flex-basis:calc((100% - 60px)/4)}
+ .launch-video + .creation-guide .guide-idea{aspect-ratio:.62}
+}
 @media(max-width:950px){
  .creation-guide>section{padding:60px 16px}
  .guide-grid{gap:12px}
@@ -92,6 +131,27 @@
  .guide-track>*{flex-basis:45%}
 }
 @media(max-width:700px){
+ .creation-guide .guide-selector{padding-block:40px}
+ .guide-selector .guide-models{flex-wrap:nowrap;overflow:auto;justify-content:start}
+ .guide-models .chip{flex:none}
+ .guide-comparison{margin-bottom:20px}
+ .guide-comparison img{aspect-ratio:1.35}
+ .creation-guide .guide-catalogue{display:flex;flex-direction:column;gap:42px;padding-block:100px}
+ .guide-centre{width:100%}
+ .guide-badges{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0}
+ .guide-badges:before{display:none}
+ .guide-badges a{flex:0 0 160px;scroll-snap-align:start;height:100px}
+ .guide-badges small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .creation-guide .guide-faq{padding-block:92px}
+ .launch-video + .creation-guide .guide-faq{padding-block:124px}
+ .creation-guide .guide-shots{padding-block:28px}
+ .creation-guide .guide-lessons{padding-block:80px}
+ .creation-guide .guide-more{padding-bottom:128px}
+ .launch-video + .creation-guide .guide-cases{padding-block:40px}
+ .guide-help .btn{padding:0 14px}
+ .guide-faq summary{min-height:58px}
+ .guide-more .chip{padding:9px 20px;min-height:40px;font-size:14px}
+ .guide-more>div{max-width:318px;margin:auto}
  .creation-guide .guide-start{padding-top:60px}
  .launch-video + .creation-guide .guide-start{padding-top:64px}
  .creation-guide h2{font-size:29px;line-height:32px}
@@ -106,12 +166,13 @@
  .guide-image-tools .btn{width:100%}
  .guide-image-tools>div:last-child{display:flex;flex-direction:column;gap:36px}
  .guide-image-tools p{margin-bottom:0}
- .guide-transition{margin-top:52px;gap:32px}
+ .guide-transition{margin-top:70px;gap:44px}
  .guide-transition>div:first-child{order:1}
  .guide-transition h3{font-size:27px}
  .guide-scenes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:90%;overflow-x:auto;scroll-snap-type:x mandatory}
  .guide-scenes a{scroll-snap-align:center}
- .guide-scenes img{height:260px}
+ .guide-scenes img{height:308px}
+ .creation-guide .guide-scenes{padding-block:90px}
  .creation-guide .guide-cinema{min-height:532px}
  .guide-cinema p,.guide-animate p{font-size:16px}
  .guide-shots .guide-track>*,.guide-shots .guide-track>*:nth-child(2){flex-basis:90%}

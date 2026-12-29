@@ -52,3 +52,43 @@ export const questions = [
   ['Can I share a workflow?', 'Open a Canvas room and share the room address with a collaborator. Your own media and connection details stay in your browser.'],
   ['Can I add sound?', 'Record or generate speech in Audio. Bring the file into Editing Room, align it with your footage and export the cut.']
 ] as const;
+
+// Every short example works with the browser model's 12-word limit.
+export const variations = {
+  'product-shot':[
+    ['in-hand','Small gold watch resting across a red glove'],
+    ['pour','Citrus soda pouring into a frosted glass'],
+    ['product-spin','Pair of enamel rings on a marble pedestal'],
+    ['unbox','Blue camera emerging from an open paper box']
+  ],
+  sticker:[
+    ['emoji','Small yellow robot holding a letter'],
+    ['voxel','Tiny square purple sheep wearing red boots'],
+    ['miniature','Pine tree growing in a white coffee cup'],
+    ['comic','Pink cloud raining tiny yellow stars']
+  ],
+  cover:[
+    ['night-crossing','Dark alley glowing with blue paper lanterns'],
+    ['after-hours','Teal roadster reflected in a midnight puddle'],
+    ['amber-dunes','Solitary traveller under two amber suns'],
+    ['soundscape','White headphones floating over concentric rings']
+  ],
+  'storyboard-sheet':[
+    ['start-end','A courier pushes open a heavy wooden door'],
+    ['video-scene','A red balloon escapes above the rooftops'],
+    ['nine-angles','A blue satellite drifting past a cratered moon'],
+    ['new-angle','Low angle view of a hovering orange bus']
+  ],
+  packshots:[
+    ['billboard','Two-tone poster for a summer lemonade stand'],
+    ['trading-card','Playing card featuring a silver owl'],
+    ['poster','Green paper sleeve around a ceramic mug'],
+    ['figurine','Tiny violet figurine in a clear gift box']
+  ],
+  interior:[
+    ['relight','Wide circular window catching the last orange sunlight'],
+    ['sketch','Ink sketch of an arched library doorway'],
+    ['studio-arc','Red cylindrical plinth on a dark stage'],
+    ['seamless','Repeating pattern of yellow stars on a navy rug']
+  ]
+} as const;

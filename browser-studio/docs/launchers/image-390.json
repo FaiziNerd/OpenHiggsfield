@@ -50,7 +50,7 @@
     },
     {
       "section": "guide-selector",
-      "height": 1454,
+      "height": 1186,
       "links": 0,
       "buttons": 7
     },
@@ -58,7 +58,7 @@
       "section": "guide-cases",
       "height": 810,
       "links": 0,
-      "buttons": 9
+      "buttons": 39
     },
     {
       "section": "guide-animate",
@@ -74,19 +74,19 @@
     },
     {
       "section": "guide-lessons",
-      "height": 736,
+      "height": 776,
       "links": 12,
       "buttons": 2
     },
     {
       "section": "guide-faq",
-      "height": 824,
+      "height": 988,
       "links": 0,
       "buttons": 0
     },
     {
       "section": "guide-more",
-      "height": 964,
+      "height": 1568,
       "links": 54,
       "buttons": 0
     }

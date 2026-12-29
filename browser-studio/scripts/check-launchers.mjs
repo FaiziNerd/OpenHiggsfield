@@ -49,9 +49,27 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       section:s.className, height:Math.round(s.getBoundingClientRect().height), links:s.querySelectorAll('a').length,
       buttons:s.querySelectorAll('button').length
     })));
+    // The subscription area is replaced by our own local/browser/provider comparison.
+    const baseline=video
+      ? mobile?[1876,1758,632,532,547,552,704,null,774,1124,1656]:[1022,2219,720,936,817,980,854,null,626,900,520]
+      : mobile?[1970,2746,1183,812,490,null,774,988,1576]:[966,1873,998,1054,510,null,626,836,520];
+    assert.equal(values.sections.length,baseline.length);
+    for(const [i,{section,height}] of values.sections.entries()) {
+      if(baseline[i])assert.ok(Math.abs(height-baseline[i])<=32,section+' measured '+height+' vs '+baseline[i]);
+      if(process.env.STUDIO_SCREEN_DIR&&i!==0){
+        const pane=page.locator('.'+section);
+        await pane.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-52));
+        await pane.locator('img').evaluateAll(items=>Promise.all(items.map(i=>{i.loading='eager';return i.decode()})));
+        await capture(kind+'-'+section.slice(6));
+      }
+    }
     values.footer=await page.locator('footer section').evaluateAll(ss=>ss.map(s=>s.querySelectorAll('a').length));
     assert.deepEqual(values.footer,[16,12,8,18,3,7,4,8,3]);
+    await page.locator('footer').evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-52));
+    await capture(kind+'-footer');
     assert.equal(await page.locator('.guide-more a').count(),video?58:54);
+    if(video)assert.equal(await page.locator('.guide-badges a').count(),14);
+    else assert.equal(await page.locator('.guide-variations button').count(),30);
     assert.equal(await page.locator('.guide-lessons a').count(),12);
     assert.equal(await page.locator('.guide-faq details').count(),10);
     assert.equal(await page.locator('.guide-faq details[open]').count(),1);
@@ -72,10 +90,16 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       await page.waitForFunction(([name,x])=>Math.round(document.querySelector('[aria-label="'+name+'"] .guide-track').getBoundingClientRect().x)===x,[item,x]);
       assert.equal((await rect(track))[0],x);
     }
-    await page.locator('.guide-cases .guide-track button').first().click();
-    assert.match(await prompt.inputValue(),video?/cyclist/:/perfume/);
+    if(!video) {
+      const choice=button('Small gold watch resting across a red glove');
+      await choice.click();
+      assert.equal(await choice.getAttribute('aria-pressed'),'true');
+    }
+    await page.locator('.guide-cases .guide-idea').first().click();
+    assert.match(await prompt.inputValue(),video?/cyclist/:/gold watch/);
     assert.equal(await page.evaluate(()=>scrollY),0);
     await load(kind);
+    if(video)await button('Explore all models').click();
     const filter=page.getByRole('searchbox',{name:'Search by model or provider'});
     await filter.fill('no model by this name');
     assert.equal(await page.locator('.guide-models').innerText(),'No matching models');
