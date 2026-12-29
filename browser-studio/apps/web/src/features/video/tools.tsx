@@ -1,10 +1,9 @@
 import { Button, Field } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
-import { addCreation } from '@openhiggsfield/studio-core';
-import { run, askForSource, isOn } from '../../kit/studio.ts';
-import { LOCAL_MODELS } from '@openhiggsfield/providers';
-import { input, type Media } from '../../kit/media.ts';
-import { MediaSlot } from '../../kit/media-pick.tsx';
+import { addClip, addCreation, edits, keep, newEdit } from '@openhiggsfield/studio-core';
+import { lengthOfMedia } from '../../kit/duration.ts';
+import { go } from '../../kit/router.ts';
+import type { Media } from '../../kit/media.ts';
 import type { Mode } from '../../kit/convert.ts';
 
 export function VideoTools({ clip }: { clip?: Media }) {
@@ -12,6 +11,23 @@ export function VideoTools({ clip }: { clip?: Media }) {
   const [status, tell] = useState('');
   const [working, busy] = useState(false);
   const control = useRef<AbortController | null>(null);
+  useEffect(() => () => control.current?.abort(), []);
+  async function openTimeline() {
+    if (!clip) { go('editing-room', { tool: 'moments' }); return; }
+    const task = control.current = new AbortController();
+    busy(true);
+    tell('Preparing an editable copy…');
+    try {
+      const full = await lengthOfMedia(clip.blob, 'video');
+      const assetId = clip.assetId ?? await keep(clip.blob, clip.name);
+      task.signal.throwIfAborted();
+      const edit = addClip(newEdit(clip.name), { assetId, name: clip.name, kind: 'video', full, length: full });
+      await edits.save(edit);
+      task.signal.throwIfAborted();
+      go('editor/' + edit.id, { tool: 'moments' });
+    } catch (e) { tell(task.signal.aborted ? 'Stopped.' : (e as Error).message); }
+    finally { busy(false); }
+  }
   async function start() {
     if (!clip) return;
     const task = new AbortController();
@@ -26,6 +42,8 @@ export function VideoTools({ clip }: { clip?: Media }) {
     finally { busy(false); }
   }
   return <div className="panel stack">
+    <Button disabled={working} onClick={() => void openTimeline()}>{clip ? 'Edit this clip on a timeline' : 'Edit a long video'}</Button>
+    <small className="dim">Edit selected sections of a video up to ten minutes long. Keep the original sound and save as you work.</small>
     <Field label="Local video export">
       <select className="input" value={mode} disabled={working} onChange={e => choose(e.target.value as Mode)}>
         {['30','48','60'].map(f => <option key={f} value={f}>Smoother video · {f} fps</option>)}
@@ -38,35 +56,4 @@ export function VideoTools({ clip }: { clip?: Media }) {
   </div>;
 }
 
-export function LipSync({ portrait }: { portrait?: Media }) {
-  const [audio, set] = useState<Media>();
-  const [duration, length] = useState('5');
-  const [aspect, size] = useState('16:9');
-  const [seconds, measure] = useState<number>();
-  const [error, fail] = useState(false);
-  useEffect(() => () => { if (audio) URL.revokeObjectURL(audio.url); }, [audio]);
-  const short = seconds !== undefined && seconds + 0.02 < Number(duration);
-  const [consent, allow] = useState(false);
-  useEffect(() => allow(false), [portrait]);
-  const [working, busy] = useState(false);
-  const model = LOCAL_MODELS.find(m => m.id === 'lip-sync')!;
-  async function start() {
-    if (!isOn('comfyui')) { askForSource('Connect ComfyUI for local lip sync.'); return; }
-    busy(true);
-    try { await run({ model, prompt: 'Natural expression', start: input(portrait), audio: input(audio), duration, aspect }, 'video'); }
-    finally { busy(false); }
-  }
-  return <div className="panel stack"><h3>Local lip sync · LTX 2.5</h3>
-    <p className="small dim">Pick a recording at least as long as the shot. The model approximates speech movements.</p>
-    <MediaSlot label="Recording" accept="audio" value={audio} onChange={a => { set(a); allow(false); measure(undefined); fail(false); }} />
-    {audio && <audio key={audio.url} src={audio.url} controls preload="metadata"
-      onLoadedMetadata={e => { if (Number.isFinite(e.currentTarget.duration)) measure(e.currentTarget.duration); }}
-      onError={() => fail(true)}/>}
-    {error && <p className="small dim">This browser cannot preview the recording. Verify its duration before continuing.</p>}
-    {short && <p role="alert" className="small">The recording is too short for this duration.</p>}
-    <select aria-label="Lip sync aspect" className="input" value={aspect} onChange={e => size(e.target.value)}>{model.aspect!.values.map(a => <option key={a} value={a}>{a}</option>)}</select>
-    <select aria-label="Lip sync duration"  className="input" value={duration} onChange={e => length(e.target.value)}>{model.duration!.values.map(s => <option key={s} value={s}>{s} seconds</option>)}</select>
-    <label><input type="checkbox" checked={consent} onChange={e => allow(e.target.checked)} /> I have permission to animate this person with this recording.</label>
-    <Button disabled={!audio || !portrait || !consent || short || working} onClick={() => void start()}>Animate portrait locally</Button>
-  </div>;
-}
+export { LipSync } from './lip-sync.tsx';

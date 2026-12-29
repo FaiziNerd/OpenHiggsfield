@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url)); const read = (p) => readFileSync(join(root, p), 'utf8'); const lock = JSON.parse(read('package-lock.json')).packages; const allowed = /^(MIT|ISC|Apache-2\.0|BSD-[23]-Clause|OFL-1\.1|0BSD|CC0-1\.0)$/;
 const seen = new Map(); const visit = (name, from) => { const paths = []; let at = from; while (at) { paths.push(`${at}/node_modules/${name}`); at = at.includes('/node_modules/') ? at.slice(0, at.lastIndexOf('/node_modules/')) : ''; } paths.push(`node_modules/${name}`); const path = paths.find((p) => lock[p]); if (!path) throw Error(`Missing dependency in lockfile: ${name}`); const info = lock[path]; if (info.link) { for (const d of Object.keys(lock[info.resolved].dependencies ?? {})) visit(d, info.resolved); return; } if (seen.has(path)) return; seen.set(path, { name, version: info.version }); for (const d of Object.keys(info.dependencies ?? {})) visit(d, path); };
-visit('@openhiggsfield/web', ''); const wrong = []; const parts = [];
+visit('@openhiggsfield/web', ''); visit('@openhiggsfield/teams', ''); const wrong = []; const parts = [];
 // These npm tarballs supply a licence identifier without a separate text file.
 const separate = {
   'embla-carousel 8.6.0':'embla-carousel.txt',
@@ -20,7 +20,7 @@ for (const [path, p] of [...seen].sort((a, b) => a[1].name.localeCompare(b[1].na
   const title = `${p.name} ${p.version}`;
   // pdf-lib uses pako's MIT wrapper and Zlib implementation. Preserve both
   // texts: the npm package's top-level LICENSE contains only its MIT terms.
-  const pako = title === 'pako 1.0.11' && license === '(MIT AND Zlib)';
+  const pako = ['pako 1.0.11', 'pako 2.1.0'].includes(title) && license === '(MIT AND Zlib)';
   if (!allowed.test(license) && !pako) wrong.push(`${p.name} has the licence "${license}", which is not on the allowed list.`);
   const file = readdirSync(join(root, path)).find((n) => /^licen[cs]e/i.test(n));
   let text = file ? read(join(path,file)).trim() : separate[title] && read(join('licenses',separate[title])).trim();

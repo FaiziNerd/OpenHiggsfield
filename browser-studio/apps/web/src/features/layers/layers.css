@@ -15,3 +15,9 @@
 
 .layers [aria-label="Subject"] {max-width:100%;display:flex;flex-wrap:wrap}
 .layers [aria-label="Subject"] [role=tab] {font-size:12px;padding-inline:8px}
+.layers .layer-list { grid-template-columns:minmax(0,1fr) }
+.layers .layer-list .row { min-width:0 }
+.layers .layer-list canvas { width:32px;height:32px;border-radius:6px;flex:none }
+.layers progress { width:100%;accent-color:var(--lime) }
+.layer-colours summary {cursor:pointer;font-size:14px;padding-block:6px}
+.layer-colours[open] summary {margin-bottom:8px}

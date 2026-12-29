@@ -40,8 +40,14 @@ export function locate(p: Composition, at: number) {
 // of each source logo, independent of the library and subsequent edits.
 let storage: ReturnType<typeof createStore> | undefined;
 const store = () => storage ??= createStore('openhiggsfield-motion', 'designs');
-export const draft = () => get<Composition>('draft', store());
-export const saveDraft = (p: Composition) => set('draft', p, store());
+export type Tab = 'design' | 'layers' | 'curve' | 'versions';
+export interface MotionDraft { project: Composition; at: number; panel: Tab; selection?: string }
+export async function draft(): Promise<MotionDraft | undefined> {
+  const saved = await get<MotionDraft | Composition>('draft', store());
+  if (!saved || 'project' in saved) return saved;
+  return { project: saved, panel:'design', at: Math.floor(saved.scenes[0]!.seconds * saved.fps * .55) };
+}
+export const saveDraft = (p: MotionDraft) => set('draft', p, store());
 export async function keepVersion(input: Omit<Version,'number'>): Promise<Version> {
   let number = 0;
   await update<{ seq: number }>('sequence', old => ({ seq: number = (old?.seq ?? 0) + 1 }), store());

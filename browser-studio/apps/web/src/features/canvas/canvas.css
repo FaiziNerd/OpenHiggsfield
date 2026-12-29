@@ -1,4 +1,4 @@
-.canvas-hero { position: relative; overflow: hidden; display: grid; justify-items: center; padding: 40px 20px 28px; background: #05070b; } .canvas-glow { position: absolute; inset: -30% 10% 30%; background: radial-gradient(closest-side, rgb(40 110 255 / 0.5), transparent); filter: blur(20px); } .canvas-hero > .sketch { position: relative; width: min(820px, 100%); height: 260px; margin-bottom: 14px; } .canvas-hero .center { position: relative; } .sketch { width: 100%; height: 150px; } .sketch rect { fill: #1a1d22; stroke: rgb(255 255 255 / 0.16); stroke-width: 2; } .sketch path { fill: none; stroke: #5d9bff; stroke-width: 4; } .sketch text { fill: #cfd4dc; font: 600 24px var(--font); } .canvas-card { position: relative; text-align: left; } .canvas-card .sketch { border-radius: 14px; background: #0a0c10; } .canvas-card strong { display: block; margin-top: 8px; } .canvas-card small { color: var(--dim); font-size: 12px; } .canvas-card > .icon-btn { position: absolute; top: 8px; right: 8px; background: #000a; } .canvas-card:hover .sketch { box-shadow: 0 0 0 2px var(--line-2); }
+.canvas-hero { position: relative; overflow: hidden; display:grid; justify-items:center; margin-inline:16px; min-height:350px; padding:83px 8px 24px; background: #05070b; } .canvas-glow { position: absolute; inset: -30% 10% 30%; background: radial-gradient(closest-side, rgb(40 110 255 / 0.5), transparent); filter: blur(20px); } .canvas-hero > .sketch { position:absolute; inset:0; height:100%; width:100%; opacity:.6; pointer-events:none; mask-image:linear-gradient(90deg,#000,transparent 37%,transparent 63%,#000); } .canvas-hero .center { position: relative; } .sketch { width: 100%; height: 150px; } .sketch rect { fill: #1a1d22; stroke: rgb(255 255 255 / 0.16); stroke-width: 2; } .sketch path { fill: none; stroke: #5d9bff; stroke-width: 4; } .sketch text { fill: #cfd4dc; font: 600 24px var(--font); } .canvas-card { position: relative; text-align: left; } .canvas-card .sketch { border-radius: 14px; background: #0a0c10; } .canvas-card strong { display: block; margin-top: 8px; } .canvas-card small { color: var(--dim); font-size: 12px; } .canvas-card > .icon-btn { position: absolute; top: 8px; right: 8px; background: #000a; } .canvas-card:hover .sketch { box-shadow: 0 0 0 2px var(--line-2); }
 .desk-page { display: grid; grid-template-rows: 52px 1fr; height: calc(100dvh - 52px); } .desk-top { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #131518; } .desk-name { width: 220px; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-weight: 600; } .desk-name:focus, .desk-name:hover { background: var(--soft); } .desk { position: relative; overflow: hidden; background-color: #0a0b0d; background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.5px); cursor: grab; touch-action: none; } .desk-in { position: absolute; top: 0; left: 0; transform-origin: 0 0; } .lines { position: absolute; overflow: visible; width: 1px; height: 1px; pointer-events: none; } .lines g { pointer-events: stroke; cursor: pointer; } .wire { fill: none; stroke: #8b93a0; stroke-width: 2.5; } .wire-text { stroke: #ffc861; } .wire-image { stroke: #5d9bff; } .wire-video { stroke: #d1fe17; } .wire-new { stroke-dasharray: 6 5; } .hit { fill: none; stroke: transparent; stroke-width: 16; } .lines g:hover .wire { stroke: var(--bad); }
 .box { position: absolute; width: 260px; min-height: 84px; border-radius: 16px; background: #1a1d21; border: 1px solid var(--line-2); box-shadow: 0 14px 40px #0009; cursor: default; } .box header { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 14px; cursor: grab; font-size: 13px; } .box header .icon-btn { width: 26px; height: 26px; } .box-body { display: grid; gap: 8px; padding: 0 12px 12px; } .box-body img, .box-body video { width: 100%; border-radius: 10px; } .box .input { font-size: 12.5px; min-height: 34px; padding: 7px 10px; } .box-running { border-color: var(--lime); } .box-failed { border-color: var(--bad); } .port { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #1a1d21; background: #8b93a0; box-shadow: 0 0 0 1.5px var(--line-2); } .port::after { content: ''; position: absolute; inset: -11px; } .port-in { left: -9px; } .port-out { right: -9px; cursor: crosshair; } .port-text { background: #ffc861; } .port-image { background: #5d9bff; } .port-video { background: #d1fe17; } .port span { position: absolute; right: 20px; top: -3px; padding: 0 6px; border-radius: 5px; background: #000b; font-size: 11px; line-height: 16px; white-space: nowrap; opacity: 0; pointer-events: none; } .box:hover .port span { opacity: 1; } .desk-zoom { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: #1a1d21; border: 1px solid var(--line); } .desk-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; pointer-events: none; }
 .canvas-home .canvas-hero {background-color:#071124;background-image:radial-gradient(#94b2ff55 1.1px, transparent 1px);background-size:20px 20px}
@@ -69,4 +69,28 @@
 @media(max-width:620px) {
   .desk-progress {bottom:66px;left:12px;width:calc(100% - 24px)}
   .desk-progress ol {max-height:20dvh;touch-action:pan-y}
+}
+
+.canvas-hero .center { width:min(100%,423px); }
+.canvas-hero .canvas-label { font-size:14px; line-height:20px; margin-bottom:8px; color:#b0cafb; }
+.canvas-hero h1.page-title { font-size:40px; line-height:40px; }
+.canvas-hero h1 span { display:block; }
+.canvas-home > .page { max-width:1216px; padding:0 16px 80px; }
+.canvas-home button.canvas-card { display:flex; flex-direction:column; align-items:stretch; }
+.canvas-tools { margin-bottom:24px; }
+.canvas-tools .seg { padding:0; gap:clamp(5px,100vw - 361px,29px); background:none; }
+.canvas-tools .seg button { flex:none; height:32px; padding-inline:4px; width:99px; }
+.canvas-tools .seg button:last-child { width:clamp(116px,100vw - 231px,159px); }
+.canvas-tools .search { position:relative; width:32px; padding-inline:8px; height:32px; cursor:text; }
+.canvas-tools .search svg { flex:none; }
+.canvas-tools .search input { width:0; }
+.canvas-tools .search:not(:focus-within) input:placeholder-shown { position:absolute; inset:0; width:100%; opacity:0; cursor:text; }
+.canvas-tools .search:is(:focus-within,:has(input:not(:placeholder-shown))) { width:min(100%,260px); }
+@media (max-width:620px) {
+  .canvas-hero { padding-top:75px; min-height:334px; }
+  .canvas-hero .center { width:min(100%,341px); }
+  .canvas-hero h1.page-title { font-size:32px; line-height:34px; }
+  .canvas-hero .center .page-title + p { font-size:13px; }
+  .canvas-actions .btn { padding-inline:10px; }
+  .canvas-tools .search:is(:focus-within,:has(input:not(:placeholder-shown))) { width:100%; }
 }

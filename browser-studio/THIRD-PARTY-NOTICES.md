@@ -8,6 +8,13 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Project | By | Licence | What |
 | --- | --- | --- | --- |
+| [use-undo](https://github.com/homerchen19/use-undo/tree/8f5990957d54cb79e1c0a5192a034467723a6be2) | Homer Chen | MIT | Undo and redo hook adapted for bounded history and saved studio projects |
+| [Wan 2.1 VACE](https://github.com/Wan-Video/Wan2.1) | Wan Team | Apache-2.0 | Optional 1.3B video model for the local ComfyUI workflow. No weights bundled |
+| [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Hendrik Schröter | MIT | Optional local speech cleanup and background separation |
+| [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) | Qwen Team | Apache-2.0 | Local voice cloning and design through the optional Python package |
+| [xprite-lighter](https://github.com/rhinoc/xprite-lighter/blob/9324f3fd657086f8d0b01e144a52a015c864d929/src/normal-map-lighting.ts) | rhinoc and Red Hat Sprite | MIT | Linear-light point lighting adapted to measured depth and region masks |
+| [Fuobe](https://github.com/workingprototype/Fuobe/tree/bad7364c8a70495e61ce4323b824b45e78428db1) | workingprototype and the Fuobe contributors | MIT | Adapted persona locks, portrait shuffling, ad layouts, canvas rendering, product import, agent schedules and MCP commands for the browser and local helper |
+| [Playable Ads](https://github.com/reybits/playable-ads/tree/65fae7fdd235fc7ab5e835c0090efec9a49572e8) | ReyBits | MIT | Adapted playable export support in the web editor |
 | [OpenFal](https://github.com/imagine-art/OpenFal) | ImagineArt and contributors | Apache-2.0 | Subject worker adapted to the browser studio's bundled ONNX Runtime Web CPU backend |
 | [rembg](https://github.com/danielgatis/rembg) | Daniel Gatis | MIT | U²-NetP normalization and foreground matte pipeline adapted to JavaScript |
 | [U²-NetP](https://huggingface.co/nfa04/u2netp-onnx/tree/8e72726f035efc3d1918c96b020d536f2b69ba0c) | Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar Zaiane and Martin Jagersand | Apache-2.0 | Optional compact foreground segmentation weights for Layers and Canvas |
@@ -44,11 +51,15 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @types/dom-webcodecs 0.1.19 | MIT |
 | @types/node 26.6.12 | MIT |
 | @types/wicg-file-system-access 2020.9.8 | MIT |
+| @vastai/tripo-sdk 0.7.0 | MIT |
+| ag-psd 34.4.1 | MIT |
 | audiobuffer-to-wav 1.0.0 | MIT |
+| base64-js 1.5.1 | MIT |
 | bezier-easing 3.2.0 | MIT |
 | embla-carousel 8.6.0 | MIT |
 | embla-carousel-react 8.6.0 | MIT |
 | embla-carousel-reactive-utils 8.6.0 | MIT |
+| entities 9.0.0 | BSD-2-Clause |
 | fflate 0.8.4 | MIT |
 | flatbuffers 25.9.23 | Apache-2.0 |
 | fountain-js 1.2.4 | MIT |
@@ -56,22 +67,33 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | guid-typescript 1.0.9 | ISC |
 | idb-keyval 6.3.0 | Apache-2.0 |
 | isomorphic.js 0.2.5 | MIT |
+| jose 6.3.1 | MIT |
 | konva 10.14.0 | MIT |
 | lib0 0.2.121 | MIT |
 | long 5.3.2 | Apache-2.0 |
 | lucide-react 1.96.0 | ISC |
 | mp4-muxer 5.2.2 | MIT |
 | mp4box 2.6.0 | BSD-3-Clause |
+| mutf-8 1.2.6 | MIT |
+| nbtify 2.2.0 | MIT |
+| oauth4webapi 3.8.9 | MIT |
 | oflow 0.4.0 | MIT |
 | onnxruntime-common 1.30.0 | MIT |
 | onnxruntime-web 1.30.0 | MIT |
+| openid-client 6.9.1 | MIT |
 | pako 1.0.11 | (MIT AND Zlib) |
+| pako 2.1.0 | (MIT AND Zlib) |
+| parse5 8.1.1 | MIT |
 | pdf-lib 1.17.1 | MIT |
 | platform 1.3.6 | MIT |
+| pocketbase 0.29.0 | MIT |
 | protobufjs 7.6.6 | BSD-3-Clause |
 | react 19.3.1 | MIT |
 | react-dom 19.3.1 | MIT |
 | scheduler 0.28.0 | MIT |
+| scimmy 1.3.5 | MIT |
+| stripe 23.4.0 | MIT |
+| three 0.188.0 | MIT |
 | tslib 1.14.1 | 0BSD |
 | undici-types 8.9.0 | MIT |
 | y-protocols 1.0.7 | MIT |

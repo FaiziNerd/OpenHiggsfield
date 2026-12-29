@@ -1,5 +1,4 @@
 import { Button, Field, Range } from '@openhiggsfield/ui';
-import { useState } from 'react';
 import { curves, makeLayer, type Curve, type Layer } from './paint.ts';
 
 export function Timing({ curve = curves.Quick!, change }: { curve?: Curve; change: (next: Curve) => void }) {
@@ -20,8 +19,10 @@ export function Timing({ curve = curves.Quick!, change }: { curve?: Curve; chang
       }} />)}
   </div>;
 }
-export function Layers({ layers, chart, change }: { layers: Layer[]; chart: boolean; change: (next: Layer[]) => void }) {
-  const [selection, pick] = useState<string>();
+export function Layers({ layers, chart, change, selection, pick }: {
+  layers: Layer[]; chart: boolean; change: (next: Layer[]) => void;
+  selection?: string; pick: (id: string) => void;
+}) {
   const visible = layers.filter(l => chart || l.kind !== 'graphic');
   const here = visible.find(l => l.id === selection) ?? visible.find(l => l.kind === 'title')!;
   const i = visible.indexOf(here);

@@ -11,10 +11,17 @@ import { MoveGrid } from '../../kit/move-pick.tsx';
 import { Results, useMade } from '../../kit/results.tsx';
 import { ratioOf } from '../../kit/local.ts';
 import { sceneFor, scenePicture } from '@openhiggsfield/scenes';
+import Transfer from './transfer.tsx';
 import './motion.css';
 
 type Kit = typeof import('@openhiggsfield/on-device');
-export default function Motion({ query }: PageProps) {
+export default function Motion({ path, query }: PageProps) {
+  const mode = path[0];
+  if (mode === 'transfer' || mode === 'cast' || mode === 'animation')
+    return <Transfer key={mode + '?' + query.toString()} mode={mode} query={query}/>;
+  return <Camera query={query}/>;
+}
+function Camera({ query }: Pick<PageProps,'query'>) {
   const [photo, setPhoto] = useState<Media>(); const [tab, setTab] = useState<'moves' | 'effects'>('moves'); const [move, setMove] = useState(query.get('move') && MOVES.some((m) => m.id === query.get('move')) ? query.get('move')! : 'dolly-in'); const [effect, setEffect] = useState(''); const [look, setLook] = useState('');
   const [strength, setStrength] = useState(1); const [seconds, setSeconds] = useState(4); const [blur, setBlur] = useState(0); const [finish, setFinish] = useState('clean'); const [aspect, setAspect] = useState('photo'); const [playing, setPlaying] = useState(true); const [busy, setBusy] = useState<{ at: number; words: string }>(); const [error, setError] = useState(''); const [ready, setReady] = useState(false); const [deep, setDeep] = useState(false);
   const [kit, setKit] = useState<Kit>(); const stage = useRef<PhotoStage>(undefined); const canvas = useRef<HTMLCanvasElement>(null); const bitmap = useRef<ImageBitmap>(undefined); const depth = useRef<Depth>(undefined); const stopper = useRef<AbortController>(undefined); const made = useMade((c) => c.from === 'motion');
@@ -32,7 +39,7 @@ export default function Motion({ query }: PageProps) {
   return <div className="motion"><h1 className="only-read">Camera Moves</h1><section className="motion-stage"><div className="motion-screen"><canvas ref={canvas} aria-label="Preview of the camera move" />{!ready && !error && <span className="motion-wait"><Spinner size={22} /></span>}{error && <p className="motion-wait bad-text">{error}</p>}{busy && <div className="motion-busy"><p>{busy.words}</p><div className="progress"><i style={{ width: `${busy.at * 100}%` }} /></div>{stopper.current && !stopper.current.signal.aborted && <Button size="small" tone="line" onClick={() => stopper.current?.abort()}>Stop</Button>}</div>}</div>
       <div className="motion-bar"><Button tone="plain" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={16} /> : <Play size={16} />}</Button><strong>{tab === 'effects' && effect ? kit?.LOCAL_EFFECTS.find((e) => e.id === effect)?.name : MOVES.find((m) => m.id === move)?.name}</strong><span className="faint small grow">Free. Your picture stays in this browser.</span><Pick label="Shape" value={aspect} values={['photo', '16:9', '9:16', '1:1', '4:5', '21:9']} names={{ photo: 'As the photo' }} onChange={setAspect} /><Button disabled={!ready || Boolean(busy) || deep} onClick={() => void measure()} title="Downloads a small open model once, then measures how far away everything is"><ScanEye size={15} />{deep ? 'Depth measured' : 'Measure depth'}</Button><Button tone="lime" disabled={!ready || Boolean(busy)} onClick={() => void exportClip()}><Download size={15} />Save video</Button></div>
       {made.length > 0 && <div style={{ padding: '20px' }}><h2 className="label" style={{ marginBottom: 10 }}>Saved clips</h2><Results list={made} /></div>}</section>
-    <aside className="motion-side"><MediaSlot accept="image" label="Your photo" value={photo} onChange={setPhoto} /><Segments label="Kind" value={tab} options={[['moves', 'Camera moves'], ['effects', 'Effects']]} onChange={setTab} />
+    <aside className="motion-side"><a className="chip" href="#/genjutsu">Transfer motion and animate</a><MediaSlot accept="image" label="Your photo" value={photo} onChange={setPhoto} /><Segments label="Kind" value={tab} options={[['moves', 'Camera moves'], ['effects', 'Effects']]} onChange={setTab} />
       <div className="motion-controls"><Range label="Strength" value={strength} min={0.25} max={1.75} step={0.05} show={`${Math.round(strength * 100)}%`} onChange={setStrength} /><Range label="Length" value={seconds} min={1} max={12} step={0.5} show={`${seconds} s`} onChange={setSeconds} />{tab === 'moves' && <Range label="Background blur" value={blur} min={0} max={1} step={0.05} show={`${Math.round(blur * 100)}%`} onChange={setBlur} />}<div className="row between"><span className="label">Film look</span><Pick label="Film look" value={finish} values={kit?.FINISHES.map((f) => f.id) ?? ['clean']} names={Object.fromEntries(kit?.FINISHES.map((f) => [f.id, f.name]) ?? [])} onChange={setFinish} /></div>{tab === 'effects' && looks.length > 1 && <div className="row between"><span className="label">Version</span><Pick label="Version" value={look} values={looks.map((l) => l.id)} names={Object.fromEntries(looks.map((l) => [l.id, l.name]))} onChange={setLook} /></div>}</div>
       {tab === 'moves' ? <MoveGrid value={move} onPick={setMove} /> : <div className="effect-list">{kit?.LOCAL_EFFECTS.map((e) => <button key={e.id} type="button" aria-pressed={e.id === effect} disabled={!ready} onClick={() => pickEffect(e.id)}><strong>{e.name}</strong><small>{e.about}</small></button>)}</div>}</aside></div>;
 }

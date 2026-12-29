@@ -20,10 +20,12 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
       void update({ status: 'running', note });
     }, onAccepted: (handle) => void update({ handle, status: 'running' }) });
     if (!results.length) throw new PlainError(`${provider.name} finished without a result.`);
-    const [first, ...others] = results; const { handle: _done, note: _note, ...rest } = now; now = rest; await update({ status: 'done', kind: first!.kind, assetId: await keep(first!.blob) });
+    const [first, ...others] = results; const { handle: _done, note: _note, ...rest } = now; now = provider.id === 'imagineart' && _done?.id ? {...rest, generationId:_done.id} : rest;
+    await update({ status: 'done', kind: first!.kind, assetId: await keep(first!.blob) });
     for (const other of others) await addCreation(other.blob, { ...rest, id: newId('made'), kind: other.kind, status: 'done', createdAt: Date.now() });
   } catch (error) {
-    const again = Boolean(now.handle && error instanceof PlainError && error.name !== 'FinalError'); await update({ status: 'failed', error: words(error), note: again ? 'resume' : '' });
+    const again = Boolean(now.handle && ((error instanceof PlainError && error.name !== 'FinalError') ||
+      (provider.id === 'imagineart' && (error instanceof Error && (error.name === 'AbortError' || error.message.includes('Too many ImagineArt requests')))))); await update({ status: 'failed', error: words(error), note: again ? 'resume' : '' });
   } finally { running.delete(creation.id); }
   return now;
 }

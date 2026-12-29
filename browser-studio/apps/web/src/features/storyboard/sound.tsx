@@ -49,7 +49,8 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
 
   useEffect(() => () => { cancel.current?.abort(); pictures.dispose(); }, [pictures]);
   useEffect(() => {
-    if (!playing && canvas.current) void drawFrame(canvas.current, edit, time, pictures, true);
+    if (!playing && canvas.current) void drawFrame(canvas.current, edit, time, pictures, true)
+      .catch(error => warn((error as Error).message));
   }, [edit, time, playing, pictures]);
   useEffect(() => {
     if (!playing || !canvas.current) return;

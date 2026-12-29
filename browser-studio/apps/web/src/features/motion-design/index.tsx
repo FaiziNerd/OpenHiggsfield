@@ -1,16 +1,17 @@
 import { addCreation } from '@openhiggsfield/studio-core';
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
 import { MediaSlot } from '../../kit/media-pick.tsx';
 import { fileName, picture, save, toMedia, type Media } from '../../kit/media.ts';
 import { ratioOf } from '../../kit/local.ts';
 import { Results, useMade } from '../../kit/results.tsx';
+import { Art } from '../../kit/scene.tsx';
 import { first, paint, type Design } from './paint.ts';
-import { draft, dropVersion, frames, history, initial, issue, keepVersion, locate, saveDraft, scene, startOf, templates, type Composition, type Scene, type Version } from './project.ts';
+import { draft, dropVersion, frames, history, initial, issue, keepVersion, locate, saveDraft, scene, startOf, templates, type Composition, type Scene, type Tab, type Version } from './project.ts';
 import { Layers, Timing } from './controls.tsx';
 import './style.css';
 
-type Tab = 'design' | 'layers' | 'curve' | 'versions';
 function Logo({ mark, change }: { mark?: Scene['mark']; change: (file?: Media) => void }) {
   const [file, select] = useState<Media>();
   useEffect(() => {
@@ -26,22 +27,38 @@ const previousDesign = () => {
   catch { return null; }
 };
 export default function MotionDesign() {
-  const [project, update] = useState(() => initial(previousDesign() ?? first));
+  const [base] = useState(() => initial(previousDesign() ?? first));
   const [ready, open] = useState(false);
   const [versions, list] = useState<Version[]>([]);
   const [warning, warn] = useState('');
   const [panel, tab] = useState<Tab>('design');
   const [playing, play] = useState(false);
   const [at, seek] = useState(0);
+  const [selection, pick] = useState<string>();
   const [progress, tell] = useState<number>();
   const [logos, load] = useState(new Map<Blob, ImageBitmap>());
   const active = useRef<AbortController>(undefined);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sample = useRef<HTMLCanvasElement>(null);
+  const headline = useRef<HTMLTextAreaElement>(null);
+  const timeline = useRef<HTMLInputElement>(null);
+  const entry = location.hash.split('?')[0];
+  const designer = entry === '#/ai-motion-designer';
+  const intro = designer || entry === '#/ai-motion-design';
   const made = useMade(c => c.from === 'motion-design');
+  const busy = progress !== undefined;
+  const changes = useTimelineHistory(base, ready && !busy, () => play(false));
+  const project = changes.current;
+  const update = (next: Composition) => { play(false); changes.update(next); };
   const total = frames(project);
+  useEffect(() => { if (at >= total) seek(total - 1); }, [total, at]);
+  const position = playing ? undefined : at;
+  const paused = useRef(at);
+  if (position !== undefined) paused.current = at;
+  const session = useMemo(() => ({ project, at: paused.current, panel, selection }), [project,position,panel,selection]);
+  const saving = useDraftSave(session, ready && !warning, saveDraft);
   const { index, scene: design, frame, t } = locate(project, at);
   const count = design.seconds * project.fps;
-  const busy = progress !== undefined;
   const ratio = ratioOf(project.aspect);
   const missing = project.scenes.some(d => d.mode === 'logo' && d.mark && !logos.has(d.mark.blob));
   const problem = project.scenes.findIndex(d => !!issue(d));
@@ -69,18 +86,17 @@ export default function MotionDesign() {
     let here = true;
     void Promise.all([draft(), history()]).then(([p, saved]) => {
       if (!here) return;
-      const project = p ?? initial(previousDesign() ?? first);
-      restore(project); list(saved);
-      play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+      changes.reset(p?.project ?? base);
+      seek(p?.at ?? Math.floor(base.scenes[0]!.seconds * base.fps * .55));
+      tab(p?.panel ?? 'design');
+      pick(p?.selection);
+      list(saved);
+      play(!p && !matchMedia('(prefers-reduced-motion: reduce)').matches);
     }).catch(() => {
       if (here) warn('The saved designs could not be opened. Check storage and reload before editing.');
     }).finally(() => { if (here) open(true); });
     return () => { here = false; active.current?.abort(); };
   }, []);
-  useEffect(() => {
-    if (!ready || warning) return;
-    void saveDraft(project).catch(() => warn('The draft could not be saved on this device. Free space or save a render before leaving.'));
-  }, [project,ready,warning]);
   useEffect(() => {
     const marks = new Set(project.scenes.flatMap(d => d.mark ? [d.mark.blob] : []));
     let cancelled = false;
@@ -114,6 +130,20 @@ export default function MotionDesign() {
   useEffect(() => {
     if (ready && canvas.current && !issue(design)) draw(canvas.current,at);
   }, [ready,design,project,at,logos]);
+  useEffect(() => {
+    const preview = sample.current;
+    if (ready && preview && preview.getBoundingClientRect().bottom > 0) paint(preview,templates['Data story']!,t);
+  }, [ready,entry,t]);
+  function focusEditor(target:'headline'|'timeline') {
+    play(false);
+    if (target === 'headline') tab('design');
+    requestAnimationFrame(() => {
+      const field = target === 'headline' ? headline.current : timeline.current;
+      field?.focus({preventScroll:true});
+      field?.scrollIntoView({block:'center'});
+    });
+  }
+  const currentProject = useRef(project); currentProject.current = project;
   async function snapshot() {
     if (!canvas.current || error || missing) return;
     play(false);
@@ -122,7 +152,7 @@ export default function MotionDesign() {
     try {
       const version = await keepVersion({ id: crypto.randomUUID(), saved: Date.now(), project, thumbnail: thumbnail.toDataURL('image/jpeg',.8) });
       list(items => [version,...items]);
-      update(current => ({ ...current, parent: version.id }));
+      if (currentProject.current === project) changes.replace({ ...project, parent: version.id });
       toast('Version saved in this browser.');
     } catch { toast('The version could not be saved. Check available storage.', { bad:true }); }
   }
@@ -149,15 +179,26 @@ export default function MotionDesign() {
     finally { tell(undefined); }
   }
   if (!ready) return <p className="page">Opening motion designs…</p>;
-  return <div className="page md-page">
-    <div className="center"><small>TYPE　/　DATA　/　IDENTITY</small><h1 className="display page-title">Motion Design</h1>
-      <p className="dim">Animate a title, chart or logo. Save editable versions in this browser.</p></div>
+  return <div className="page md-page" data-intro={intro || undefined}>
+    {intro ? <section className={designer ? 'md-intro md-designer' : 'md-intro md-design'}>
+      {designer && <Art name="Folded light" scene={{world:'silk', mood:'teal'}} />}
+      <h1>{designer ? 'Motion in layers' : 'Motion Design'}</h1>
+      <p>{designer ? 'Shape a title, chart or logo with layers and timing curves. Preview each frame before you export.' :
+        'Animate your titles, charts and logos. Adjust the timing of each layer and save editable versions of your project in this browser.'}</p>
+      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => focusEditor('headline')}>Edit title</button>
+      {designer ? <button type="button" className="md-jump" disabled={busy} onClick={() => focusEditor('timeline')}>Inspect timeline ↓</button> :
+        <div className="md-example">
+          <canvas ref={sample} aria-label="Data story template example" width={1248} height={616} />
+        </div>}
+    </section> : <div className="center"><small>TYPE　/　DATA　/　IDENTITY</small><h1 className="display page-title">Motion Design</h1>
+      <p className="dim">Animate a title, chart or logo. Save editable versions in this browser.</p></div>}
     {warning && <p role="alert">{warning}</p>}
-    <div className="md-grid">
+    <div className="md-grid" onPointerDownCapture={changes.separate}>
       <fieldset className="stack md-composition" disabled={busy}>
+        {!warning && <DraftActions controls={changes} save={saving}/>}
         <div className="md-canvas"><canvas aria-label="Motion preview" ref={canvas} width={Math.round(1280*Math.min(1,ratio))} height={Math.round(1280/Math.max(1,ratio))}/></div>
         <div className="md-track"><Button disabled={!!error || missing} onClick={()=>play(!playing)}>{playing?'Pause':'Play'}</Button>
-          <input type="range" aria-label="Preview position" min={0} max={total-1} step={1} value={at} onChange={e=>jump(+e.target.value)} />
+          <input ref={timeline} type="range" aria-label="Preview position" min={0} max={total-1} step={1} value={at} onChange={e=>jump(+e.target.value)} />
           <span>{(at/project.fps).toFixed(2)} / {total/project.fps}s</span></div>
         <div className="row wrap between">
           <div className="row"><Button size="small" disabled={at === 0} onClick={()=>jump(at-1)}>Previous frame</Button>
@@ -185,7 +226,7 @@ export default function MotionDesign() {
             arrange(project.scenes.with(index,scene({ ...d,seconds:design.seconds })),index);
           }}><option value="">Choose a template…</option>{Object.keys(templates).map(key=><option key={key}>{key}</option>)}</select></Field>
           <Segments label="Animation" value={design.mode} onChange={mode=>change({mode})} options={[[ 'type','Type'],['chart','Chart'],['logo','Logo']]}/>
-          <Field label="Headline"><textarea className="input" rows={2} maxLength={128} value={design.text} onChange={e=>change({text:e.target.value})}/></Field>
+          <Field label="Headline"><textarea ref={headline} className="input" rows={2} maxLength={128} value={design.text} onChange={e=>change({text:e.target.value})}/></Field>
           <Field label="Eyebrow"><input className="input" maxLength={62} value={design.label} onChange={e=>change({label:e.target.value})}/></Field>
           {design.mode==='chart' && <Field label="Data · Label, value"><textarea className="input" rows={4} value={design.rows} maxLength={650} onChange={e=>change({rows:e.target.value})}/></Field>}
           {design.mode==='logo' && <Logo mark={design.mark} change={file=>{
@@ -196,7 +237,7 @@ export default function MotionDesign() {
           <Range label="Duration" value={design.seconds} min={2} max={15} show={design.seconds+' s'} onChange={seconds=>change({seconds})}/>
           <Range label="Entrance speed" value={design.speed} min={.8} max={2} step={.1} show={design.speed+'×'} onChange={speed=>change({speed})}/>
         </>}
-        {panel==='layers' && <Layers key={design.id} layers={design.layers!} chart={design.mode!=='type'} change={layers=>change({layers})}/>}
+        {panel==='layers' && <Layers selection={selection} pick={pick} key={design.id} layers={design.layers!} chart={design.mode!=='type'} change={layers=>change({layers})}/>}
         {panel==='curve' && <Timing curve={design.curve} change={curve=>change({curve})}/>}
         {panel==='versions' && <>
           <Field label="Variant name"><input className="input" maxLength={90} value={project.name} onChange={e=>update({...project,name:e.target.value})} /></Field>
