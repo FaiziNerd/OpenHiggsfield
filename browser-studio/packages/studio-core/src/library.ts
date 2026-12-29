@@ -126,7 +126,7 @@ export async function saveAnimatic(draft: Edit): Promise<Edit> {
   edits.items.set(items => [timeline, ...items]);
   return timeline;
 }
-export async function keep(blob: Blob, name = ''): Promise<string> { const id = newId('asset'); known.set(id, blob); try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); } catch (error) { trouble.set((error as Error).message); throw error; } return id; }
+export async function keep(blob: Blob, name = ''): Promise<string> { const id = newId('asset'); known.set(id, blob); try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); } catch (error) { known.delete(id); trouble.set((error as Error).message); throw error; } return id; }
 export async function asset(id: string | undefined): Promise<Blob | undefined> { if (!id) return undefined; const here = known.get(id); if (here) return here; const row = await readOne<Asset>('assets', id).catch(() => undefined); if (row) known.set(id, row.blob); return row?.blob; }
 /** A link to a saved file for img, video and audio tags. Made once per file. */
 export async function assetLink(id: string | undefined): Promise<string | undefined> { if (!id) return undefined; const here = links.get(id); if (here) return here; const blob = await asset(id); if (!blob) return undefined; const again = links.get(id); if (again) return again; const link = URL.createObjectURL(blob); links.set(id, link); return link; }
