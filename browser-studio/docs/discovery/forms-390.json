@@ -1,0 +1,410 @@
+{
+  "apps": 49,
+  "effects": 125,
+  "matched": [
+    "nine-angles",
+    "sketch"
+  ],
+  "reopened": [
+    "sketch",
+    "outfit-switch"
+  ],
+  "forms": [
+    {
+      "app": "headshot",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "nine-angles",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "new-angle",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "storyboard-sheet",
+      "slots": [],
+      "fields": 2,
+      "model": "Model: Mini Pixel Art"
+    },
+    {
+      "app": "interior",
+      "slots": [
+        "Photo of the room (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "sketch",
+      "slots": [
+        "Your drawing (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "skin",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "relight",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "colourise",
+      "slots": [
+        "Black and white photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "repair",
+      "slots": [
+        "Damaged photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "restyle",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "match-style",
+      "slots": [
+        "Your picture (image)",
+        "Picture with the look (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "season",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "expand",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "face-swap",
+      "slots": [
+        "Picture to change (image)",
+        "Face to use (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "outfit",
+      "slots": [
+        "Your photo (image)",
+        "The clothes (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "hair",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "older",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "pose",
+      "slots": [
+        "The person (image)",
+        "The pose (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "character-sheet",
+      "slots": [
+        "Your character (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "together",
+      "slots": [
+        "First person (image)",
+        "Second person (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "animate",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "start-end",
+      "slots": [
+        "First frame (image)",
+        "Last frame (image)"
+      ],
+      "fields": 3,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "video-face",
+      "slots": [
+        "Clip with one person (video)",
+        "Your character (image)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan References"
+    },
+    {
+      "app": "video-restyle",
+      "slots": [
+        "Your clip (video)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan References"
+    },
+    {
+      "app": "video-scene",
+      "slots": [
+        "Your clip (video)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan References"
+    },
+    {
+      "app": "video-clean",
+      "slots": [
+        "Your clip (video)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan References"
+    },
+    {
+      "app": "talking",
+      "slots": [
+        "Face, looking at the camera (image)",
+        "The voice (audio)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan References"
+    },
+    {
+      "app": "product-shot",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "in-hand",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "billboard",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "packshots",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "product-spin",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 1,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "pour",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "unbox",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 1,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "ugc",
+      "slots": [
+        "Your product (image)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "figurine",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "voxel",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "retro-3d",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "trading-card",
+      "slots": [
+        "Your character (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "comic",
+      "slots": [
+        "Your hero (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "game-intro",
+      "slots": [
+        "Your character (image)"
+      ],
+      "fields": 1,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "sticker",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "poster",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 3,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "cover",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 2,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "emoji",
+      "slots": [
+        "Your photo (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "miniature",
+      "slots": [
+        "Photo of a place (image)"
+      ],
+      "fields": 1,
+      "model": "Model: GPT Image 2 Edit"
+    },
+    {
+      "app": "seamless",
+      "slots": [
+        "Your picture (image)"
+      ],
+      "fields": 2,
+      "model": "Model: Happy Wan Frames"
+    },
+    {
+      "app": "soundscape",
+      "slots": [],
+      "fields": 1,
+      "model": null
+    }
+  ]
+}
