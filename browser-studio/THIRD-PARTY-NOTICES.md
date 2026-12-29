@@ -46,6 +46,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | embla-carousel-reactive-utils 8.6.0 | MIT |
 | fflate 0.8.4 | MIT |
 | flatbuffers 25.9.23 | Apache-2.0 |
+| fountain-js 1.2.4 | MIT |
 | glfx 0.0.4 | MIT |
 | guid-typescript 1.0.9 | ISC |
 | idb-keyval 6.3.0 | Apache-2.0 |

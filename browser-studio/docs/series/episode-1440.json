@@ -1,0 +1,21 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "frames": 144,
+  "duration": 6,
+  "codec": "avc1.640028",
+  "unchangedDownload": true,
+  "sourceCount": 2,
+  "episodeOrderPreserved": true,
+  "sharedCast": true,
+  "cancelled": true,
+  "retriedOnlySecond": true,
+  "firstTake": "f0470e3ac5d12cfb90eec3a2251c18f8d130894f59c3784480191eb618e164b5",
+  "secondTake": "3ced416f4ac3828ae05dbb9d8a12e634a22f1b16e8c780e2853928dc50847a6c",
+  "motionDelta": 18.186999999999998,
+  "cutDelta": 33.08,
+  "portrait": [
+    480,
+    854
+  ]
+}
