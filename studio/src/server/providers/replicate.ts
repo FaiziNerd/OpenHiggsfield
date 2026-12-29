@@ -7,6 +7,7 @@ import path from "node:path";
 import { loraEndpointFor } from "@/lib/catalog/loras";
 import { buildPayload, extractOutputs, noOutputsError } from "@/lib/catalog/payload";
 import { resultExpired } from "@/lib/diagnose";
+import { ffmpegInput } from "../ffmpeg-input";
 import { accountKeyError, balanceRefusal, cloudKey, missingKeyError, originOf, redactKey, standIn } from "../provider-keys";
 import { toDataUri } from "../storage";
 import { tenant } from "../tenant";
@@ -122,7 +123,7 @@ function speechCopy(data: Buffer): Promise<Buffer | null> {
       fs.rmSync(dir, { recursive: true, force: true });
       resolve(copy);
     };
-    const args = ["-hide_banner", "-loglevel", "error", "-y", "-threads", "2", "-i", path.join(dir, "in"), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "32k", out];
+    const args = ["-hide_banner", "-loglevel", "error", "-y", "-threads", "2", ...ffmpegInput(path.join(dir, "in")), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "32k", out];
     let child: ReturnType<typeof spawn>;
     try {
       child = spawn(/* turbopackIgnore: true */ process.env.FFMPEG_PATH || "ffmpeg", args, { stdio: ["ignore", "ignore", "ignore"] });

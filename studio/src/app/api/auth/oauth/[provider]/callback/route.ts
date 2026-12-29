@@ -2,12 +2,14 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { welcomePath } from "@/lib/after-signup";
 import { safeNext } from "@/lib/safe-redirect";
+import { forgetConnections } from "@/server/account-claim";
 import {
   AccountError,
   accountWithEmail,
   createOAuthAccount,
   createSession,
   claimUnconfirmedAccount,
+  isUnclaimed,
   linkOAuth,
   LoginGuard,
   noteSignIn,
@@ -101,8 +103,11 @@ export async function GET(request: Request, ctx: RouteContext<"/api/auth/oauth/[
     accountEvent("created", accountFacts(account));
   } else {
     // Found by its email, never confirmed: the provider's verified user takes it over, and a password someone else may
-    // have set stops working (claimUnconfirmedAccount).
-    if (!linked) account = claimUnconfirmedAccount(account, provider, who.subject);
+    // have set stops working, with the GPU, keys and computers they connected (claimUnconfirmedAccount).
+    if (!linked && isUnclaimed(account)) {
+      forgetConnections(account.id);
+      account = claimUnconfirmedAccount(account, provider, who.subject);
+    }
     linkOAuth(account.id, provider, who.subject);
     recordLogin(account.id);
     // Signed in with the provider, whose email is verified: the account's email counts as confirmed from now on.

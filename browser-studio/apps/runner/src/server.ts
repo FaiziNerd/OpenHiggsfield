@@ -27,8 +27,9 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.j
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 const LOCAL_PAGE = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 const NAME = /^[A-Za-z0-9][\w.-]{0,99}$/;
-/** The only ComfyUI calls the app needs. Installing or deleting things through the helper is not possible. */
-const COMFY = /^\/(prompt|queue|interrupt|system_stats|history(\/[\w-]+)?|object_info(\/[\w .()+-]+)?|view|upload\/(image|mask)|models(\/[\w-]+)?)$/;
+/** The only ComfyUI calls the app needs. Installing things, or clearing the history, through the helper is not possible. */
+const COMFY_GET = /^\/(prompt|queue|system_stats|history(\/[\w-]+)?|object_info(\/[\w .()+-]+)?|view|models(\/[\w-]+)?)$/;
+const COMFY_POST = /^\/(prompt|queue|interrupt|upload\/(image|mask))$/;
 const REPLICATE = 'https://api.replicate.com/v1';
 
 async function body(req: IncomingMessage, limit: number): Promise<Buffer> { const parts: Buffer[] = []; let size = 0; for await (const part of req) { size += (part as Buffer).length; if (size > limit) throw new Refuse(413, 'That is too large for the helper.'); parts.push(part as Buffer); } return Buffer.concat(parts); }
@@ -51,10 +52,10 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
     const parts = url.pathname.slice('/api/replicate/'.length).split('/').map(decodeURIComponent);
     if (parts[0] === 'file' && parts.length === 1 && req.method === 'GET') { const address = resultAddress(url.searchParams.get('url')); if (!address) throw new Refuse(400, 'Only Replicate result files can be fetched.'); return pass(await get(address, { redirect: 'error' }), res); }
     const path = replicatePath(parts, req.method ?? 'GET'); if (!path) throw new Refuse(404, 'The helper does not know that Replicate call.'); const key = req.headers.authorization; if (!key) throw new Refuse(401, 'Add your Replicate key first.');
-    const post = req.method === 'POST'; return pass(await get(REPLICATE + path, { method: post ? 'POST' : 'GET', headers: { authorization: key, ...(post ? { 'content-type': 'application/json' } : {}) }, ...(post ? { body: new Uint8Array(await body(req, 60e6)) } : {}) }), res);
+    const post = req.method === 'POST'; return pass(await get(REPLICATE + path, { method: post ? 'POST' : 'GET', redirect: 'error', headers: { authorization: key, ...(post ? { 'content-type': 'application/json' } : {}) }, ...(post ? { body: new Uint8Array(await body(req, 60e6)) } : {}) }), res);
   }
   async function comfyui(req: IncomingMessage, res: ServerResponse, url: URL) {
-    const path = decodeURIComponent(url.pathname.slice('/api/comfyui'.length)); if (!COMFY.test(path)) throw new Refuse(404, 'The helper does not pass on that ComfyUI call.'); const post = req.method === 'POST'; const type = req.headers['content-type'];
+    const path = decodeURIComponent(url.pathname.slice('/api/comfyui'.length)); const post = req.method === 'POST'; if (!(post ? COMFY_POST : COMFY_GET).test(path)) throw new Refuse(404, 'The helper does not pass on that ComfyUI call.'); const type = req.headers['content-type'];
     const answer = await get(`${comfy.replace(/\/+$/, '')}${encodeURI(path)}${url.search}`, { method: post ? 'POST' : 'GET', redirect: 'error', ...(post ? { headers: type ? { 'content-type': type } : {}, body: new Uint8Array(await body(req, 200e6)) } : {}) }).catch(() => { throw new Refuse(502, `ComfyUI does not answer at ${comfy}. Is it running?`); }); return pass(answer, res);
   }
   async function file(res: ServerResponse, path: string, head: boolean) {
@@ -75,7 +76,7 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
       if (!LOCAL.test(host) || (!own && !development)) return json(res, { message: 'Open the local studio to use ImagineArt.' }, 403);
     }
     if (!LOCAL.test(host)) throw new Refuse(403, 'Open the helper by its local address.');
-    if (origin !== undefined) { if (!LOCAL_PAGE.test(origin) && !origins.includes(origin)) throw new Refuse(403, 'That web page may not use this helper.'); res.setHeader('access-control-allow-origin', origin); res.setHeader('vary', 'origin'); } else if (req.headers['sec-fetch-site'] === 'cross-site' && (req.url?.startsWith('/api/') || req.url?.startsWith('/mcp'))) throw new Refuse(403, 'That web page may not use this helper.');
+    if (origin !== undefined) { if (!LOCAL_PAGE.test(origin) && !origins.includes(origin)) throw new Refuse(403, 'That web page may not use this helper.'); res.setHeader('access-control-allow-origin', origin); res.setHeader('vary', 'origin'); } else if (req.headers['sec-fetch-site'] === 'cross-site' && (path.startsWith('/api/') || path.startsWith('/mcp'))) throw new Refuse(403, 'That web page may not use this helper.');
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-method, mcp-name', 'access-control-allow-private-network': 'true', 'access-control-max-age': '600' }); res.end(); return; }
     if (imagineRoute) {
       const action = path.slice('/api/imagineart/'.length);

@@ -26,6 +26,10 @@ const me = await import("@/app/api/auth/me/route");
 const { hit } = await import("@/server/rate");
 const { setSetting } = await import("@/server/settings");
 const { accountFacts } = await import("@/server/billing");
+const { saveAccountKey } = await import("@/server/account-keys");
+const { chatKey, saveChatKey } = await import("@/server/chat/store");
+const { createWorker, pairedOf } = await import("@/server/computer/workers");
+const { getRunOn, setRunOn } = await import("@/server/run-on");
 const publicRoute = await import("@/app/api/auth/public/route");
 
 const SITE = "http://localhost:3000";
@@ -348,6 +352,58 @@ describe("the callback", () => {
     await signIn("google");
     expect(sessionAccount()?.id).toBe(a.id);
     expect(auth.sessionViewer(kept)?.kind).toBe("account");
+  });
+
+  it("drops the GPU, keys and computers someone else connected before the takeover, and keeps those of a confirmed account", async () => {
+    const connect = (id: string) => {
+      auth.setAccountGpu(id, { url: "https://someone-elses-gpu.example" });
+      saveAccountKey(id, "fal", "someone-elses-fal-key");
+      saveChatKey(id, "sk-or-someone-elses", null);
+      setRunOn(id, { runOn: "gpu" });
+      createWorker({ name: "Someone's PC", kind: "personal", principal: `acct:${id}` });
+    };
+    const has = (id: string) => ({
+      gpu: !!auth.accountGpu(id),
+      keys: Object.keys(auth.accountById(id)?.keys ?? {}).length,
+      chatKey: !!chatKey(id),
+      runOn: !!getRunOn(id),
+      computers: pairedOf(`acct:${id}`).length,
+    });
+    const all = { gpu: true, keys: 1, chatKey: true, runOn: true, computers: 1 };
+    const none = { gpu: false, keys: 0, chatKey: false, runOn: false, computers: 0 };
+
+    const taken = auth.createAccount("gpu-taken-first@example.com", "someone else's");
+    connect(taken.id);
+    expect(has(taken.id)).toEqual(all);
+    who.google = { sub: "g-gpu-owner", email: "gpu-taken-first@example.com", email_verified: true };
+    await signIn("google");
+    expect(has(taken.id)).toEqual(none);
+    // What the owner connects from now on stays when they sign in again.
+    connect(taken.id);
+    await signIn("google");
+    expect(has(taken.id)).toEqual(all);
+
+    const mine = auth.createAccount("gpu-mine@example.com", "long enough");
+    confirmed(mine.id);
+    connect(mine.id);
+    who.google = { sub: "g-gpu-mine", email: "gpu-mine@example.com", email_verified: true };
+    await signIn("google");
+    expect(has(mine.id)).toEqual(all);
+  });
+
+  it("claims nothing when the cleanup fails, so the next sign-in does it all", async () => {
+    const taken = auth.createAccount("cleanup-fails@example.com", "someone else's");
+    setRunOn(taken.id, { runOn: "gpu" });
+    who.google = { sub: "g-cleanup-fails", email: "cleanup-fails@example.com", email_verified: true };
+    const { db } = await import("@/server/db");
+    db().exec("CREATE TEMP TRIGGER stop_cleanup BEFORE DELETE ON account_run_on BEGIN SELECT RAISE(ABORT, 'disk trouble'); END");
+    await signIn("google").catch(() => undefined);
+    db().exec("DROP TRIGGER stop_cleanup");
+    expect(auth.oauthLinkedAccount("google", "g-cleanup-fails")).toBeFalsy();
+    expect(getRunOn(taken.id)).toBeTruthy();
+    await signIn("google");
+    expect(auth.oauthLinkedAccount("google", "g-cleanup-fails")?.id).toBe(taken.id);
+    expect(getRunOn(taken.id)).toBeFalsy();
   });
 
   it("keeps a switched-off account out, found by email or by id", async () => {
