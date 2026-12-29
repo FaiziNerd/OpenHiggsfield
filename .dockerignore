@@ -1,0 +1,23 @@
+# Send only the npm workspace and the notebook assets Vite reads.
+*
+!browser-studio
+browser-studio/docs
+browser-studio/scripts
+!runtime
+runtime/*
+!runtime/Studio-Colab.ipynb
+!runtime/NOTICE-colab.txt
+!runtime/LICENSE-colab.txt
+!licenses
+licenses/*
+!licenses/Fuobe-MIT.txt
+
+**/node_modules
+**/dist
+**/coverage
+**/.npmrc
+**/.env*
+**/*.local
+**/*.pem
+**/*.log
+**/.DS_Store
