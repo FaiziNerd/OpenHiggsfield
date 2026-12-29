@@ -61,9 +61,9 @@ export function drawScene(target: HTMLCanvasElement, scene: Scene, { pose = REST
   g.drawArrays(g.TRIANGLES, 0, 3); target.getContext('2d')?.drawImage(surface, 0, 0); return 'drawn';
 }
 /** A finished still, for trying a tool without bringing a picture. */
-export async function scenePicture(scene: Scene, width = 1280, height = 720): Promise<Blob> {
+export async function scenePicture(scene: Scene, width = 1280, height = 720, pose = REST): Promise<Blob> {
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; let state: Drawn = 'later';
-  for (let i = 0; i < 200 && state === 'later'; i++) { state = drawScene(canvas, scene); if (state === 'later') await new Promise((r) => setTimeout(r, 25)); }
+  for (let i = 0; i < 200 && state === 'later'; i++) { state = drawScene(canvas, scene, { pose }); if (state === 'later') await new Promise((r) => setTimeout(r, 25)); }
   if (state !== 'drawn') throw new Error('This browser cannot draw the example picture. Use one of your own.');
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not save the example picture.'))), 'image/jpeg', 0.92));
 }

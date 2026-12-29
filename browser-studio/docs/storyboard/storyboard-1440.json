@@ -1,0 +1,24 @@
+{
+  "auto": 3,
+  "manual": 2,
+  "castImages": 1,
+  "first": {
+    "width": 1120,
+    "height": 630,
+    "sha": "1a8126607ff02787e4cb04de69e1c38a89fd6ed75fbdf005eb307ef545be3ff6"
+  },
+  "drawn": {
+    "width": 1280,
+    "height": 720,
+    "sha": "1fa0f5d479de2371fc9f048e986a9baf28a9128a5ec3fb79a2f5508bbcd59480"
+  },
+  "next": {
+    "width": 1280,
+    "height": 720,
+    "sha": "4ad9b4653259e6fbbd036a25d18a8c8735abcad67a97628b457397ac5100b770"
+  },
+  "sourceFiles": 3,
+  "mockProviderRequests": 2,
+  "recoveredAfterFailure": true,
+  "restoredExactPictures": true
+}

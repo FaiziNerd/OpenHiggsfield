@@ -1,18 +1,21 @@
 import { FRAMINGS, type Character, type Shot, type Framing } from '@openhiggsfield/contracts';
 import { MOVES } from '@openhiggsfield/catalog';
-import { edits, forget, inUse, keep, newId, newShot, previewAsset, projects, toCsv, type Edit } from '@openhiggsfield/studio-core';
+import { turbo } from '@openhiggsfield/providers';
+import { edits, forget, inUse, keep, newId, newShot, previewAsset, projects, sources, toCsv, type Edit } from '@openhiggsfield/studio-core';
 import { sceneFor, scenePicture } from '@openhiggsfield/scenes';
 import { Button, Field, Segments, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
-import { useKept } from '../../kit/live.ts';
+import { useKept, useLive } from '../../kit/live.ts';
 import { ratioOf } from '../../kit/local.ts';
 import { MediaButton, MediaSlot } from '../../kit/media-pick.tsx';
-import { save, type Media } from '../../kit/media.ts';
+import { save, toMedia, type Media } from '../../kit/media.ts';
+import { modelLists } from '../../kit/studio.ts';
 import { go } from '../../kit/router.ts';
 import { Art } from '../../kit/scene.tsx';
 import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
+import { copyBoard, renderStill, sketch } from './takes.ts';
 import './storyboard.css';
 
 const demo = 'A paper boat floats down a canal. A child runs alongside it. The current pulls the boat under a bridge. It emerges into the sunlight.';
@@ -32,10 +35,21 @@ export default function Storyboard({ query }: PageProps){
   const closePreview = () => { review(undefined); clearTemp(); };
   const [images,change]=useState<Record<string,Media>>({});
   const [refs,attach]=useState<Media[]>([]);
+  const films = useLive(projects.items).filter(p => p.extras?.storyboard === true && p.shots.length > 0 && p.shots.length <= 8 &&
+    p.characters.length <= 4 && ['16:9','9:16','1:1'].includes(p.aspect));
+  const device = useLive(modelLists).device;
+  const paired = useLive(sources).device?.on;
+  const model = device?.state === 'ready' && paired ? device.models.find(m => m.id === turbo) : undefined;
+  const [guideId, selectGuide] = useState('');
+  const guide = refs.find(m => m.url === guideId);
+  const previous = useRef<Record<string, Media>>({});
+  const [active, setActive] = useState<{ shot: number; controller: AbortController }>();
+  const controller = useRef<AbortController | undefined>(undefined);
   const [busy,lock]=useState(false);
   const [error,warn]=useState('');
   const urls=useRef(new Set<string>());
   useEffect(()=>()=>{
+    controller.current?.abort();
     clearTemp();
     for(const url of urls.current) URL.revokeObjectURL(url);
   },[]);
@@ -43,9 +57,54 @@ export default function Storyboard({ query }: PageProps){
     if(m){URL.revokeObjectURL(m.url);urls.current.delete(m.url);}
   }
   function setImage(id:string,file?:Media){
-    release(images[id]);
+    const old = images[id];
+    release(previous.current[id]);
+    if (old && file) previous.current[id] = old;
+    else { delete previous.current[id]; release(old); }
     if(file)urls.current.add(file.url);
     const next={...images}; if(file)next[id]=file;else delete next[id];change(next);
+  }
+  function clearPictures() {
+    Object.values(images).forEach(release);
+    Object.values(previous.current).forEach(release);
+    previous.current = {};
+    change({});
+  }
+  function swap(shot: Shot) {
+    const current = images[shot.id], old = previous.current[shot.id];
+    if (!old || !current) return;
+    previous.current[shot.id] = current;
+    change({ ...images, [shot.id]: old });
+  }
+  async function take(shot: Shot, i: number, useModel: boolean) {
+    if (busy || (useModel && !model)) return;
+    const job = controller.current = new AbortController();
+    lock(true); warn(''); setActive({ shot: i + 1, controller: job });
+    try {
+      const file = useModel && model ? await renderStill(shot, look, aspect, model, guide, job.signal) :
+        toMedia(await sketch(shot, look, aspect), 'Sketch ' + (i + 1) + '.jpg');
+      if (job.signal.aborted) release(file);
+      else setImage(shot.id, file);
+    } catch (error) {
+      if (!job.signal.aborted) warn((error as Error).message);
+    } finally {
+      lock(false); setActive(undefined); controller.current = undefined;
+    }
+  }
+  async function restore(id: string) {
+    const project = films.find(film => film.id === id);
+    if (!project || busy || (shots.length || refs.length) && !confirm('Replace the draft and attached audio with a copy of these shots and cast pictures? The saved film stays unchanged.')) return;
+    lock(true); warn('');
+    try {
+      const copy = await copyBoard(project);
+      clearSounds(); clearPictures(); refs.forEach(release);
+      for (const m of [...Object.values(copy.images), ...copy.refs]) urls.current.add(m.url);
+      attach(copy.refs); change(copy.images); update(copy.shots);
+      name(project.title); style(project.look); shape(project.aspect); setMode('manual');
+      write(copy.shots.map(shot => shot.action.replace(/\s+/g, ' ')).join('\n'));
+      selectGuide('');
+    } catch (e) { warn((e as Error).message); }
+    finally { lock(false); }
   }
   function sound(id: string, label: string, duration: number) {
     const value = sounds[id];
@@ -79,7 +138,7 @@ export default function Storyboard({ query }: PageProps){
     try {
       const next=plan(text,mode==='manual',count);
       if(shots.length && !confirm('Replace the frames, attached stills and shot audio? Cast references and soundtrack stay.'))return;
-      Object.values(images).forEach(release);clearSounds(true);change({});update(next);warn('');
+      clearPictures();clearSounds(true);update(next);warn('');
     }catch(e){warn((e as Error).message);}
   }
   function patch(id:string,data:Partial<Shot>){update(shots.map(s=>s.id===id?{...s,...data}:s));}
@@ -142,6 +201,10 @@ export default function Storyboard({ query }: PageProps){
       <h1 className="display page-title">Storyboard Generator</h1>
       <p>Plan up to eight shots. Add narration and a soundtrack, then preview or export the animatic.</p>
       <fieldset className="stack story-input" disabled={busy}>
+        {!!films.length && <Field label="Open a saved storyboard"><select className="input" value="" onChange={e => void restore(e.target.value)}>
+          <option value="">Choose a film to copy…</option>
+          {films.map(f => <option key={f.id} value={f.id}>{f.title} · {new Date(f.updatedAt).toLocaleString()}</option>)}
+        </select></Field>}
         <div className="row between wrap">
           <Segments label="Planning mode" value={mode} onChange={setMode} options={[[ 'auto','Auto'],['manual','Manual']]}/>
           <div className="row wrap">
@@ -167,6 +230,9 @@ export default function Storyboard({ query }: PageProps){
       </fieldset>
     </section>
     {error && <p role="alert">{error}</p>}
+    {active && <div className="story-progress" role="status">Preparing shot {active.shot}…
+      <Button size="small" onClick={() => active.controller.abort()}>Stop</Button>
+    </div>}
     {shots.length>0 && <fieldset disabled={busy} className="stack story-list">
       <div className="story-meta">
         <Field label="Project title"><input className="input" value={title} maxLength={100} onChange={e=>name(e.target.value)}/></Field>
@@ -179,6 +245,12 @@ export default function Storyboard({ query }: PageProps){
       </div>
       <div className="section-head"><h2>{shots.length} shots · {duration}s</h2>
         <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button></div>
+      <p className="dim small">Sketch draws a rough camera view from built-in scenes. Cast pictures travel to Cinema.
+        {model ? ' Z-Image renders one draft on this computer. Its guide can influence the composition.' : <> For a locally generated picture, <a href="#/gpu">set up Z-Image Turbo</a>. Save your stills to Cinema before leaving.</>}</p>
+      {model && !!refs.length && <Field label="Guide for Z-Image"><select className="input" value={guide?.url ?? ''} onChange={e => selectGuide(e.target.value)}>
+        <option value="">No picture guide</option>
+        {refs.map((ref, i) => <option key={ref.url} value={ref.url}>Reference {i+1} · {ref.name}</option>)}
+      </select></Field>}
       <div className="story-frames">{shots.map((shot,i)=><article key={shot.id} className="panel stack">
         <div className="row between"><strong>{i+1} / {shots.length}</strong>
           <div className="row"><Button size="small" aria-label={'Move frame '+(i+1)+' earlier'} disabled={!i} onClick={()=>move(i,-1)}>←</Button>
@@ -194,6 +266,11 @@ export default function Storyboard({ query }: PageProps){
         </div>
         <textarea className="input" rows={3} aria-label={'Action '+(i+1)} value={shot.action} onChange={e=>patch(shot.id,{action:e.target.value})}/>
         <div className="row wrap">
+          <Button size="small" aria-label={'New sketch for shot '+(i+1)} disabled={!shot.action.trim()} onClick={() => void take(shot, i, false)}>New sketch</Button>
+          {model && <Button size="small" tone="lime" aria-label={'Z-Image draft for shot '+(i+1)} disabled={!shot.action.trim()} onClick={() => void take(shot, i, true)}>Z-Image draft</Button>}
+          {previous.current[shot.id] && <Button size="small" aria-label={'Swap previous still for shot '+(i+1)} onClick={() => swap(shot)}>Previous still</Button>}
+        </div>
+        <div className="row wrap">
           <select aria-label={'Framing '+(i+1)} className="chip" value={shot.framing} onChange={e=>patch(shot.id,{framing:e.target.value as Framing})}>{FRAMINGS.map(s=><option key={s}>{s}</option>)}</select>
           <select aria-label={'Move '+(i+1)} className="chip" value={shot.move} onChange={e=>patch(shot.id,{move:e.target.value})}>{MOVES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
           <select aria-label={'Seconds '+(i+1)} className="chip" value={shot.durationSec} onChange={e=>patch(shot.id,{durationSec:+e.target.value})}>{Array.from({length:12},(_,j)=><option key={j} value={j+1}>{j+1}s</option>)}</select>
@@ -205,7 +282,7 @@ export default function Storyboard({ query }: PageProps){
         <Button tone="lime" disabled={invalid} onClick={()=>void open('cinema')}>Open in Cinema Studio</Button>
         <Button disabled={invalid} onClick={()=>void open('editor')}>Create animatic</Button>
         <Button onClick={()=>save(new Blob([toCsv(storyProject(title,aspect,look,shots,[]))],{type:'text/csv'}),'shot-list.csv')}>Export shot list</Button>
-        <Button onClick={()=>{if(confirm('Clear the draft, including all attached pictures and sounds?')){Object.values(images).forEach(release);refs.forEach(release);clearSounds();change({});attach([]);update([]);write('');name('');style('');}}}>Clear draft</Button>
+        <Button onClick={()=>{if(confirm('Clear the draft, including all attached pictures and sounds?')){clearPictures();refs.forEach(release);clearSounds();attach([]);update([]);write('');name('');style('');}}}>Clear draft</Button>
       </div>
     </fieldset>}
     {preview && <Review edit={preview} close={closePreview} create={() => {
