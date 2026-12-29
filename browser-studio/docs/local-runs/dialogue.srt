@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:01,900
+Host: Are the gates still open?
+
+2
+00:00:02,750 --> 00:00:06,710
+Guest: Yes. The garden closes at six.
+
+3
+00:00:07,010 --> 00:00:09,235
+Host: Good, we have time for a walk.

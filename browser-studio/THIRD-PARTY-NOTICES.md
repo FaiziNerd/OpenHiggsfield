@@ -8,6 +8,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Project | By | Licence | What |
 | --- | --- | --- | --- |
+| [OpenHeyGen](https://github.com/imagine-art/OpenHeyGen) | ImagineArt and contributors | Apache-2.0 | Podcast speaker and script parser in apps/web/src/features/audio/dialogue-script.ts |
 | [mini-pixel-art](https://github.com/AnticPan/mini-pixel-art) | AnticPan | MIT | Adapted text-to-sprite sampler in packages/on-device/src/vendor/pixel and first-use L-P1 model files. Uses the massless file checker and ONNX Runtime Web |
 | [massless](https://github.com/ChuckGPTX/massless) | Chuck Crawley | MIT | Depth-based camera moves, picture effects and the on-device picture models' worker, in packages/on-device/src/vendor/massless |
 | [freefield (anthonyfuar)](https://github.com/anthonyfuar/freefield) | Freefield contributors | MIT | Camera move, effect and style data, in packages/catalog/src/data |

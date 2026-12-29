@@ -12,6 +12,7 @@ import { ModelChip } from '../../kit/model-pick.tsx';
 import { Results, useMade } from '../../kit/results.tsx';
 import { go } from '../../kit/router.ts';
 import { Translate } from './translate.tsx';
+import { Dialogue } from './dialogue.tsx';
 import './audio.css';
 
 type Tab = 'speech' | 'change' | 'sound' | 'music' | 'translate';
@@ -22,6 +23,10 @@ const WORDS: Record<Tab, { title: string; hint: string; about: string }> = {
   sound: { title: 'Any sound you can name', hint: 'Heavy wooden door, slow creak, echo in a stone hall', about: 'Doors, rain, engines, footsteps.' }, music: { title: 'Music for the scene', hint: 'Slow piano, warm tape noise, a cello joins later', about: 'Describe the instruments, the pace and the feeling.' }, translate: { title: 'One voice, many languages', hint: '', about: '' },
 };
 export default function AudioPage({ path, query }: PageProps) {
+  if(path[0]==='dialogue')return <Dialogue/>;
+  return <SoundEditor key={path[0]??'speech'} path={path} query={query}/>;
+}
+function SoundEditor({path,query}:PageProps){
   const tab = (path[0] && path[0] in WORDS ? path[0] : 'speech') as Tab; const draft = useDraft({ kind: 'audio', from: `audio/${tab}`, filter: FILTERS[tab], model: query.get('model') === browserSpeech.id ? browserSpeech.id : undefined }); const made = useMade((c) => tab === 'translate' ? c.from === 'audio/translate' : c.kind === 'audio'); const words = WORDS[tab]; const m = draft.model;
   const local = m?.provider === browserSpeech.provider; const speed = local && m.extras.find((e) => e.key === 'speed');
   const edit = useLive(edits.items).find((e) => e.id === query.get('edit') && tab === 'speech');
@@ -34,6 +39,7 @@ export default function AudioPage({ path, query }: PageProps) {
     <Segments label="Kind of sound" look="tabs" value={tab} options={[['speech', 'Speech'], ['change', 'Voice change'], ['sound', 'Sounds'], ['music', 'Music'], ['translate', 'Translate']]} onChange={(t) => go(t === 'speech' ? 'audio' : `audio/${t}`)} />
     {tab === 'translate' ? <Translate /> : <>{m ? <ModelChip draft={draft} look="row" /> : <p className="note">Connect ElevenLabs under <a href="#/sources"><u>Sources</u></a> for this one.</p>}
       {local && <p className="note small">{m.about}</p>}
+      {tab==='speech'&&<a className="btn btn-soft" href="#/audio/dialogue">Two speakers</a>}
       {tab === 'change' && <MediaSlot accept="audio" label="Your recording" value={draft.slots.audio} onChange={(x) => draft.setSlot('audio', x)} />}
       {m?.voice && <div className="row between"><span className="label">Voice</span><Pick label="Voice" value={draft.now.voice} values={m.voice.values} {...(m.voice.labels ? { names: m.voice.labels } : {})} onChange={(voice) => draft.set({ voice })} icon={<Mic size={14} />} /></div>}
       {speed && <div className="row between"><span className="label">Speed</span><Pick label="Speed" value={draft.now.extras.speed!} values={speed.values} names={speed.labels} onChange={(speed) => draft.set({ extras: { ...draft.settings.extras, speed } })} /></div>}

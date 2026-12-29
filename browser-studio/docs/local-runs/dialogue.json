@@ -1,0 +1,46 @@
+{
+  "model": "Kokoro-82M v1.0 ONNX Q8",
+  "licence": "Apache-2.0",
+  "voices": [
+    "af_heart",
+    "am_michael"
+  ],
+  "seconds": 12.878,
+  "edited": {
+    "cues": [
+      {
+        "start": 0,
+        "end": 1900,
+        "speaker": "Host",
+        "text": "Are the gates still open?"
+      },
+      {
+        "start": 2750,
+        "end": 6710,
+        "speaker": "Guest",
+        "text": "Yes. The garden closes at six."
+      },
+      {
+        "start": 7010,
+        "end": 9235,
+        "speaker": "Host",
+        "text": "Good, we have time for a walk."
+      }
+    ],
+    "extraSamples": 13200,
+    "seconds": 9.235
+  },
+  "saved": 2,
+  "files": [
+    "cmudict.dict",
+    "onnx/model_quantized.onnx",
+    "voices/af_heart.bin",
+    "voices/am_michael.bin"
+  ],
+  "sha256": {
+    "dialogue-first.wav": "fb1b3a00ad14ee012f833bb67b18e17be258ec9c3689d4e70c173e98b562ed4f",
+    "dialogue.wav": "1548782588496c8a63f2338bca5a306ed23634c8bf042b17e17ba6c54bf102e8",
+    "dialogue.srt": "7010308258e0ef85e7b44ba4590c8c658bf7288951397e2bbbb420dec56f56a6"
+  },
+  "captured": "2026-12-29T02:56:57.868Z"
+}
