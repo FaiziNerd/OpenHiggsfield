@@ -6,6 +6,7 @@ import { MOVES, moveId } from '@openhiggsfield/catalog';
 import { FRAMINGS, type Character, type Framing, type Look, type Project, type Shot } from '@openhiggsfield/contracts';
 import { readBlocking } from './blocking.ts';
 import { newId } from './store.ts';
+import { countWords } from './words.ts';
 
 export const NO_LOOK: Look = { camera: '', lens: '', focal: '', aperture: '', palette: '', lighting: '', genre: '', era: '', tempo: '' };
 export const newShot = (patch: Partial<Shot> = {}): Shot => ({ id: newId('shot'), title: 'New shot', durationSec: 3, framing: 'medium', move: 'static', speed: 1, action: '', characterIds: [], extras: {}, ...patch });
@@ -48,7 +49,7 @@ export const breakdown = (scene: string, cast: Character[] = []): Shot[] => {
   let place = '';
   return scene.split(/\n+/).flatMap((line) => { const heading = HEADING.exec(line)?.[1]; if (heading) { place = heading.trim().toLowerCase().replace(/\s+[-–—]+\s+/g, ', ').replace(/\.$/, ''); return []; } return sentences(line).map((s) => shotFrom(s, place, cast)); });
 };
-const shotFrom = (sentence: string, place: string, cast: Character[]): Shot => { const framing = first(sentence, FRAME_RULES, 'medium'); return newShot({ title: framing[0]!.toUpperCase() + framing.slice(1), framing, move: first(sentence, MOVE_RULES, 'static'), durationSec: Math.min(8, Math.max(2, Math.round(sentence.split(/\s+/).length / 3) + 1)), action: place ? `${sentence} Place: ${place}.` : sentence, characterIds: mentioned(sentence, cast) }); };
+const shotFrom = (sentence: string, place: string, cast: Character[]): Shot => { const framing = first(sentence, FRAME_RULES, 'medium'); return newShot({ title: framing[0]!.toUpperCase() + framing.slice(1), framing, move: first(sentence, MOVE_RULES, 'static'), durationSec: Math.min(8, Math.max(2, Math.round(countWords(sentence) / 3) + 1)), action: place ? `${sentence} Place: ${place}.` : sentence, characterIds: mentioned(sentence, cast) }); };
 
 // Edits
 export const editShot = (p: Project, id: string, patch: Partial<Shot>): Project => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) });

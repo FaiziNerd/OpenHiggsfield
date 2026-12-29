@@ -16,6 +16,14 @@ test("splits sentences and guesses the camera", () => {
   expect(breakdown("  ...  ")).toEqual([]);
 });
 
+test("gives sentences without spaces a length that fits their words", () => {
+  const seconds = (scene: string) => breakdown(scene)[0]!.durationSec;
+  expect(seconds("The last train crossed the old stone bridge.")).toBe(4);
+  expect(seconds("火车来了。")).toBeLessThan(4);
+  expect(seconds("最后一班列车在日出之前缓缓驶过那座古老的石桥，车上的每一位乘客都转过头去。")).toBeGreaterThan(5);
+  expect(seconds("รถไฟขบวนสุดท้ายแล่นข้ามสะพานหินเก่าแก่ก่อนพระอาทิตย์ขึ้นและผู้โดยสารทุกคนหันไปมอง")).toBeGreaterThan(5);
+});
+
 test("appends the shots to the storyboard", () => {
   render(<module.Component />);
   fireEvent.change(screen.getByLabelText("Scene"), { target: { value: "A door opens. Nobody is there." } });

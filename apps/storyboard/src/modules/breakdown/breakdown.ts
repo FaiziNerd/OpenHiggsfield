@@ -23,6 +23,17 @@ export function splitSentences(scene: string): string[] {
     .filter((s) => /[\p{L}\p{N}]/u.test(s));
 }
 
+// Chinese, Japanese, Thai and similar scripts have no spaces between words, so a whole sentence would count as one.
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+function countWords(sentence: string): number {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+  return sentence.split(/\s+/).reduce((sum, word) => {
+    if (!UNSPACED.test(word)) return sum + 1;
+    return sum + Math.max(1, Array.from(segmenter.segment(word)).filter((s) => s.isWordLike).length);
+  }, 0);
+}
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A character is in a shot when their name, or its last word, appears in the sentence. */
@@ -38,7 +49,7 @@ function mentioned(sentence: string, characters: Character[]): string[] {
 export function breakdown(scene: string, characters: Character[] = []): Shot[] {
   return splitSentences(scene).map((sentence) => {
     const framing = first(sentence, FRAMING, "medium");
-    const words = sentence.split(/\s+/).length;
+    const words = countWords(sentence);
     return newShot({
       title: framing[0]!.toUpperCase() + framing.slice(1),
       framing,
