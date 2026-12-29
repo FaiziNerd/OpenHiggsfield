@@ -46,3 +46,80 @@ it('requests the exact installed name, modest dimensions and one optional refere
     body: JSON.stringify({ provider: 'comfyui', model: 'Z-Image Turbo', prompt: 'Snow', width: 288, height: 512, image: 'data:image/png;base64,AQ==' })
   }));
 });
+
+const clip = {
+  model: 'wan-t2v', name: 'Wan 2.1 VACE 1.3B', license: 'Apache-2.0', installed: true, ready: true, canInstall: false, gb: 11
+};
+const video = deviceModels({ ...status, models: [], video: clip })[0]!;
+const adapter = providerById('device')!;
+const mp4 = 'data:video/mp4;base64,' + btoa('\x00\x00\x00\x10ftypisom');
+const sendClip = { model: video, prompt: 'A blue kite drifting over a field', duration: '4', aspect: '9:16', seed: 42 };
+const address = 'http://127.0.0.1:43567';
+it('inspects installed video without starting a job and requires separate install approval', async () => {
+  const send = vi.fn(async (path: string, request?: RequestInit) => {
+    if (path.endsWith('/status')) return Response.json(status);
+    return Response.json(JSON.parse(String(request?.body)).action === 'inspect' ? clip : { installing: true });
+  });
+  vi.stubGlobal('fetch', send);
+  const { inspectDevice } = await import('../src/index.ts');
+  const result = await inspectDevice('test', address, undefined, true);
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send).toHaveBeenLastCalledWith(address + '/local-video', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ action:'inspect', model: 'wan-t2v' }), redirect: 'error', credentials: 'omit'
+  }));
+  expect(deviceModels(result).at(-1)?.id).toBe('wan-t2v');
+  for (const patch of [{ ready: false }, { installed: false }, { name: 'Other' }, { license: 'Restricted' }])
+    expect(deviceModels({ ...result, video: { ...clip, ...patch } }).some(m => m.output === 'video')).toBe(false);
+  await installModel('test', clip.model, address);
+  expect(send).toHaveBeenLastCalledWith(address + '/local-video', expect.objectContaining({
+    body: JSON.stringify({ action:'install', model:'wan-t2v' })
+  }));
+});
+
+it('submits a loose reference once, polls, resumes without resubmission and returns the MP4', async () => {
+  const send = vi.fn()
+    .mockResolvedValueOnce(Response.json({ id:'clip_12' }))
+    .mockResolvedValueOnce(Response.json({ state:'pending' }))
+    .mockResolvedValueOnce(Response.json({ state:'completed', video: mp4 }))
+    .mockResolvedValueOnce(Response.json({ state:'completed', video: mp4 }));
+  const context = { url:address, key:'test', fetch:send, pause:0, onAccepted:vi.fn() };
+  const [result] = await adapter.generate({ ...sendClip, references:[{ blob: new Blob([Uint8Array.of(1)], { type:'image/webp' }) }] }, context);
+  expect(context.onAccepted).toHaveBeenCalledWith({ id:'clip_12', model:'wan-t2v' });
+  expect(result?.blob.type).toBe('video/mp4');
+  expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({
+    action:'submit', model:'wan-t2v', prompt:sendClip.prompt, ratio:'9:16', seconds:4, seed:42, images:['data:image/webp;base64,AQ==']
+  });
+  await adapter.resume!({ id:'clip_12', model:'wan-t2v' }, context);
+  expect(send).toHaveBeenCalledTimes(4);
+  for (const [, options] of send.mock.calls.slice(1)) expect(JSON.parse(options.body)).toEqual({
+    action:'status', model:'wan-t2v', id:'clip_12'
+  });
+});
+
+it('stops the accepted clip by ID only, including during a slow submit', async () => {
+  const abort = new AbortController();
+  const send = vi.fn(async (_url: string, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body));
+    if (body.action === 'submit') { abort.abort(); return Response.json({ id:'queued_7' }); }
+    return Response.json({ state:'cancelled' });
+  });
+  await expect(adapter.generate(sendClip, { url:address, key:'test', signal:abort.signal, fetch:send as typeof fetch })).rejects.toThrow('Stopped');
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(String(send.mock.calls[1]![1]!.body))).toEqual({ action:'cancel', model:'wan-t2v', id:'queued_7' });
+  expect(send.mock.calls[1]![1]!.signal?.aborted).toBe(false);
+});
+
+it('rejects unsupported shapes, seeds, references and ranges before upload and reports terminal failures', async () => {
+  const send = vi.fn();
+  const ctx = { key:'test', url:address, fetch:send, pause:0 };
+  const png = { blob: new Blob(['fixture'], { type:'image/png' }) };
+  for (const patch of [
+    { prompt:'   ' }, { prompt:'a'.repeat(2001) }, { aspect:'3:4' }, { duration:'6' }, { seed:2**31 },
+    { references:[png,png] }, { references:[{ blob:new Blob(['a'], { type:'image/gif' }) }] },
+    { references:[{ blob:new Blob([new Uint8Array(4 * 2 ** 20 + 1)], { type:'image/png' }) }] }
+  ]) await expect(adapter.generate({ ...sendClip, ...patch }, ctx)).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  send.mockResolvedValueOnce(Response.json({ state:'failed', reason:'Use a shorter clip.' }));
+  await expect(adapter.resume!({ id:'queued', model:'wan-t2v' }, ctx)).rejects.toThrow('Use a shorter clip.');
+  expect(send).toHaveBeenCalledTimes(1);
+});

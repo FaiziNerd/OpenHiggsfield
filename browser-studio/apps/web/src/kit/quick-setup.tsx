@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
-import { browserSpeech, installModel, isTurbo, pixelArt } from '@openhiggsfield/providers';
+import { browserSpeech, installModel, isTurbo, isWan, pixelArt, wan } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
@@ -56,6 +56,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   const selected = found && bestMatch(found.options);
   const status = found?.status;
   const recommendation = (!goal || goal.id === 'z-image') && isTurbo(status?.recommendation) ? status?.recommendation : undefined;
+  const film = (!goal || goal.id === 'video') && isWan(status?.video) ? status.video : undefined;
+  const canFilm = film?.canInstall && !film.installed && !status?.installing;
   const canInstall = recommendation && !recommendation.installed && status?.comfy &&
     status.diskGB !== null && status.diskGB >= 14 && !status.installing && (status.progress !== 100 || status.error);
   async function open(option: Match) {
@@ -74,13 +76,13 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     } catch { warn('The connection was lost. Check this computer again.'); }
     finally { wait(false); }
   }
-  async function install() {
+  async function install(video = false) {
     const pair = runner();
-    if (!pair || !recommendation || !canInstall) return;
+    if (!pair || !(video ? canFilm : canInstall)) return;
     wait(true);
     warn('');
     try {
-      await installModel(pair.token, recommendation.id, pair.origin);
+      await installModel(pair.token, video ? wan.id : recommendation!.id, pair.origin);
       refresh(n => n + 1);
     } catch { warn('Could not start this download. Check free space and try again.'); }
     finally { wait(false); }
@@ -102,9 +104,10 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         <h2>{recommendation.name}</h2>
         <p>This model fits your computer. The {recommendation.gb} GB download stays on this device. <a href={recommendation.url} target="_blank" rel="noreferrer"><u>{recommendation.license} license</u></a></p>
         <Button tone="lime" busy={busy} onClick={() => void install()}><Download size={16} />{status?.error ? 'Retry download' : 'Download model'}</Button>
-      </> : noMatch && <>
+      </> : noMatch && !canFilm && <>
         <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>
         {!found.engine ? <LocalLauncher /> :
+          goal?.id === 'video' && film?.reason ? <p>{film.reason}</p> :
           status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
           (!goal || goal.id === 'z-image') && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
           (!goal || goal.id === 'z-image') && status?.manualOptions && !status.recommendation ? <p>This computer may need more memory. Try a browser tool or choose a model manually.</p> :
@@ -114,11 +117,16 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       </>}
       {status?.error && <p role="alert">The download did not finish. Check your connection and free space, then retry.</p>}
     </div>}
+    {canFilm && film && <div className="starter-help">
+      <h2>{film.name}</h2>
+      <p>Make a silent clip of 3 to 5 seconds. The {film.gb} GB download stays on this computer. <a href="https://huggingface.co/Comfy-Org/Wan-2.1" target="_blank" rel="noreferrer"><u>Apache-2.0 license</u></a></p>
+      <Button tone="lime" busy={busy} onClick={() => void install(true)}><Download size={16} />{status?.error ? 'Retry video download' : 'Download video model'}</Button>
+    </div>}
     {goal?.id === 'z-image' && (error || (found && noMatch && !status?.installing)) &&
       <a className="btn btn-soft" href={modelRoute(pixelArt)} onClick={close}>Try 16 × 16 pixel art in this browser</a>}
     {found && !goal && <div className="starter-models">
       {found.options.toSorted((a,b) => Number(b.available) - Number(a.available)).map(option => {
-        const label = option.device ? 'Make an image' : goals.find(g => g.id === option.model.id)?.title;
+        const label = option.device ? (option.model.output === 'video' ? 'Make a video' : 'Make an image') : goals.find(g => g.id === option.model.id)?.title;
         const ready = option.available && !option.memoryWarning;
         return <button key={option.model.provider + option.model.id} type="button" disabled={busy || !ready} onClick={() => void open(option)}>
           <span><strong>{names(option)}</strong><small>{label}{option.manual && option.available ? ' · Manual only · Check use restrictions' : ''}</small></span>

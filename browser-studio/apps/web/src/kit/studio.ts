@@ -45,11 +45,12 @@ export function disconnect(id: string) { saveSource(id, undefined); setList(id, 
 
 /** Publish exactly the checkpoint list that was verified with this pairing token. */
 export function applyDeviceStatus(key: string, status: Device, url = launcher?.origin ?? '') {
-  if (!status.comfy || status.installing || !status.models.length) {
+  const models = deviceModels(status);
+  if (!status.comfy || status.installing || !models.length) {
     if (sources.get().device) disconnect('device');
     return;
   }
-  setList('device', { models: deviceModels(status), state: 'ready' });
+  setList('device', { models, state: 'ready' });
   saveSource('device', { key, url, remember: false, on: true });
 }
 
@@ -74,7 +75,8 @@ export function run(request: GenerateRequest, from: string, options?: { id?: str
   const provider = providerById(request.model.provider); if (!provider) return undefined;
   request = fit(request); const lack = missing(request); if (lack) { toast(lack, { bad: true }); return undefined; }
   if (!isOn(provider.id)) { askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`); return undefined; }
-  if (provider.id === pixelArt.provider && request.seed === undefined) request = { ...request, seed: Math.floor(Math.random() * 1e9) };
+  if ((provider.id === pixelArt.provider || provider.id === 'device') && request.seed === undefined)
+    request = { ...request, seed: Math.floor(Math.random() * 1e9) };
   return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal, onStatus: options?.onStatus }, from, options?.id).then((c) => { if (c.status === 'failed' && !options?.signal?.aborted) toast(c.error ?? 'That did not work.', { bad: true }); return c; });
 }
 export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
@@ -91,8 +93,10 @@ export async function begin() {
   await Promise.all(Object.entries(sources.get()).filter(([, s]) => s.on).map(([id]) => refresh(id).catch((e) => toast(`${providerById(id)?.name}: ${(e as Error).message}`, { bad: true }))));
   if (launcher) {
     const { token, origin } = launcher;
-    void inspectDevice(token, origin, AbortSignal.timeout(6000))
+    const reopenClip = creations.items.get().some(c => c.provider === 'device' && c.kind === 'video' && c.handle);
+    const pairing = inspectDevice(token, origin, AbortSignal.timeout(12000), reopenClip || /video|canvas/.test(location.hash))
       .then(status => applyDeviceStatus(token, status, origin)).catch(() => {});
+    if (reopenClip) await pairing;
   }
   for (const c of creations.items.get()) if ((c.status === 'waiting' || c.status === 'running') && !isRunning(c.id) && (isOn(c.provider) || !c.handle)) { const p = providerById(c.provider); if (p) void resume(c, p, contextOf(p.id)); }
 }

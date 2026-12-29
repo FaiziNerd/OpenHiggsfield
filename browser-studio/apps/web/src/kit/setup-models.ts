@@ -1,5 +1,5 @@
 import type { ModelSpec } from '@openhiggsfield/contracts';
-import { deviceModels, inspectComputer, inspectDevice, inspectWorkflow, isTurbo, LOCAL_MODELS, turbo, type Device } from '@openhiggsfield/providers';
+import { deviceModels, inspectComputer, inspectDevice, inspectWorkflow, isTurbo, LOCAL_MODELS, turbo, wan, type Device } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { launcher, localContext } from './launcher.ts';
 
@@ -32,12 +32,14 @@ export function checkpointLabel(name: string) {
 export function runnerOptions(status: Device): Match[] {
   if (!status.comfy || status.installing) return [];
   const choices = [...(status.manualOptions ?? []), status.recommendation];
-  return deviceModels(status).map(model => ({
+  return deviceModels(status).map(model => model.id === wan.id ? {
+    model, device: status, available: true, manual: false
+  } : ({
     model, device: status, manual: model.id !== turbo || !isTurbo(status.recommendation),
     available: choices.some(choice => choice?.installed && choice.name === model.id)
   }));
 }
-export const names = (option: Match) => option.device ? checkpointLabel(option.model.id) : option.model.name;
+export const names = (option: Match) => option.device && option.model.output === 'image' ? checkpointLabel(option.model.id) : option.model.name;
 export const bestMatch = (options: Match[]) => options.find(m => m.available && !m.memoryWarning && !m.manual);
 
 /** Only inspect metadata. A returned server or a catalog entry alone does not establish that a graph can run. */
@@ -51,10 +53,11 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
   const context = { ...localContext(url), signal };
   const [devices, status] = await Promise.all([
     inspectComputer(context).catch(() => undefined),
-    paired ? inspectDevice(paired.token, paired.origin, signal).catch(() => undefined) : undefined
+    paired ? inspectDevice(paired.token, paired.origin, signal, !goal || goal.id === 'video').catch(() => undefined) : undefined
   ]);
   signal.throwIfAborted();
-  const checkpoints = status && (!goal || goal.id === 'z-image') ? runnerOptions(status) : [];
+  const checkpoints = status ? runnerOptions(status).filter(option =>
+    !goal || goal.id === (option.model.output === 'video' ? 'video' : 'z-image')) : [];
   // The paired runner checks memory and the complete model pack. A direct listing
   // of filenames must never override a negative hardware or integrity check.
   const models = LOCAL_MODELS.filter(m => (!goal || m.id === goal.id) &&

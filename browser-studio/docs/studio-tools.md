@@ -70,6 +70,14 @@ Choose **Pick the best available model → Make pixel art**. [Mini Pixel Art L-P
 
 The [prompt](local-runs/sprite-prompt.jpg) and [result](local-runs/sprite.jpg) show a real local run. Chrome created [this PNG](local-runs/sprite.png) in 4.399 seconds on an M4 Pro with three verified local files and no external requests. Run `node scripts/check-local-output.mjs sprite` to verify the downloaded bytes, dimensions, colors and [saved settings](local-runs/sprite.json) without generating another image.
 
+## Make a short local video
+
+In the launcher choose **Pick the best available model → Make a video**. The paired runner checks whether [Wan 2.1 VACE 1.3B](https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B) (Apache-2.0) fits this computer. For a missing model, review the displayed download size and choose **Download video model**. The runner checks the required files and reports progress. Choose **Open Video** once it is ready.
+
+Use up to 2,000 characters. Add one optional PNG, JPEG or WebP reference up to 4 MiB. It guides the appearance without locking the first frame. Choose a silent 3, 4 or 5 second clip in landscape (512 × 288), portrait (288 × 512) or square (384 × 384). Stopping targets the accepted clip. Keep the same launcher open to collect a job after reloading the page.
+
+The [download](setup/video-download-390.jpg) and [editor](setup/video-ready-1440.jpg) illustrate a simulated runner. The automated tests exercise invalid inputs, submission, status polling, a failed job, resume and cancellation. Actual Wan output remains unverified.
+
 ## Live Canvas
 
 1. Open **Work together** in Canvas. The people icon in an existing graph starts from that graph. Choose a display name, connection and starting copy, then select **Start room**.

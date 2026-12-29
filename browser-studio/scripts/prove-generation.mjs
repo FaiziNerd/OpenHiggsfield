@@ -37,6 +37,10 @@ try {
     const req = route.request();
     const target = new URL(req.url());
     const local = target.hostname === '127.0.0.1';
+    if (req.method() === 'POST' && local && target.pathname === '/local-video') {
+      const data = req.postDataJSON();
+      if (data.action === 'inspect' && data.model === 'wan-t2v') return route.continue();
+    }
     if (req.method() === 'POST' && mode === '--image' && local && target.pathname === '/generate') {
       const body = req.postDataJSON();
       if (sent === 0 && body.provider === 'comfyui' && body.model === 'Z-Image Turbo' && body.prompt === prompt && body.width === 512 && body.height === 512) {

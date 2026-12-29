@@ -42,6 +42,7 @@ function Composer({ path, query }: PageProps) {
       <Segments label="What to do" look="tabs" value={tab} options={[['create', 'Create video'], ['edit', 'Edit video'], ['recreate', 'Recreate']]} onChange={(t) => go(t === 'create' ? 'ai/video' : `video/${t}`)} />
       <div className="side-preview hover-play"><Art name={m?.name ?? 'video'} about={m?.maker ?? ''} move={camera.moves[0] || 'dolly-in'} /><span><small>{m?.maker}</small><strong>{m?.name ?? 'No model fits yet'}</strong></span></div>
       <ModelChip draft={draft} look="row" />
+      {m?.provider === 'device' && <p className="note small">{m.about}</p>}
       <InputStatus draft={draft} />
       {tab === 'create' && <Frames draft={draft} changeMode={setMode} />}
       {tab === 'edit' && <><div className="edit-list">{EDITS.map((e) => <button key={e.id} type="button" aria-pressed={e.id === job} onClick={() => setJob(e.id)}><Film size={15} /><span><strong>{e.name}</strong><small>{e.about}</small></span></button>)}<a href="#/ai/video/reframe"><Film size={15} /><span><strong>Reframe in browser</strong><small>Crop and position without a model</small></span></a><a href="#/upscale"><Film size={15} /><span><strong>Upscale</strong><small>Opens the upscale page</small></span></a></div><MediaSlot accept="video" label="Your clip" value={draft.slots.video} onChange={(x) => draft.setSlot('video', x)} /></>}

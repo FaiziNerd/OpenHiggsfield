@@ -33,6 +33,8 @@ try {
     const errors = [];
     let stage = 'space';
     let requests = 0;
+    let videoStage = 'missing';
+    let videoDownloads = 0;
     const send = (route, json) => route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': base } });
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(({ origin, token }) => {
@@ -51,9 +53,9 @@ try {
           const installed = stage === 'ready';
           return send(route, {
             memoryGB: 24, vramGB: 24, gpu: 'Test computer', diskGB: stage === 'space' ? 11 : 100,
-            comfy: true, installing: stage === 'busy', progress: installed ? 100 : stage === 'busy' ? 61 : 0,
+            comfy: true, installing: stage === 'busy' || videoStage === 'busy', progress: videoStage === 'busy' ? 42 : installed ? 100 : stage === 'busy' ? 61 : 0,
             models: installed ? [manual.name, choice.name] : [manual.name],
-            recommendation: { ...choice, installed }, manualOptions: [manual], reason: '',
+            recommendation: stage === 'space' ? null : { ...choice, installed }, manualOptions: [manual], reason: '',
             error: stage === 'failure' ? 'Failed verification.' : undefined
           });
         }
@@ -62,6 +64,18 @@ try {
           ++requests;
           stage = requests === 1 ? 'failure' : 'busy';
           return send(route, { installing: true });
+        }
+        if (url.pathname === '/local-video' && req.method() === 'POST') {
+          const body = req.postDataJSON();
+          if (body.action === 'inspect' && body.model === 'wan-t2v') return send(route, {
+            model:'wan-t2v', name:'Wan 2.1 VACE 1.3B', license:'Apache-2.0', gb:11,
+            installed:videoStage === 'ready', ready:videoStage === 'ready', canInstall:videoStage === 'missing'
+          });
+          if (body.action === 'install' && body.model === 'wan-t2v') {
+            ++videoDownloads;
+            videoStage = 'busy';
+            return send(route, { installing:true });
+          }
         }
       }
       errors.push('Blocked request ' + url.pathname);
@@ -103,13 +117,30 @@ try {
     await page.getByText(/Manual only/).first().waitFor();
     await page.getByRole('button', { name: /Z-Image Turbo.*Open/ }).click();
     await button('Model: Z-Image Turbo').waitFor();
+    await page.goto(base + '/#/gpu');
+    await button('Pick the best available model').click();
+    await button('Make a video').click();
+    await page.getByText(/11 GB download/).waitFor();
+    assert.equal(videoDownloads, 0);
+    await take('video-download');
+    await button('Download video model').click();
+    await page.getByRole('progressbar').waitFor();
+    assert.equal(await page.getByRole('progressbar').getAttribute('value'), '42');
+    videoStage = 'ready';
+    await button('Open Video').click();
+    await button('Model: Wan 2.1 VACE 1.3B').waitFor();
+    await page.getByText(/One optional reference/).waitFor();
+    assert.equal(new URLSearchParams(page.url().split('?')[1]).get('duration'), '3');
+    assert.equal(videoDownloads, 1);
+    assert.equal(requests, 2);
+    await take('video-ready');
     await page.goto(base);
     await page.reload();
     await page.locator('main h1, main a').first().waitFor();
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + 'px passed first launch, space warning, explicit install, retry, progress, ready and manual selection.');
+    console.log(width + 'px passed first launch, space warning, explicit installs, retry, progress, ready, manual selection and Wan video.');
   }
 } finally {
   await browser.close();

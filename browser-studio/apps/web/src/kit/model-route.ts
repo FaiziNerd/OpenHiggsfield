@@ -8,5 +8,6 @@ export function modelRoute(model: ModelSpec) {
   const page = model.output === 'video' && model.slots.video?.required ?
     (model.slots.references || model.slots.start ? 'video/recreate' : 'video/edit') :
     model.output === 'audio' ? 'audio' : 'ai/' + model.output;
-  return to(page, { model: model.provider + '/' + model.id, aspect: model.provider === 'device' ? model.aspect?.initial : undefined });
+  return to(page, { model: model.provider + '/' + model.id,
+    ...(model.provider === 'device' && { aspect: model.aspect?.initial, duration: model.duration?.initial }) });
 }
