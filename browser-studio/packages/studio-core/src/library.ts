@@ -1,6 +1,6 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, Project } from '@openhiggsfield/contracts';
-import { erase, purgeTrashed, readAll, readOne, updateSelection, write, writeBundle, type Table } from './database.ts';
+import { erase, purgeTrashed, readAll, readOne, replaceFlow, updateSelection, write, writeBundle, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
 
 /** A saved list that the screen can follow. */
@@ -81,6 +81,23 @@ export async function restoreFilm(id: string) {
   projects.items.set(items => [film!, ...items.filter(item => item.id !== id)]);
 }
 export const flows = shelf<Flow>('flows', latest);
+/** A box keeps its own file and its last result. Most of them are not in Library. */
+const flowFiles = (flow: Flow) => flow.nodes.flatMap(({ data }) => [data.assetId, data.result].filter(id => id !== undefined));
+/** Save a canvas and free the files that a rerun or a removed box left behind. */
+export async function saveCanvas(flow: Flow) {
+  const kept = new Set(flowFiles(flow));
+  const before = flows.find(flow.id);
+  if (!before || flowFiles(before).every(id => kept.has(id))) return flows.save(flow);
+  flows.items.set(items => items.map(item => item.id === flow.id ? flow : item).toSorted(latest));
+  try {
+    (await replaceFlow(flow.id, flow, flowFiles)).forEach(discardCachedAsset);
+  } catch (error) { trouble.set((error as Error).message); throw error; }
+}
+export async function deleteCanvas(id: string) {
+  const freed = await replaceFlow<Flow>(id, undefined, flowFiles);
+  flows.items.set(items => items.filter(item => item.id !== id));
+  freed.forEach(discardCachedAsset);
+}
 export type TransitionKind = 'fade' | 'black' | 'left' | 'right' | 'up' | 'down' | 'slide' | 'push' | 'zoom' | 'blur';
 export interface Transition { to: string; kind: TransitionKind; length: number }
 /** Time relative to the original media, unchanged by trimming or splitting a clip. */
