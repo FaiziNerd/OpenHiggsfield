@@ -1,12 +1,25 @@
 # Troubleshooting
 
-**Before clearing site data or switching addresses, export important work.** Projects, Library and browser settings belong to the current browser profile and site. The launcher, GitHub Pages and a self-hosted copy have separate storage.
+**Before clearing site data or switching addresses, [download a backup](#back-up-and-move-the-whole-studio).** Projects, Library and browser settings belong to the current browser profile and site. The launcher, GitHub Pages and a self-hosted copy have separate storage.
 
 ## My projects are missing
 
 Return to the same browser profile, protocol, hostname and port. Even `localhost` and `127.0.0.1` have separate libraries. Check **Profile** for recent work or **Editing Room → Your edits**. Use **Find local projects** to recover multitrack entries in this browser. For a deleted Cinema project, check **Cinema Trash**.
 
 Use **Editing Room → Open project archive** for a multitrack `.studio.zip` file. For a linked `.ohfedit` timeline or a Cinema `.openhiggsfield.json` file, choose **Community → Projects → Open project file**. A downloaded movie contains the rendered result. Keep an [editable copy](tools/projects.md) for later changes.
+
+## Back up and move the whole studio
+
+Open **Library → Back up** (the `#/trust` page). **Download backup** writes one `.ohfbackup` file with the Library, Elements, moodboards, flows, edits, film and multitrack projects, drafts, trash and most preferences. To restore, open the same page in the other browser or address, choose **Restore from a backup**, review what the file holds, then **Restore**.
+
+- By default only missing items are added. Tick the box to let the backup replace items that exist in both places. Nothing is deleted either way.
+- Provider keys and local server addresses are never written to the file. Add your sources again after moving.
+- The file is not encrypted. It holds your media, scripts and prompts, so share it as carefully as those.
+- Downloaded on-device model weights and generated editor caches are left out; they are fetched or rebuilt when needed. Files you linked from disk rather than imported stay where they are.
+- A generation that was still waiting when the backup was made is restored as stopped, so it cannot be submitted and billed a second time.
+- Close other studio tabs while restoring, and reload afterwards.
+
+**Ask to keep it** on the same page requests persistent storage, so the browser does not clear the studio on its own when the disk fills up. The browser decides whether to grant it, and it does not protect against clearing site data yourself.
 
 ## The launcher is missing or will not open
 

@@ -75,6 +75,11 @@ jobs:
         env:
           STUDIO_SCREEN: ${{ matrix.screen }}
         run: node scripts/check-screens.mjs
+      - name: Move a whole studio between two browsers with a backup
+        if: matrix.screen == 'desktop'
+        env:
+          SCREEN_BROWSER: chromium
+        run: node scripts/check-backup.mjs
       - name: Save screenshots
         if: always()
         uses: actions/upload-artifact@v4
