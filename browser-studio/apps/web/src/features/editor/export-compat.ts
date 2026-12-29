@@ -684,10 +684,12 @@ export async function probeSupportedAudioCodecs(
   bitrate = 192_000,
 ): Promise<ExportAudioCodec[]> {
   const config = { bitrate, numberOfChannels: 2, sampleRate: 48_000 };
-  const [aac, opus] = await Promise.all([
-    checkSupport('aac', config).catch(() => false),
-    checkSupport('opus', config).catch(() => false),
-  ]);
+  const supports = (codec: ExportAudioCodec) =>
+    checkSupport(codec, config).catch((error) => {
+      console.warn(`Could not check for ${codec} sound, so it is not offered.`, error);
+      return false;
+    });
+  const [aac, opus] = await Promise.all([supports('aac'), supports('opus')]);
   const supported: ExportAudioCodec[] = [];
   if (aac) supported.push('aac');
   if (opus) supported.push('opus');
