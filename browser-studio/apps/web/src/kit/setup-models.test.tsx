@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LOCAL_MODELS, type Device } from '@openhiggsfield/providers';
 import { localContext, readLauncher } from './launcher.ts';
-import { discover, goals, runnerOptions, workflowReady } from './setup-models.ts';
+import { bestMatch, discover, goals, runnerOptions, workflowReady } from './setup-models.ts';
 import { QuickSetup } from './quick-setup.tsx';
 
 const location = new URL('http://127.0.0.1:4678/');
@@ -91,4 +91,21 @@ it('opens on two plain-language choices without probing or showing the advanced 
   expect(request).not.toHaveBeenCalled();
   click('Advanced');
   expect(screen.getByPlaceholderText('Pairing token')).toBeTruthy();
+});
+
+it('never selects manual checkpoints automatically, even when an older runner recommends one', () => {
+  const older = { id: 'sdxl', name: 'sd_xl_base_1.0.safetensors', url: '', license: 'Open RAIL-M', gb: 6.9, installed: true };
+  const current = { id: 'z-image', name: 'Z-Image Turbo', url: 'https://huggingface.co/Comfy-Org/z_image_turbo', license: 'Apache-2.0', gb: 12.2, installed: true };
+  const status: Device = {
+    gpu: 'Test', memoryGB: 24, vramGB: 24, diskGB: 100, reason: '', comfy: true, installing: false, progress: 0,
+    models: [older.name], recommendation: older
+  };
+  expect(bestMatch(runnerOptions(status))).toBeUndefined();
+  const paired = { ...status, recommendation: current, manualOptions: [older] };
+  expect(bestMatch(runnerOptions(paired))).toBeUndefined();
+  const installed = { ...paired, models: [older.name, current.name] };
+  const options = runnerOptions(installed);
+  expect(options.find(opt => opt.model.id === older.name)).toMatchObject({ available: true, manual: true });
+  expect(bestMatch(options)?.model.id).toBe(current.name);
+  expect(bestMatch(runnerOptions({ ...installed, recommendation: { ...current, installed: false } }))).toBeUndefined();
 });

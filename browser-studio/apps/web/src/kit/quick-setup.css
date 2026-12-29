@@ -22,6 +22,7 @@
 .starter-result h2 {font-size:24px;letter-spacing:-.03em;line-height:1.15}
 .starter-ready>svg,.starter-result>svg,.starter-task,.starter-models button:enabled>span+span {color:#d4fc42}
 .starter-result p[role=alert] {color:#ffab96}
+.starter-result progress {width:min(100%,320px);height:10px;accent-color:#d4fc42}
 .starter-models {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;text-align:left;width:100%}
 .starter-models button {padding:11px 15px;background:#1d1d1e;min-width:0}
 .starter-models button:disabled {color:#b2b2b5;cursor:default}

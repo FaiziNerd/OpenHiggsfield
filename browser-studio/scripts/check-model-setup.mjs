@@ -1,0 +1,117 @@
+// Exercise the production app with an isolated runner simulation. No model or remote service is contacted.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { preview } from 'vite';
+
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+const out = process.env.STUDIO_SCREEN_DIR;
+if (out) mkdirSync(out, { recursive: true });
+const server = await preview({
+  root: fileURLToPath(new URL('../apps/web', import.meta.url)),
+  preview: { host: '127.0.0.1', port: 0, open: false }
+});
+const base = 'http://127.0.0.1:' + server.httpServer.address().port;
+const browser = await chromium.launch({ channel: process.env.SCREEN_BROWSER || 'chrome', headless: true });
+try {
+  for (const width of [1440, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 844 } });
+    page.setDefaultTimeout(8500);
+    const take = async label => {
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth &&
+        [...document.querySelectorAll('dialog')].every(d => d.scrollWidth <= d.clientWidth + 1)));
+      if (out) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({ path: out + '/' + label + '-' + width + '.jpg', quality: 86, animations: 'disabled' });
+      }
+    };
+    const choice = { id: 'z-image', name: 'Z-Image Turbo', license: 'Apache-2.0', url: 'https://huggingface.co/Comfy-Org/Z-Image-Turbo', gb: 12.2 };
+    const manual = { id: 'sdxl', name: 'sd_xl_base_1.0.safetensors', license: 'OpenRAIL', gb: 6.9, installed: true, url: 'https://example.org' };
+    const token = 'test-only-in-memory';
+    const origin = 'http://127.0.0.1:47859';
+    const errors = [];
+    let stage = 'space';
+    let requests = 0;
+    const send = (route, json) => route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': base } });
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(({ origin, token }) => {
+      window.__OPEN_STUDIO__ = { token, origin, comfy: location.origin + '/__comfy' };
+    }, { origin, token });
+    await page.route('**/*', async route => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (url.origin === base && url.pathname.startsWith('/__comfy/')) {
+        if (req.method() !== 'GET') errors.push('Unexpected ComfyUI mutation');
+        return send(route, { devices: [{ name: 'MPS', vram_total: 24 * 2 ** 30 }] });
+      }
+      if (url.origin === base) return route.continue();
+      if (url.origin === origin && req.headers().authorization === 'Bearer ' + token) {
+        if (url.pathname === '/status' && req.method() === 'GET') {
+          const installed = stage === 'ready';
+          return send(route, {
+            memoryGB: 24, vramGB: 24, gpu: 'Test computer', diskGB: stage === 'space' ? 11 : 100,
+            comfy: true, installing: stage === 'busy', progress: installed ? 100 : stage === 'busy' ? 61 : 0,
+            models: installed ? [manual.name, choice.name] : [manual.name],
+            recommendation: { ...choice, installed }, manualOptions: [manual], reason: '',
+            error: stage === 'failure' ? 'Failed verification.' : undefined
+          });
+        }
+        if (url.pathname === '/install' && req.method() === 'POST') {
+          if (req.postData() !== JSON.stringify({ id: 'z-image' })) errors.push('Unexpected installation request');
+          ++requests;
+          stage = requests === 1 ? 'failure' : 'busy';
+          return send(route, { installing: true });
+        }
+      }
+      errors.push('Blocked request ' + url.pathname);
+      return route.abort();
+    });
+    const button = name => page.getByRole('button', { name, exact: true });
+    await page.goto(base);
+    await button('Choose a model').waitFor();
+    assert.equal(await page.getByLabel('Pairing token').count(), 0);
+    await take('first-start');
+    await button('Pick the best available model').click();
+    await button('Make an image').click();
+    await page.getByText(/at least 14 GB/).waitFor();
+    assert.equal(await button('Open Image').count(), 0);
+    assert.equal(await button('Download model').count(), 0);
+    stage = 'available';
+    await button('Check again').click();
+    await page.getByText(/12.2 GB download/).waitFor();
+    assert.equal(requests, 0);
+    await take('model-download');
+    await button('Download model').click();
+    await page.getByRole('alert').waitFor();
+    await button('Retry download').click();
+    await page.getByRole('progressbar').waitFor();
+    assert.equal(await page.getByRole('progressbar').getAttribute('value'), '61');
+    await take('model-progress');
+    stage = 'ready';
+    await button('Open Image').waitFor();
+    await take('model-ready');
+    await button('Open Image').click();
+    await button('Model: Z-Image Turbo').waitFor();
+    assert.equal(new URLSearchParams(page.url().split('?')[1]).get('model'), 'device/Z-Image Turbo');
+    assert.equal(requests, 2);
+    assert.ok(await page.evaluate(t => !JSON.stringify([localStorage, sessionStorage]).includes(t), token));
+    await page.goto(base + '/#/gpu');
+    await button('Choose a model').click();
+    await page.getByText('SDXL Base').waitFor();
+    assert.equal(await page.getByText('Z-Image Turbo', { exact: true }).count(), 1);
+    await page.getByText(/Manual only/).first().waitFor();
+    await page.getByRole('button', { name: /Z-Image Turbo.*Open/ }).click();
+    await button('Model: Z-Image Turbo').waitFor();
+    await page.goto(base);
+    await page.reload();
+    await page.locator('main h1, main a').first().waitFor();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log(width + 'px passed first launch, space warning, explicit install, retry, progress, ready and manual selection.');
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

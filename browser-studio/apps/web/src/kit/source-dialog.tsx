@@ -7,7 +7,7 @@ import { sources } from '@openhiggsfield/studio-core';
 import { Badge, Button, Dialog, Field, toast } from '@openhiggsfield/ui';
 import { Cpu, ExternalLink, KeyRound, Plug, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { useLive } from './live.ts';
+import { useKept, useLive } from './live.ts';
 import { connect, disconnect, modelLists, sourceDialog } from './studio.ts';
 
 const MAKES = { image: 'Images', video: 'Video', audio: 'Sound', text: 'Text' };
@@ -55,8 +55,10 @@ export function NotebookCard({ close }: { close?: () => void }) {
 }
 export function SourceDialog() {
   const { open, reason } = useLive(sourceDialog);
-  const close = () => sourceDialog.set({ open: false, reason: '' });
-  return <Dialog open={open} onClose={close} title="Get started" width={760}>
+  const [seen, remember] = useKept('started', false);
+  const [welcome] = useState(() => !location.hash && !Object.values(sources.get()).some(s => s.on));
+  const close = () => { remember(true); sourceDialog.set({ open: false, reason: '' }); };
+  return <Dialog open={open || (welcome && !seen)} onClose={close} title="Get started" width={760}>
     <QuickSetup close={close}>
       <div className="stack">
         {reason && <p className="note">{reason}</p>}

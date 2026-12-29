@@ -10,14 +10,14 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 ## Choose a model or start in the browser
 
-Open **Get started**, **GPU** or **Sources**.
+On a first visit the studio offers two choices. To return to them later, open **GPU** or **Sources**.
 
-- **Pick the best available model** asks what you want to make. Choose **Make an image**, for example. If a compatible model is ready, **Open Image** selects it in the composer.
+- **Pick the best available model** asks what you want to make. Choose **Make an image** to check for [Z-Image Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo) (Apache-2.0). On a compatible paired computer, choose **Download model** for the 12.2 GB package or **Open Image** if it’s already installed. **Make speech** opens Kokoro in Audio. The first speech job downloads about 117 MB.
 - **Choose a model** shows which supported local models are ready. The check reads the installed tools and files without generating.
 - **Use browser tools** opens local editors for photos, video, motion and storyboards. **Use the cloud** opens a separate Google Colab notebook for review. Availability and charges depend on your account.
-- **Advanced** contains manual pairing, server settings, provider keys and workflow checks.
+- **Advanced** contains pairing, server settings, provider keys and workflow checks. Restricted SDXL and SD 1.5 downloads remain manual and require a separate license review.
 
-![Two choices for getting started on a phone](../docs/screens/preview/gpu-390.jpg)
+![Two choices for getting started on a phone](docs/setup/first-start-390.jpg)
 
 For local model generation, [download the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it, start [ComfyUI](https://github.com/Comfy-Org/desktop) and open **Start OpenHiggsfield**. The launcher includes its own runtime. It connects automatically on this computer. No model weights ship in the launcher. When a compatible image model is available for installation, check its size and licence before approving a download. See the [launcher guide](../runtime/README.md) for requirements and troubleshooting.
 

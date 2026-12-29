@@ -1,5 +1,5 @@
 import { device } from './adapters/device.ts';
-export { deviceModels, inspectDevice, installModel, type Device } from './adapters/device.ts';
+export { deviceModels, inspectDevice, installModel, isTurbo, turbo, type Device, type DeviceChoice } from './adapters/device.ts';
 /** Every place a picture, clip, voice or answer can come from. To add one: write a module in adapters/ and list it here. */
 import type { Provider } from '@openhiggsfield/contracts';
 import { browserVoice } from './adapters/browser-voice.ts';

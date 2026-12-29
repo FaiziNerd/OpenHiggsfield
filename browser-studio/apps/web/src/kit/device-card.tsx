@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { inspectDevice, installModel, type Device } from '@openhiggsfield/providers';
+import { inspectDevice, installModel, isTurbo, type Device, type DeviceChoice } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { Button, Field } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { useLive } from './live.ts';
 import { applyDeviceStatus, disconnect } from './studio.ts';
+import { checkpointLabel } from './setup-models.ts';
 
 export function DeviceCard({ onDone }: { onDone?: () => void }) {
   const saved = useLive(sources).device;
@@ -14,7 +15,8 @@ export function DeviceCard({ onDone }: { onDone?: () => void }) {
   const [checking, setChecking] = useState(Boolean(saved?.key || launcher?.token));
   const origin = saved?.url || launcher?.origin || '';
   const choice = status?.recommendation;
-  const waitingForRefresh = status?.progress === 100 && !status.installing && !status.error && !choice?.installed;
+  const waitingForRefresh = status?.progress === 100 && !status.installing && !status.error && !status.models.length;
+  const choices = [...(choice ? [choice] : []), ...(status?.manualOptions ?? [])];
 
   function failed(e: unknown) {
     disconnect('device');
@@ -43,12 +45,12 @@ export function DeviceCard({ onDone }: { onDone?: () => void }) {
   }, [checking, key, origin]);
 
   const [starting, setStarting] = useState(false);
-  async function install() {
-    if (!choice) return;
+  async function install(item: DeviceChoice) {
     setStarting(true);
     setError('');
     try {
-      await installModel(key, choice.id, origin);
+      const mode = isTurbo(item) ? 'automatic' : status?.manualOptions ? 'manual' : 'legacy';
+      await installModel(key, item.id, origin, mode);
       setChecking(true);
     } catch (e) { failed(e); }
     finally { setStarting(false); }
@@ -66,11 +68,20 @@ export function DeviceCard({ onDone }: { onDone?: () => void }) {
       <strong>{status.gpu} · {status.memoryGB} GB RAM{status.diskGB !== null && ' · ' + status.diskGB + ' GB free disk'}</strong>
       <span>{status.reason}</span>
       {!status.comfy && <span>Start ComfyUI on port 8188 and check again before generating.</span>}
-      {choice && <span>{choice.name} · {choice.gb} GB · <a href={choice.url} target="_blank" rel="noreferrer"><u>{choice.license}</u></a></span>}
-      {status.installing ? <span>Downloading and verifying · {status.progress}%</span> :
-        waitingForRefresh ? <span>Installed. Refresh ComfyUI and check again.</span> :
-        choice && !choice.installed && status.diskGB !== null && <Button disabled={busy} onClick={() => void install()}>Accept license and download</Button>}
-      {saved?.on && !busy && status.models.length > 0 && <a className="btn btn-lime" href={'#/ai/image?model=' + encodeURIComponent('device/' + (choice?.installed ? choice.name : status.models[0]))} onClick={onDone}>Open Image</a>}
+      {status.installing && <span>Downloading and verifying · {status.progress}%</span>}
+      {waitingForRefresh && <span>Installed. Refresh ComfyUI and check again.</span>}
+      {choices.map(item => <div key={item.id} className="stack">
+        <span>{checkpointLabel(item.name)} · {item.gb} GB · <a href={item.url} target="_blank" rel="noreferrer"><u>{item.license}</u></a></span>
+        {!isTurbo(item) && <span>Manual choice · Use restrictions apply. Review this license before continuing.</span>}
+        {!item.installed && status.comfy && status.diskGB !== null && !status.installing && !waitingForRefresh &&
+          <Button disabled={busy || status.diskGB < (isTurbo(item) ? 14 : item.gb)} onClick={() => void install(item)}>
+            {isTurbo(item) ? 'Download model' : 'Accept license and download'}
+          </Button>}
+        {saved?.on && !busy && item.installed && status.models.includes(item.name) &&
+          <a className="btn btn-lime" href={'#/ai/image?model=' + encodeURIComponent('device/' + item.name)} onClick={onDone}>Open Image</a>}
+      </div>)}
+      {saved?.on && !busy && status.models.filter(name => !choices.some(item => item.name === name)).map(name =>
+        <a className="btn btn-soft" key={name} href={'#/ai/image?model=' + encodeURIComponent('device/' + name)} onClick={onDone}>Open {checkpointLabel(name)} manually</a>)}
     </div>}
     {(error || status?.error) && <p className="bad-text small" role="alert">{error || status?.error}</p>}
   </section>;

@@ -1,5 +1,5 @@
 import type { ModelSpec } from '@openhiggsfield/contracts';
-import { deviceModels, inspectComputer, inspectDevice, inspectWorkflow, LOCAL_MODELS, type Device } from '@openhiggsfield/providers';
+import { deviceModels, inspectComputer, inspectDevice, inspectWorkflow, isTurbo, LOCAL_MODELS, turbo, type Device } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { launcher, localContext } from './launcher.ts';
 
@@ -19,7 +19,7 @@ export const runner = () => {
   const paired = sources.get().device;
   return paired?.key ? { token: paired.key, origin: paired.url } : launcher;
 };
-export interface Match { model: ModelSpec; url?: string; device?: Device; available: boolean; memoryWarning?: boolean }
+export interface Match { model: ModelSpec; url?: string; device?: Device; available: boolean; memoryWarning?: boolean; manual?: boolean }
 export interface Inventory { options: Match[]; status?: Device; engine: boolean }
 export function workflowReady(report: Awaited<ReturnType<typeof inspectWorkflow>>) {
   return !report.unknown.length && report.files.length > 0 && report.files.every(file => file.status === 'installed');
@@ -31,10 +31,14 @@ export function checkpointLabel(name: string) {
 }
 export function runnerOptions(status: Device): Match[] {
   if (!status.comfy || status.installing) return [];
-  return deviceModels(status).map(model => ({ model, device: status,
-    available: !!status.recommendation?.installed && status.recommendation.name === model.id }));
+  const choices = [...(status.manualOptions ?? []), status.recommendation];
+  return deviceModels(status).map(model => ({
+    model, device: status, manual: model.id !== turbo || !isTurbo(status.recommendation),
+    available: choices.some(choice => choice?.installed && choice.name === model.id)
+  }));
 }
 export const names = (option: Match) => option.device ? checkpointLabel(option.model.id) : option.model.name;
+export const bestMatch = (options: Match[]) => options.find(m => m.available && !m.memoryWarning && !m.manual);
 
 /** Only inspect metadata. A returned server or a catalog entry alone does not establish that a graph can run. */
 export async function discover(goal: Goal | undefined, signal: AbortSignal): Promise<Inventory> {
@@ -50,7 +54,11 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
     paired ? inspectDevice(paired.token, paired.origin, signal).catch(() => undefined) : undefined
   ]);
   signal.throwIfAborted();
-  const models = LOCAL_MODELS.filter(m => !goal || m.id === goal.id);
+  const checkpoints = status && (!goal || goal.id === 'z-image') ? runnerOptions(status) : [];
+  // The paired runner checks memory and the complete model pack. A direct listing
+  // of filenames must never override a negative hardware or integrity check.
+  const models = LOCAL_MODELS.filter(m => (!goal || m.id === goal.id) &&
+    !(m.id === 'z-image' && status && (isTurbo(status.recommendation) || status.manualOptions)));
   const files = new Map<string, Promise<Response>>();
   const request = context.fetch ?? fetch;
   context.fetch = (input, init) => {
@@ -60,11 +68,12 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
   };
   const local = await Promise.all(models.map(async (model): Promise<Match> => {
     const report = devices && await inspectWorkflow(model, context).catch(() => undefined);
-    const memoryWarning = ['video', 'lip-sync'].includes(model.id) && !!devices?.length &&
-      devices.every(d => d.total !== undefined && d.total < 16 * 2 ** 30);
-    return { model, url, available: !!report && workflowReady(report), memoryWarning };
+    const minimum = model.id === 'z-image' ? 8 : ['video', 'lip-sync'].includes(model.id) ? 16 : 0;
+    const memoryWarning = !!minimum && !!devices?.length && devices.every(d => d.total !== undefined &&
+      d.total < (model.id === 'z-image' && /mps|apple/i.test(d.name) ? 24 : minimum) * 2 ** 30);
+    const manual = !!report && !report.files.every(file => ['Apache-2.0', 'MIT'].includes(file.source?.license ?? ''));
+    return { model, url, available: !!report && workflowReady(report), memoryWarning, manual };
   }));
   signal.throwIfAborted();
-  const checkpoints = status && (!goal || goal.id === 'z-image') ? runnerOptions(status) : [];
   return { status, engine: !!devices || !!status?.comfy, options: [...checkpoints, ...local] };
 }

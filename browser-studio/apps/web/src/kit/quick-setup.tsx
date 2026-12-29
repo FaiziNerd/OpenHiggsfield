@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
-import { installModel } from '@openhiggsfield/providers';
+import { browserSpeech, installModel, isTurbo } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
 import { go } from './router.ts';
 import { applyDeviceStatus, connect } from './studio.ts';
-import { checkpointLabel, discover, goals, names, runner, type Goal, type Inventory, type Match } from './setup-models.ts';
+import { bestMatch, discover, goals, names, runner, type Goal, type Inventory, type Match } from './setup-models.ts';
 import './quick-setup.css';
 
 const release = 'https://github.com/imagine-art/OpenHiggsfield/releases/latest';
@@ -34,7 +34,6 @@ function LocalLauncher() {
 function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   const [found, set] = useState<Inventory>();
   const [attempt, refresh] = useState(0);
-  const [review, show] = useState(false);
   const [busy, wait] = useState(false);
   const [error, warn] = useState('');
   useEffect(() => {
@@ -42,7 +41,6 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     let timer: ReturnType<typeof setTimeout>;
     const request = new AbortController();
     set(undefined);
-    show(false);
     warn('');
     const poll = async () => {
       try {
@@ -55,10 +53,11 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     void poll();
     return () => { mounted = false; clearTimeout(timer); request.abort(); };
   }, [goal, attempt]);
-  const selected = found?.options.find(option => option.available && !option.memoryWarning);
-  const recommendation = found?.status?.recommendation;
-  const canInstall = (!goal || goal.id === 'z-image') && recommendation && !recommendation.installed && found?.status?.comfy &&
-    found.status.diskGB !== null && !found.status.installing && found.status.progress !== 100;
+  const selected = found && bestMatch(found.options);
+  const status = found?.status;
+  const recommendation = (!goal || goal.id === 'z-image') && isTurbo(status?.recommendation) ? status?.recommendation : undefined;
+  const canInstall = recommendation && !recommendation.installed && status?.comfy &&
+    status.diskGB !== null && status.diskGB >= 14 && !status.installing && (status.progress !== 100 || status.error);
   async function open(option: Match) {
     wait(true);
     warn('');
@@ -79,6 +78,7 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     const pair = runner();
     if (!pair || !recommendation || !canInstall) return;
     wait(true);
+    warn('');
     try {
       await installModel(pair.token, recommendation.id, pair.origin);
       refresh(n => n + 1);
@@ -94,28 +94,31 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       <p>{selected.device ? 'This model is installed and fits the memory reported by your computer.' : 'We found the required tools and files on this computer. No model download is needed.'}</p>
       <Button tone="lime" busy={busy} onClick={() => void open(selected)}>Open {goal.tool} <ArrowRight size={15} /></Button>
     </div>}
-    {found && (noMatch || (!goal && canInstall)) && <div className="starter-help">
-      {noMatch && <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>}
-      {found.status?.installing ? <p>Downloading and checking the model · {found.status.progress}%</p>
-        : canInstall && recommendation ? <>
-          <p>{checkpointLabel(recommendation.name)} fits this computer. It needs a {recommendation.gb} GB download.</p>
-          {!review ? <Button tone="lime" onClick={() => show(true)}>Review download</Button> : <>
-            <p>Review the <a href={recommendation.url} target="_blank" rel="noreferrer"><u>{recommendation.license} license</u></a> before installing. This saves the model to your computer.</p>
-            <Button tone="lime" busy={busy} onClick={() => void install()}>Accept license and download</Button>
-          </>}
-        </> : noMatch && <>
-          {found.status?.progress === 100 && !recommendation?.installed ? <p>Refresh the model list in ComfyUI, then check again.</p> :
-            found.engine ? <p>{found.status?.diskGB === null && recommendation && !recommendation.installed && (!goal || goal.id === 'z-image') ? 'We couldn’t find a folder for this model. Open ComfyUI Desktop and restart the launcher to check again.' : found.options.some(m => m.memoryWarning) ? 'This video model needs about 16 GB of graphics memory.' : 'The required files or tools are missing or could not be verified. Choose another model or use the cloud.'}</p>
-              : <LocalLauncher />}
-        </>}
-      {found.status?.error && <p role="alert">The download did not finish. Check your connection and free space.</p>}
+    {found && (noMatch || (!goal && (canInstall || status?.installing))) && <div className="starter-help">
+      {status?.installing ? <>
+        <p>Downloading and checking the model · {status.progress}%</p>
+        <progress aria-label="Model download" max={100} value={status.progress} />
+      </> : canInstall && recommendation ? <>
+        <h2>{recommendation.name}</h2>
+        <p>This model fits your computer. The {recommendation.gb} GB download stays on this device. <a href={recommendation.url} target="_blank" rel="noreferrer"><u>{recommendation.license} license</u></a></p>
+        <Button tone="lime" busy={busy} onClick={() => void install()}><Download size={16} />{status?.error ? 'Retry download' : 'Download model'}</Button>
+      </> : noMatch && <>
+        <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>
+        {!found.engine ? <LocalLauncher /> :
+          status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
+          recommendation && !recommendation.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
+          found.options.some(m => m.memoryWarning) ? <p>This model needs more memory. Try a browser tool or use the cloud.</p> :
+          found.options.some(m => m.available && m.manual) ? <p>The installed models have use restrictions. Review them under Choose a model or Advanced.</p> :
+          <p>Start ComfyUI Desktop, restart the launcher and check again. You can also use browser tools.</p>}
+      </>}
+      {status?.error && <p role="alert">The download did not finish. Check your connection and free space, then retry.</p>}
     </div>}
     {found && !goal && <div className="starter-models">
       {found.options.toSorted((a,b) => Number(b.available) - Number(a.available)).map(option => {
         const label = option.device ? 'Make an image' : goals.find(g => g.id === option.model.id)?.title;
         const ready = option.available && !option.memoryWarning;
         return <button key={option.model.provider + option.model.id} type="button" disabled={busy || !ready} onClick={() => void open(option)}>
-          <span><strong>{names(option)}</strong><small>{label}</small></span>
+          <span><strong>{names(option)}</strong><small>{label}{option.manual && option.available ? ' · Manual only · Check use restrictions' : ''}</small></span>
           <span>{option.memoryWarning ? 'Needs more memory' : ready ? 'Open' : 'Unavailable'}</span>
         </button>;
       })}
@@ -144,7 +147,10 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
         </div>
       </>}
       {page === 'goal' && <div className="starter-goals">{goals.map(item => <button type="button" key={item.id} onClick={() => { select(item); enter('best'); }}>
-        {item.title}<ArrowRight size={14} /></button>)}</div>}
+        {item.title}<ArrowRight size={14} /></button>)}
+        <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(browserSpeech); }}>Make speech<ArrowRight size={14} /></button>
+      </div>}
+      {page === 'choose' && <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 117 MB</a>}
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
         <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.jpg'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}
