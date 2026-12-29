@@ -1,12 +1,12 @@
 [
   {
-    "path": "reel/after-hours.jpg",
+    "path": "reel/after-hours.avif",
     "model": "ImagineArt 2.0",
     "prompt": "After midnight at a closed seaside petrol station: a mint-green 1970s coupe stands under the lit canopy, its driver in a dinner jacket lies asleep on the bonnet, a grey pelican stands on the roof, wet asphalt, moths around the lamps, black sea behind. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 1440,
-    "height": 810,
-    "bytes": 127225,
-    "sha256": "68d4f578dc08cd9c6a60fd7f491f57224791aa518db8dc4b83eacb9132214c9a"
+    "width": 1600,
+    "height": 900,
+    "bytes": 116400,
+    "sha256": "6b6e9264d8d61dcb427f19328597229218f63392a4500de136830bbd28f63ec1"
   },
   {
     "path": "reel/after-hours.mp4",
@@ -18,13 +18,13 @@
     "sha256": "e8df461c6f2082ad93aa3b48273545b396038615f89cb43e51fbf0f4650ef147"
   },
   {
-    "path": "reel/amber-dunes.jpg",
+    "path": "reel/amber-dunes.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Early morning, seen from high above: two small hikers with long shadows cross the razor-sharp ridge of an enormous rippled orange dune near the bottom of the frame, one side in full sun, the other in deep blue shade. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 126817,
-    "sha256": "b51acd6c10b74660eb6689437f4c7ea46bb70e1781b804d8fdfda9827f7576ed"
+    "bytes": 127936,
+    "sha256": "b133b99903f951776b0a90cdfb011d439cdedbb3fe49fa8b676e0ac44c82dbae"
   },
   {
     "path": "reel/amber-dunes.mp4",
@@ -36,67 +36,67 @@
     "sha256": "55b9c1c325521aba10858dda7f52477395e5c4b16e289c705398f6dd8a8eb001"
   },
   {
-    "path": "reel/animate.jpg",
+    "path": "reel/animate.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Close portrait of a confident woman with a sharp silver bob and strong cheekbones in a bright cobalt and yellow jacket, turning her head so quickly that the hair fans out, plain warm grey wall. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 66039,
-    "sha256": "e935d77357837c2456a416959c5286fb48df5816f66d634aa45d301320baa09a"
+    "width": 960,
+    "height": 1024,
+    "bytes": 62063,
+    "sha256": "8b4ebbb61ecc7d250ec023fbd825f13474f1beb102df787358be5a2ef6b516a6"
   },
   {
-    "path": "reel/billboard.jpg",
+    "path": "reel/billboard.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A brick apartment building at dusk with a hand-painted advertising wall of a swimmer diving; real water pours out of the painted pool, down the wall and into the street, children play in it. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 127960,
-    "sha256": "8059ea1fcde5425429a863e06f84cdcf2304bc7b755fb9710e2fa616da433ea9"
+    "bytes": 89967,
+    "sha256": "39ec46a1575d31d2a1a1c6ae16eb5bfb42f343b44b28a4760e0a948f889d0ca3"
   },
   {
-    "path": "reel/character-sheet.jpg",
+    "path": "reel/character-sheet.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Costume test photograph: the same young mountain courier with a patched green parka, braids and a brass horn, shown four times side by side on a plain grey studio wall: front, side, back and a large close-up of the face. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 92371,
-    "sha256": "ecb3c3cc5a0c9f5c2bbce59fe59a1b10257b252f5037b27b6f0962f7dbf4cedd"
+    "width": 1080,
+    "height": 1152,
+    "bytes": 89704,
+    "sha256": "2d50453e6293636bc7a90058b71e34cbe9245c808f1c4c401b33b6662f044aef"
   },
   {
-    "path": "reel/colourise.jpg",
+    "path": "reel/colourise.avif",
     "model": "ImagineArt 2.0",
     "prompt": "An old street photograph of a flower seller laughing behind her cart in the rain; the left half is faded black and white with scratches, the right half is in full natural colour, the line runs straight through her face. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 128059,
-    "sha256": "0ad379ab2c69333edbe8c2e3085b2cb364dd95877ce70a13a3491b4028918357"
+    "bytes": 66695,
+    "sha256": "8f3ae441323f8d9895e995389760749bab02d7842bd870393e84829c52481610"
   },
   {
-    "path": "reel/comic.jpg",
+    "path": "reel/comic.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A layered cut-paper and ink comic panel of a red fox with a lantern crossing a rope footbridge, stacked blue hills behind, printed halftone dots, visible paper edges and small shadows between the layers. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 98766,
-    "sha256": "74c7dc440db0178258d7295a16f3636a0f9d335215e1579c7d83190872d6fd32"
+    "bytes": 69789,
+    "sha256": "62808d07d56cac106cae30233055bb027720e1960cfe42bd2f446f46af195721"
   },
   {
-    "path": "reel/cover.jpg",
+    "path": "reel/cover.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Seen from directly above: a man in a white linen suit floats on his back, eyes closed, in a turquoise swimming pool completely filled with bright oranges. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 155763,
-    "sha256": "cbe06948afa0812587a574f6a9638f7b0e95e62a643f28058ee5f73f20f86b0f"
+    "width": 960,
+    "height": 1024,
+    "bytes": 118961,
+    "sha256": "7a764db1425f32940ef4021bd9c1a94a8c3eff303386db587f783c7621917a39"
   },
   {
-    "path": "reel/ember-tide.jpg",
+    "path": "reel/ember-tide.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A huge storm wave breaks over a granite lighthouse at a burnt red dawn, spray higher than the lantern, the keeper in a yellow oilskin stands at the small door holding the rail. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 161894,
-    "sha256": "4b48dd6de9253cdda5ed8e744aad845346a1651094254d213796f2b953b41dae"
+    "bytes": 120334,
+    "sha256": "7537f109598f95d79d5e6047c16b56289bbc5b44cbe54cd6a5ce127922935e33"
   },
   {
     "path": "reel/ember-tide.mp4",
@@ -108,121 +108,121 @@
     "sha256": "0f09bda7aee963c673abc8a2fa2ee379465e930f76bc2e8b67c964cbe2262903"
   },
   {
-    "path": "reel/emoji.jpg",
+    "path": "reel/emoji.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A chunky plasticine portrait of a laughing girl with rosy cheeks, one tooth missing and a yellow rain hat, big fingerprints in the clay, on a mint table. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 52231,
-    "sha256": "2c6996ef5c7bc2818202efacce19859fec21e589de3e16c279d7f2f33e5502fe"
+    "bytes": 29533,
+    "sha256": "3565e50b2808c15b55bc4145d7ae7602bb464ccd86c51c3d860233270261b5be"
   },
   {
-    "path": "reel/expand.jpg",
+    "path": "reel/expand.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A hand holds up a small empty wooden picture frame against an immense glacier valley with a blue river; the scene inside the frame is sharp summer green, outside it goes on as far as the eye can see. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 100961,
-    "sha256": "2595ff8913223119de99630a7cffdcff6b19e1898f03227317fdd86f6547f986"
+    "bytes": 46427,
+    "sha256": "16ef374c82a1c260a11bee8d2c0b7f2cc8dcba0af52253f4da5f30108105d961"
   },
   {
-    "path": "reel/face-swap.jpg",
+    "path": "reel/face-swap.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Backstage at a theatre mirror with bulbs, an actor lifts off a perfect rubber mask of his own face with a different expression, wig on a stand, make-up on the table. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 107307,
-    "sha256": "8461dee1ff98265240da949dde58bd809d02365987d3e9ea5fef6995fa7bc9b4"
+    "bytes": 49547,
+    "sha256": "daa9e1ade1fa8133eda96882301088afbb385bfd32735ca08d02d6892e21ba6c"
   },
   {
-    "path": "reel/figurine.jpg",
+    "path": "reel/figurine.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A hand turns a hand-painted resin figurine of a girl riding a giant snail, on a round clear base, on a model maker workbench with tiny brushes, paint pots and a desk lamp. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 77986,
-    "sha256": "5e39eec3e31ffa5fa2e1c27946dd6dfbff828f163902c47bfb6696a0f9212065"
+    "bytes": 37028,
+    "sha256": "6a3cca0f1a1789e98b88a61aac3dd59030753f4d2240c750414dfb1ca1ab29fe"
   },
   {
-    "path": "reel/game-intro.jpg",
+    "path": "reel/game-intro.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A tired knight in dented copper armour stands upright in a small wooden rowing boat and pushes it with a long oar through a flooded gothic cathedral without a roof, one real grey heron stands on the bow, morning mist over the still water, tall broken arches, low angle, waist-up space around him. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 121898,
-    "sha256": "7daa5bd6a7f8ea7e452b49f3849029d2bf4541e7014502cbc363f4a5a898e12e"
+    "bytes": 67856,
+    "sha256": "bdb0e13732007fd4a60d5e5c2f96d6c186270c9d4651e6a192361bbd5b643b1b"
   },
   {
-    "path": "reel/hair.jpg",
+    "path": "reel/hair.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Portrait of a woman with an enormous sculpted cloud of copper curls standing half a metre above her head, two hands with a comb and hairpins reach in from the sides, pale green salon wall. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 98471,
-    "sha256": "0ff87ed840034d82ac83e1ada09c25ea9e157f992abe147194df7e2e2bcb886f"
+    "bytes": 53565,
+    "sha256": "53c7f500fe14480a462914fc9b13dfa18f1e7ebc028b793c778ee206ece07db5"
   },
   {
-    "path": "reel/headshot.jpg",
+    "path": "reel/headshot.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Candid waist-up portrait of an amused round-faced ceramicist with long red wavy hair in a soft oat knit sweater, holding a wet fresh clay bowl in her workshop, potter wheel in the foreground, window light. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 94272,
-    "sha256": "95e67533b0d04b4198b6a43e392e1ac4a1ff107de7965fc80e0453054435efdb"
+    "width": 960,
+    "height": 1024,
+    "bytes": 60823,
+    "sha256": "15a475aaf72bc2ff17088af5ad9fc19c3308618f4899b4b32c3d76746fe8bc54"
   },
   {
-    "path": "reel/in-hand.jpg",
+    "path": "reel/in-hand.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A hand holds a heavy cut-glass perfume bottle against the low sun, the glass throws a sharp rainbow across the face of the woman behind it. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 76934,
-    "sha256": "8d88b7a18a8e8a7098ea0004f5d30f98bf1111ccc917263efc12618a07a54c0f"
+    "bytes": 33776,
+    "sha256": "282e399b5fbf15dc36a6e38e42185cb4cef7f059885bb7bda6cd71c2db52192d"
   },
   {
-    "path": "reel/interior.jpg",
+    "path": "reel/interior.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A small reading nook inside an old railway carriage seen straight across the aisle: green velvet bench, brass lamp, stacked books, a sleeping dog, rain running down the big window with a grey viaduct outside. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 89300,
-    "sha256": "503fdbbfeabd69ff07946dc5d7407eb0291e0d9c340a1363a72779341b253120"
+    "bytes": 42518,
+    "sha256": "48953108361c1af584c73baabfebb6fd0a56f49de6f11714b673cdb5765d5723"
   },
   {
-    "path": "reel/match-style.jpg",
+    "path": "reel/match-style.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A white cat with blue painted patterns sits on a kitchen floor of hand-painted blue and white Delft tiles and matches them exactly; a normal ginger cat next to it stares. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 125913,
-    "sha256": "5b35da8bf4f0fd42146b8e9408945cabd887a006b2a625210ad381ca8bc9efce"
+    "bytes": 60528,
+    "sha256": "1359cbf6ab664fcd9f8e1a6181c2179f99aca7aa265dc7a7c0b09343ebf9bfec"
   },
   {
-    "path": "reel/miniature.jpg",
+    "path": "reel/miniature.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A complete tiny fishing village with harbour, boats, lights and people built inside an open sardine tin, held between two fingers, macro photograph. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 108983,
-    "sha256": "55e7176c02c8a20599947c3ca48b9706cd22bfa60a96112fd609416086bff104"
+    "bytes": 55315,
+    "sha256": "cacb787dba3c5947822de97c5629d55d54bed2a0a40422b9ff67438de530f2cb"
   },
   {
-    "path": "reel/new-angle.jpg",
+    "path": "reel/new-angle.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Seen straight up from the ground through a glass floor: a dancer in a wide orange skirt lands with one bare foot, the skirt opens like a flower, blue sky above. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 76574,
-    "sha256": "93caeddebf638c9f49a0cda88f813de1c687fc3074f5d39a8c12d1380e8b8ffe"
+    "bytes": 45809,
+    "sha256": "50013878317af1ab5f5ca0b7450dab076f53ea5a636dcc64d980d516af31b616"
   },
   {
-    "path": "reel/night-crossing.jpg",
+    "path": "reel/night-crossing.avif",
     "model": "ImagineArt 2.0 Edit",
     "prompt": "Remove every advertisement, sign, number and letter from the bus. The long white strip between the two rows of windows, the panels beside the front upper window, the destination board and the side all become plain dark red painted metal with a simple cream line. Keep the brass band in the lit windows, the driver, the water, the moon, the light and the film grain exactly the same.",
     "width": 1440,
     "height": 810,
-    "bytes": 120609,
-    "sha256": "93a04f539e1dec422cf330614c9b647c0e6a500440fba524a200817a9ee5ad14"
+    "bytes": 142143,
+    "sha256": "64cff6c4cb88c74ffec5bc130431a620bb767cb29eafd97dbba854bb5403fd95"
   },
   {
     "path": "reel/night-crossing.mp4",
@@ -234,202 +234,202 @@
     "sha256": "55387397d5ff978f0ea88a9040476f120d48a1e957ff7e890497de187553fec6"
   },
   {
-    "path": "reel/nine-angles.jpg",
+    "path": "reel/nine-angles.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A clean three by three grid of nine photographs of the same woman racing driver with an orange helmet and freckles, each from a different angle: front, left, right, back, above, below, close-up of the eyes, three-quarter, full figure. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 110106,
-    "sha256": "c4c06ede09c0020f8ae7c41ffd11fdaac98373242b7038221b520ef35da39a1f"
+    "width": 960,
+    "height": 1024,
+    "bytes": 77100,
+    "sha256": "175f9ec8c5a8e1d5eeb0f568d5a684e453b29fbc4410bf250bbc8d7bfb672b80"
   },
   {
-    "path": "reel/older.jpg",
+    "path": "reel/older.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Waist-up portrait of a serious Nigerian tailor of about sixty-five with a square jaw, short tight curls that are black on one side and silver on the other, in a razor-sharp charcoal three-piece suit he made himself, a tape measure around his neck, a wall of coloured fabric rolls behind him. Frame from a feature film, shot on 35mm film with practical window light, natural skin with pores and lines, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 81679,
-    "sha256": "dd297e00f85ad49034b7f160b98809a9fd1006badeb402ac23c0c6679a300597"
+    "bytes": 37173,
+    "sha256": "b42533801c188c611d3fef646439852a95f65cb229e0a53a518bb018455afee3"
   },
   {
-    "path": "reel/outfit.jpg",
+    "path": "reel/outfit.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A model stands in a windy yellow rapeseed field wearing a floor-length coat sewn from hundreds of bright red umbrella panels, the coat fills with air like a sail. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 122355,
-    "sha256": "d5b7f6d940ef5d71b63dd91f9dd95f0814103274020069f0c44c4b909f45ce63"
+    "bytes": 71018,
+    "sha256": "5911381e736a4c5eb042050ef2cda2b381c34eecb746220b0b5f7bcee6a373d4"
   },
   {
-    "path": "reel/packshots.jpg",
+    "path": "reel/packshots.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Six unlabelled glass bottles of fresh juice in six colours on steps of raw limestone, hard Mediterranean sun, long coloured shadows through the glass, cut fruit, one wasp. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 100580,
-    "sha256": "80e38e942f4d258c8ff2024f201ba2674f8f821f225ef30495a18056d11f0f6e"
+    "bytes": 54335,
+    "sha256": "0792e7b86a800783b8b0c3c0c50884ea0ed072056ee650e1260d68f305c87a09"
   },
   {
-    "path": "reel/pose.jpg",
+    "path": "reel/pose.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A dancer frozen in a high backwards leap in a dark grey studio, a cloud of white flour explodes from his hands and draws the whole path of the movement. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 56728,
-    "sha256": "0eaab15fa332055a535eaa80e5f59e5d3ef2a9f3b4f975d85da911b8709024e0"
+    "bytes": 35615,
+    "sha256": "b91ece7cb6b598078f4d64e967c03cf2303c9e4ff63fa562a3e164fe1c9057d6"
   },
   {
-    "path": "reel/poster.jpg",
+    "path": "reel/poster.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A silk-screened poster on thick paper pasted on an old plaster wall: a single large coral paper lantern in the centre of a deep navy sheet with a pale halo and three tiny walkers beneath it, no lettering, slightly misregistered inks. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 103479,
-    "sha256": "65af5a30ebdcf4c427008556acb3ce796de6ba6b0842c4ebc126aad8da6fefc8"
+    "width": 768,
+    "height": 819,
+    "bytes": 96710,
+    "sha256": "90153637e569b5843c2d3bb2134f1bcba15530c0a5e5a9943b4202400eee7255"
   },
   {
-    "path": "reel/pour.jpg",
+    "path": "reel/pour.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Macro: golden olive oil poured from high above folds into itself like silk ribbon on a white plate, hard sun, one basil leaf. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 48632,
-    "sha256": "79fd80f2b6d18f45789da6dd0bdb1f3195820240397857b534a1baa7de61cf42"
+    "bytes": 22951,
+    "sha256": "14250d581fa7249980da5135c22d930dccff80a6e9920056f610c7dd7bbb1b6a"
   },
   {
-    "path": "reel/product-shot.jpg",
+    "path": "reel/product-shot.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A matte cobalt-blue steel water flask stands on a sheet of pale limestone at table height, a clean splash of clear water curls around its base, empty space on the right, hard side light. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 74815,
-    "sha256": "08662093f10f10ea21812ed9d462ce112ee289c68c17c12169a5039648f31150"
+    "width": 768,
+    "height": 819,
+    "bytes": 61442,
+    "sha256": "8984a9c974f6085ef0b1ce46c3c4d5179925b21bcf39843836afa187a9fb1116"
   },
   {
-    "path": "reel/product-spin.jpg",
+    "path": "reel/product-spin.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A bentwood chair photographed as a multiple exposure while it spins on a turntable, twelve overlapping positions around one axis, black studio, one edge light. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 72687,
-    "sha256": "0677044ecf48faaf0e926e9cd71f386ee5e7e4b9073b2ac897b2cfdf429393eb"
+    "bytes": 44312,
+    "sha256": "556218a9a3e1de05cf901f7786aeb2290cb8d50619f3bbd9326255be5950680c"
   },
   {
-    "path": "reel/relight.jpg",
+    "path": "reel/relight.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Front portrait of a bearded fisherman in a navy sweater, exactly half of his face lit by cold blue window light and the other half by the warm flame of a match he is holding. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 81145,
-    "sha256": "852cb784e57475a56793b3273768a457b84e60a742f2d1348ecc3c908293fe1a"
+    "width": 1080,
+    "height": 1152,
+    "bytes": 79750,
+    "sha256": "0dec8d83375353adb15d5abd4488f362b3971b07db27301bcee52a3099617e67"
   },
   {
-    "path": "reel/repair.jpg",
+    "path": "reel/repair.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A torn and cracked old photograph of a wedding couple on a motorbike lies on a restorer table; the tweezers place the last missing piece and the finished half is spotless. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 89755,
-    "sha256": "f9866821d0c77f7ed44bdcedfc5f38a4935eee8f1eaf5a77bd02f3ca9748c86e"
+    "width": 960,
+    "height": 1024,
+    "bytes": 56125,
+    "sha256": "4dd29a40a5f95861196903bf68f2da659ddc64eae887ee57b8657660d0cb3e00"
   },
   {
-    "path": "reel/restyle.jpg",
+    "path": "reel/restyle.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A living room with a woman reading on a sofa: the left half is a real photograph, the right half is the same room drawn in coloured pencil on paper, the line runs through the middle of the sofa. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 95984,
-    "sha256": "5466fd555d9591c2c0c1a6f16888b2afe85773473fbf9159ec67158c44876479"
+    "bytes": 67704,
+    "sha256": "7af8c672daea4ab3ce5d181a9ca08133a83fb2375752cc6f5be329c1145275c3"
   },
   {
-    "path": "reel/retro-3d.jpg",
+    "path": "reel/retro-3d.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A physical low-poly landscape folded from flat coloured cardboard triangles: a blocky orange race car jumps over a canyon with blocky cactuses, a checkerboard sky, visible folds and glue. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 88761,
-    "sha256": "f0ceda4055b8ec16e5a2f7e5460ca2112367adddc8ca8a19aa1f8160e25c83d6"
+    "bytes": 40515,
+    "sha256": "66bc5e9f0299defa5696180d20ca9f1bcb6a4a4f693777982ec00ef098637a39"
   },
   {
-    "path": "reel/seamless.jpg",
+    "path": "reel/seamless.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A dense hand block-printed fabric pattern that fills the whole picture: toucans, figs, tigers and orange blossoms in indigo, tomato red and mustard, slight ink irregularities. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 216715,
-    "sha256": "52774b164b6b38f0c023767ab2faee21d7b1ab04868ec66624b3f08778430010"
+    "bytes": 134553,
+    "sha256": "7118daa778e05c97f3f94804105fff544588061b39fe2e586721841209817837"
   },
   {
-    "path": "reel/season.jpg",
+    "path": "reel/season.avif",
     "model": "ImagineArt 2.0",
     "prompt": "One lone oak in a round field seen from the front, its crown divided in four equal parts that show spring blossom, summer green, autumn red and bare winter branches with snow, the ground below changes too. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 179691,
-    "sha256": "063163c49029a4a6bdac738985bc69aa8d2fc0b85370732e1deef1d481814141"
+    "bytes": 147846,
+    "sha256": "f4675dae0b23d892dc1327d9e09224d658d5f32f07da14880c7409582a8b141e"
   },
   {
-    "path": "reel/sketch.jpg",
+    "path": "reel/sketch.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A real grey heron steps out of its own ink drawing on a big sheet of paper; the legs and tail are still brush strokes, ink drips, a brush and an inkwell beside it. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 81449,
-    "sha256": "974f6a8a4e48ba3ef252cdea1e50a3f83325275473e7ff72e9344a05dcf92244"
+    "bytes": 47603,
+    "sha256": "ec5d1c9553d1858dd8b5f3c8c2156da36e2ea803a16ed396eb13f0d096e97707"
   },
   {
-    "path": "reel/skin.jpg",
+    "path": "reel/skin.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Extreme close-up of the freckled cheek, eye and eyebrow of a young woman with real pores, tiny hairs and water drops, soft daylight. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 74962,
-    "sha256": "c92f1e3f7fffc8540c2bbeed89492bc21222defe9ef09006f9138431eade2dbe"
+    "bytes": 41660,
+    "sha256": "2449625b915b57144b5734a945b17495bb4efe78457cbff2ca4f460ac2d23f11"
   },
   {
-    "path": "reel/soundscape.jpg",
+    "path": "reel/soundscape.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A cellist in a black tailcoat plays alone on a frozen lake at blue hour, long cracks spread through the ice from the foot of the cello like sound waves. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 96466,
-    "sha256": "49767027ac1969706f7ab69395cf18084b8fa85cdd88b7b9f472f8696463749e"
+    "width": 768,
+    "height": 819,
+    "bytes": 65966,
+    "sha256": "a5b48d988640757e74d34beb12ea0c71692763eabf610a6431b0e6a417d1abe4"
   },
   {
-    "path": "reel/start-end.jpg",
+    "path": "reel/start-end.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "One diver photographed nine times in a single picture, from the push-off on the ten-metre tower to the fingertips touching the pool, a perfect curve against a pale concrete sky. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 125465,
-    "sha256": "3316c5196e4f56946d125c5be5aa180e6c8dd0d2b7beb3d4bc4c774fcda548f5"
+    "bytes": 67311,
+    "sha256": "e0482f0839705013211d78103d94f612f05a80776e4d19157126043c4e15c632"
   },
   {
-    "path": "reel/sticker.jpg",
+    "path": "reel/sticker.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "Die-cut vinyl stickers of a skating fox, a cactus in boots, a moon with a hat and a crying onion on a scratched aluminium suitcase, a thumb peels one corner. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 122062,
-    "sha256": "02e1a75134ca14971ff87a29c20cbf01868618bca8d9f28ec14fba55a664a7a3"
+    "width": 960,
+    "height": 1024,
+    "bytes": 107632,
+    "sha256": "baa54e8e588c7433f1528cee25d1e6e61dbf55a986a0003d810c085fb39d6784"
   },
   {
-    "path": "reel/storyboard-sheet.jpg",
+    "path": "reel/storyboard-sheet.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A storyboard sheet with eight loose pencil and marker frames of a rooftop chase, pinned on a wooden desk with a coffee ring, a pencil and a small wooden artist figure, no writing. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 113741,
-    "sha256": "a0e4137b5e15ef1e8118a95252b8196ca5c493835ac8224a70bfc6349ae902d9"
+    "width": 768,
+    "height": 819,
+    "bytes": 91203,
+    "sha256": "700d538104107179e5caecd5b4e0b11733053fcb7ea136ec1ecbf795a7b08d06"
   },
   {
-    "path": "reel/studio-arc.jpg",
+    "path": "reel/studio-arc.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Commercial film set: one red enamel kettle on a stack of concentric red discs in an all-red round studio, a perfect arc of water frozen in the air around it, the camera dolly rail curves around the set. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 91022,
-    "sha256": "4472ba4706f44a9c38d9cbe2b2db3c8af6f1a648d3b8eedd8292ca9d84c06e13"
+    "bytes": 58164,
+    "sha256": "7dbbe8be329b421f708571edc9e4db51922564d8c171f13f014679678098e7b3"
   },
   {
     "path": "reel/studio-arc.mp4",
@@ -441,94 +441,94 @@
     "sha256": "3c9eb754f0385b44d2489454106c19832abb0cceca77b34dcd58f0b7ec87fc81"
   },
   {
-    "path": "reel/talking.jpg",
+    "path": "reel/talking.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "In a quiet museum an old oil portrait of a man with a ruff leans out of its golden frame, elbow on the edge, and chats with a surprised museum guard on a chair. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 111932,
-    "sha256": "63707f02a57fd459d4d2c89a6e009312a79120bd1661add2ecccf15864e198bd"
+    "bytes": 81872,
+    "sha256": "81efce4ae6220749a64ff4eaba2e761f9342d2c9415a26e83bed7d6f24794cb9"
   },
   {
-    "path": "reel/together.jpg",
+    "path": "reel/together.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A grandmother in a floral dress and an astronaut in a dusty white space suit share a bench on a sea promenade and laugh, both eating ice lollies, a gull watches. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 120996,
-    "sha256": "00185e8fb58324002981ea4b50c473dfcf8e96e8e7cc52ed01148332162cdaff"
+    "bytes": 70991,
+    "sha256": "c42881872b4173b7038578b13ec4effead57473f2c520ca96e801224d58ced5d"
   },
   {
-    "path": "reel/trading-card.jpg",
+    "path": "reel/trading-card.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "Fingers hold up a thick foil trading card of a judo-fighting tree frog in a white belt, the holographic foil breaks the daylight into colours, no lettering. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 119271,
-    "sha256": "8203d420a7f081b7f758e446997f238035f3ae1d600e04a7318a3b624968d89d"
+    "bytes": 68995,
+    "sha256": "48ede151f1c2c7c018d74ed84088b2a8d2e2dcc5331f100bdd3579f67b802230"
   },
   {
-    "path": "reel/ugc.jpg",
+    "path": "reel/ugc.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "Exactly one person: a laughing man in his sixties with a grey beard and flour on his cheeks films himself with a phone on a small tripod in his messy home kitchen while a huge pizza dough hangs over his raised fists. Morning window light, real clutter, handheld look, 35 mm film grain, true colours. Nobody else in the room. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 106965,
-    "sha256": "b0fc97cc70f8324e96bcbed56b9879fd838299f19662058ecbb7f4aedf2dbb7d"
+    "bytes": 56894,
+    "sha256": "864a9ee623c18d429b432a463ed074c27461d30567e900a88744327f192a7e7d"
   },
   {
-    "path": "reel/unbox.jpg",
+    "path": "reel/unbox.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "Two hands open a plain cardboard parcel on a table and a whole piece of alpine meadow with flowers, grass, bees and a tiny goat grows out of it. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 155932,
-    "sha256": "14ce75f5c4f23da4b4be1d9292198a14868c7e9d7512a87c66af70e2f749c133"
+    "bytes": 104709,
+    "sha256": "2d6e3237de8e3f3ff9e44c211bbc14ddb0125738c2129a106db2dd5c4ad3fb5f"
   },
   {
-    "path": "reel/video-clean.jpg",
+    "path": "reel/video-clean.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A very wide empty beach at low tide with one single line of footprints that leads to the middle and simply stops, soft grey morning. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 83651,
-    "sha256": "1d4cd400810017c1d90def5da60d7fa926fa54de57594cec38a0db4997c89d69"
+    "bytes": 96190,
+    "sha256": "18fbe28d7c301696d5447a5dc6ffee8ea7b4d59ad2dd6296b084a5ba25fe8567"
   },
   {
-    "path": "reel/video-face.jpg",
+    "path": "reel/video-face.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "An actor with small black tracking dots on his face and a head-mounted camera rig laughs out loud in a motion-capture studio, other actors in grey suits blurred behind. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 103355,
-    "sha256": "1d35090ea787049eef15afa6b7f1b07512836bfd250dc83f626763aa5690be09"
+    "bytes": 53801,
+    "sha256": "9f8bd7137d174a31248d682b325aa3d18190020076569ea41eec4e2c1faa36dd"
   },
   {
-    "path": "reel/video-restyle.jpg",
+    "path": "reel/video-restyle.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A yellow taxi races around a wet corner: the left half of the picture is a live-action photograph, the right half is a hand-painted gouache animation frame of the same moment. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 134412,
-    "sha256": "3d3d99ccea2f18322206d4f29b61f211898f318d947a576c436b4de927f6e563"
+    "bytes": 93173,
+    "sha256": "7568629c10fd962ee9d14a1b3d5998ea7ccff36670edeb3be9da307ca3fa743a"
   },
   {
-    "path": "reel/video-scene.jpg",
+    "path": "reel/video-scene.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A man in a yellow raincoat carries a cello case across a long swaying rope bridge in heavy jungle rain, seen from above, brown river far below. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 750,
     "height": 800,
-    "bytes": 184937,
-    "sha256": "2ef2e85088bb7986c4a485dc78ff3e6f61e98dab2b03adddea3d1c20703edbd4"
+    "bytes": 134232,
+    "sha256": "aa83233ceb9ce5a68b6f05875ec4bbfbc79ef176bb151cbc473df1a5431f701f"
   },
   {
-    "path": "reel/violet-gate.jpg",
+    "path": "reel/violet-gate.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Wide symmetrical shot of a colossal, perfectly round violet lacquered moon gate, ten metres high, fully visible in the centre of a snowy courtyard wall; it stands a hand-width open and warm lantern light falls through the gap onto fresh snow. Small in front of it, seen from behind, a woman in a long violet wool coat with a white fox at her side. Thick snowflakes, blue dusk. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 143957,
-    "sha256": "00e4c02646ce925adf77aa8649424c358f866f3c603d614676623488a08c52f1"
+    "bytes": 104521,
+    "sha256": "837ac5a73d9aacfce75c9cfe5f47bf08aeb3a703daaa66450adbc5bd19cbbb1d"
   },
   {
     "path": "reel/violet-gate.mp4",
@@ -540,192 +540,192 @@
     "sha256": "376ac5ea3f2997996ed3b5c63223f012b68096e9563f18e67a22ff5d48a2dad2"
   },
   {
-    "path": "reel/voxel.jpg",
+    "path": "reel/voxel.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A sperm whale and a diver built completely from small painted wooden cubes, hanging in a deep-sea diorama of wooden cubes, macro photograph, daylight from the left. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 750,
-    "height": 800,
-    "bytes": 131157,
-    "sha256": "2607a1301e3b803d2f6e743437cbe25cc5ed1509e3cb40b6eb51047985858253"
+    "width": 768,
+    "height": 819,
+    "bytes": 85218,
+    "sha256": "b187a4b6ae54523a9eb87c5b0a0a5f7aa12a00ea376e7ae5a37a50797507f03a"
   },
   {
-    "path": "reel/world-blocks.jpg",
+    "path": "reel/world-blocks.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A boy in pyjamas sits in the middle of a complete city built of wooden toy blocks that fills a whole living room, evening sun between the towers. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 225338,
-    "sha256": "5c6f47c9a496ee8656f8af08b241ef22b2ab34cae725612c7fac22cecd3655f1"
+    "bytes": 150395,
+    "sha256": "f8f031ced2334f625a0478dce11a4d72b4f2016b1b8f7d4efd6af0ab8579b70f"
   },
   {
-    "path": "reel/world-car.jpg",
+    "path": "reel/world-car.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A dusty red rally car flies over a crest on a dead straight white salt road at golden hour, all four wheels in the air, a long tail of white dust. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 145175,
-    "sha256": "01dcb282df2863d730f970db344f69f44fbd314382ca8b4097c96219d956fc64"
+    "bytes": 96103,
+    "sha256": "6cabb941fd29694402d95c672b0977ceef72b6debe54465cdbf22e6cc55dd3cf"
   },
   {
-    "path": "reel/world-forest-2.jpg",
+    "path": "reel/world-forest-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A red canoe with one paddler hangs in thick morning fog between giant redwood trunks as if the fog were water, seen from the side. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 135039,
-    "sha256": "e7fbfe2d545c9639dc217ce242bb524da83e1bb0096c94bb079b9ba726c999f3"
+    "bytes": 84425,
+    "sha256": "31e62e175b87ca964b9a34d4973706ba25ddd23053d271cf7a6c006c44ffde76"
   },
   {
-    "path": "reel/world-forest.jpg",
+    "path": "reel/world-forest.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A stag stands in a foggy birch forest at dawn with an old brass chandelier hanging from its antlers, all the candles lit, wet leaves on the ground. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 182303,
-    "sha256": "860bb6929d2949d5b9dfce319b60d3f28792ff32ba2305728542ca4d0dacc36e"
+    "bytes": 99460,
+    "sha256": "01687c49e5892447eb9d385e421564433e165d9fdc7b79a707d5c7bada19353d"
   },
   {
-    "path": "reel/world-peaks-2.jpg",
+    "path": "reel/world-peaks-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Seen from a helicopter at dusk: forty skiers with burning torches descend a steep white mountain face in one long curving line. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 84995,
-    "sha256": "af8d04117c47d0025264d0fe4a430d090fe5cd05f3c60b235c4858310c5fedca"
+    "bytes": 106331,
+    "sha256": "aed72214c4fa210b02cc2d59d7a562f9382456df19dd634a50ebc9eaf0ff8e02"
   },
   {
-    "path": "reel/world-peaks.jpg",
+    "path": "reel/world-peaks.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A tiny red cable car crosses between two enormous snow peaks above a sea of clouds at sunrise, a climber in a yellow jacket stands on its roof. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 154802,
-    "sha256": "81899aebcc89e208d4fe3c8242b60420af4f17dfd45a96270319425f160983e5"
+    "bytes": 98871,
+    "sha256": "5ce8ee741e26f08e06f002de668e49dbfb72a4ab32e4ba7bf60ec237e43f3a6f"
   },
   {
-    "path": "reel/world-planet-2.jpg",
+    "path": "reel/world-planet-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Two small astronauts in orange suits pull a wooden sledge across a mirror-flat salt plain, an enormous pale ringed planet rises behind them. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 142720,
-    "sha256": "ee0d15a09c1e20be434a2fb8966612d922003d73cf6c38727477bd91aaaa14dc"
+    "bytes": 97851,
+    "sha256": "2dec2fdfedde2ae1a5ac2ed3ad38f7c8b355e03bd297dae72a653568ba25aec2"
   },
   {
-    "path": "reel/world-planet.jpg",
+    "path": "reel/world-planet.avif",
     "model": "ImagineArt 2.0",
     "prompt": "An astronaut in a worn white space suit waters one tall sunflower with a dented watering can on grey moon ground, a huge blue planet low over the horizon, a beautifully built film set. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 185419,
-    "sha256": "9cfc4e5a9a055d4ce2e182ce8c8c9c59710cb6459b0e863e273574ccab985adf"
+    "bytes": 139603,
+    "sha256": "ad0186e61c5064367076bc9e63c69ca47467615c4648e725ce62aa663a4a451b"
   },
   {
-    "path": "reel/world-room.jpg",
+    "path": "reel/world-room.avif",
     "model": "ImagineArt 1.5 Pro",
     "prompt": "A formal dinner party in a crimson dining room where the long table and all the guests sit upside down on the ceiling, one waiter stands on the floor and looks up. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 217489,
-    "sha256": "01c90b646c51c203ac6efe53370fe7b748380c8f9daefb0fcfd20ea12522cc7e"
+    "bytes": 156633,
+    "sha256": "bc9d519d378b747b5a2b01f93444afb3a5e06f0ef55937e7742434c7dc041ebf"
   },
   {
-    "path": "reel/world-silk-2.jpg",
+    "path": "reel/world-silk-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Under water: a woman in a wide golden dress sinks slowly through a clear dark pool, the fabric opens around her like a jellyfish. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 138011,
-    "sha256": "94b13e12dedf3159f8aa22f92b0838bcd257d539b68d2949703c68b84c822b9d"
+    "bytes": 143228,
+    "sha256": "65335ec137bd8ab7c220cd0581bcc272dccb6d58bf5755152125f1e897c52d5d"
   },
   {
-    "path": "reel/world-silk.jpg",
+    "path": "reel/world-silk.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Seen from above: a dancer in a red robe runs through a courtyard filled with hundreds of metres of hanging white and red dyed cloth. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
-    "width": 1440,
-    "height": 810,
-    "bytes": 258119,
-    "sha256": "9f400e328d361703787d46a8d8e9ce6bced547ca9f9c819546ca112b34cdeec9"
+    "width": 2240,
+    "height": 1260,
+    "bytes": 240298,
+    "sha256": "54bc58ece454cfa639774492228723ce2537d1aa05046f93b8a0c3ed1d9f6a53"
   },
   {
-    "path": "reel/world-stage-2.jpg",
+    "path": "reel/world-stage-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "An opera singer stands alone in an empty old theatre, her crimson dress flows ten metres down and becomes the stage curtain. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 149175,
-    "sha256": "0331c77f4e46934d6dc8b73b8944604c210b3f8eb1e6e0db481eca547393e453"
+    "bytes": 81293,
+    "sha256": "67f8181dba698fad53188b8148ad1dfcf0ca66e54b308f2f8bfcec902aa32b03"
   },
   {
-    "path": "reel/world-stage.jpg",
+    "path": "reel/world-stage.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A drummer on a small round stage plays in heavy rain in the middle of a huge night crowd, drops burst from the drum skins in one hard white spotlight. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 222296,
-    "sha256": "5866da7d0f7f5811a494e9b19f6059f03733c642e8dfc8e80163f969550226c5"
+    "bytes": 178596,
+    "sha256": "ab5017d2f4c620ee89c74f87d3072ba0f085479a1e29d3d4a8fb2f0787b8aca4"
   },
   {
-    "path": "reel/world-street.jpg",
+    "path": "reel/world-street.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Rainy night market alley from above: a motorbike courier in a yellow raincoat jumps over a sea of coloured umbrellas between food stalls. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 226415,
-    "sha256": "3b514bb53bbc93181249a31dafc4a3b227a7f1f24c14c2089caaddc35188cb89"
+    "bytes": 145736,
+    "sha256": "dab2896a46016990a3673e6325c0c0875e17c170c7ae423aafc0d2ed0cc4d991"
   },
   {
-    "path": "reel/world-temple.jpg",
+    "path": "reel/world-temple.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A white marble quarry at noon: a colossal half-carved face looks out of the rock wall, tiny workers hang on ropes at its eyelid. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 208389,
-    "sha256": "20bf1aa246865dbdec0e81eb4b07652bf4c9f26373bf0973aad3e4512f3502b5"
+    "bytes": 127246,
+    "sha256": "1d6927be693c63408b9a2aed3a892c5228b68ebebd810e6c182eefcf833c8cdb"
   },
   {
-    "path": "reel/world-tunnel-2.jpg",
+    "path": "reel/world-tunnel-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "A cyclist in a bright yellow jersey rides high on the curved wall of a gigantic concrete pipe, bright daylight at the far end, long shadow. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 121005,
-    "sha256": "b59bbe5f7572df230b13076fe501b8912b61b018dd6fa5359cabbf8e8e2231db"
+    "bytes": 124952,
+    "sha256": "3d66266cc092872ac9074a7e5f3967d2e2c6fb7e71ae4007b8e81eb340bc1b40"
   },
   {
-    "path": "reel/world-tunnel.jpg",
+    "path": "reel/world-tunnel.avif",
     "model": "ImagineArt 2.0",
     "prompt": "White horses gallop towards the camera through a long old hotel corridor with green wallpaper and a red carpet, wall lamps on both sides. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects, no lens flare.",
     "width": 1440,
     "height": 810,
-    "bytes": 184729,
-    "sha256": "5d8669c341ea68d097aa90c0fa4242e11eebc47940fb8f985be641846d4fede7"
+    "bytes": 93850,
+    "sha256": "f78b0f1fafaa9bb1ab240dd8a82773e307e12ee741865fdaff72367044467259"
   },
   {
-    "path": "examples/signal-1.jpg",
+    "path": "examples/signal-1.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Extreme wide shot at blue hour: a woman in a bright orange expedition jacket walks alone over black volcanic gravel towards a gigantic white radio telescope dish that fills half of the sky, one small lamp at its base, low clouds. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
-    "width": 1440,
-    "height": 810,
-    "bytes": 118303,
-    "sha256": "de6166f322390d39f1b0d58688c024a6ae27d0458293b4c9bd4a5f5675e5791e"
+    "width": 1600,
+    "height": 900,
+    "bytes": 118102,
+    "sha256": "bc9b20835bc165b96af55ed8b58c7a45757fdc69f6bf581ef8cb447afb6e7a52"
   },
   {
-    "path": "examples/signal-2.jpg",
+    "path": "examples/signal-2.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Close-up of the same kind of woman, late thirties, dark wet hair tied back, bright orange expedition jacket, one hand presses an old headphone to her ear, eyes wide as she hears something, cold blue dusk behind, breath in the air, the dish out of focus. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 122849,
-    "sha256": "06a8a0db4048ed0aadf119e19cf1d5bd89ebd3164a0438d981d750ab96590448"
+    "bytes": 69852,
+    "sha256": "b9daba13e4c0297ac368e7e7c4681b981de34dd34aac11965eafea5ae9021a70"
   },
   {
-    "path": "examples/signal-3.jpg",
+    "path": "examples/signal-3.avif",
     "model": "ImagineArt 2.0",
     "prompt": "Insert close-up of two hands in wool gloves holding an old field radio with a lit amber dial and a bent antenna, orange jacket sleeves, black gravel, the huge radio dish and a full moon out of focus behind. Frame from a feature film, shot on 35mm film with practical light on a real location or a built set, natural skin, true materials, fine grain. No text, no letters, no logos, no glow effects.",
     "width": 1440,
     "height": 810,
-    "bytes": 147852,
-    "sha256": "04aaaff2be4e2b18a5fa4acd5db7d9024a1f214d81dc1014d553799aca3d5375"
+    "bytes": 91675,
+    "sha256": "9709953869f102c287ca3b8b15339d658db16e6f9a3b629cce773b0f45c636b7"
   }
 ]

@@ -14,7 +14,7 @@ export interface ArtProps { name: string; about?: string; scene?: Partial<Scene>
 /** A cover. It illustrates the card and is never shown as somebody's result. */
 export function Art({ name, about, scene, photo, live, seconds = 6, className = '', style }: ArtProps & { /** A file in public/reel, without its ending. */ photo?: string | undefined }) {
   const file = photo ?? photoFor({ name, about, world: scene?.world });
-  return <img alt="" aria-hidden loading="lazy" decoding="async" src={`./reel/${file}.jpg`} className={`art photo ${live ? 'photo-live' : ''} ${className}`} style={{ '--seconds': `${seconds * 2}s`, ...style } as CSSProperties} />;
+  return <img alt="" aria-hidden loading="lazy" decoding="async" src={`./reel/${file}.avif`} className={`art photo ${live ? 'photo-live' : ''} ${className}`} style={{ '--seconds': `${seconds * 2}s`, ...style } as CSSProperties} />;
 }
 export function Drawn({ name, about, scene: part, move = 'dolly-in', live, seconds = 6, className = '', style }: ArtProps) {
   const ref = useRef<HTMLCanvasElement>(null); const { world, mood, seed } = part ?? {}; const scene = useMemo(() => { const base = sceneFor(name, about); return { world: world ?? base.world, mood: mood ?? base.mood, seed: seed ?? base.seed }; }, [name, about, world, mood, seed]);

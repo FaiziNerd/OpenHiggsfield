@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkBrowser, root } from './check-browser.mjs';
 
-const jpg = join(root, 'apps/web/public/reel/amber-dunes.jpg');
+const jpg = join(root, 'apps/web/public/reel/amber-dunes.avif');
 const mp4 = join(root, 'apps/web/public/reel/after-hours.mp4');
 const wav = join(root, 'docs/local-runs/speech.wav');
 const media = await Promise.all([jpg, mp4, wav].map(path => readFile(path)));

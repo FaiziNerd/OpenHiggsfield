@@ -26,9 +26,9 @@ const manifest = JSON.parse(await readFile(join(root,'docs/preview-media.json'),
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = JSON.parse(await readFile(join(root,'docs/local-runs/cutout.json'),'utf8'));
 const cutout = 'example-cutout.png';
-const input = 'reel/product-shot.jpg';
+const input = 'docs/local-runs/cutout-source.jpg';
 const revision = '8e72726f035efc3d1918c96b020d536f2b69ba0c';
-assert.equal(report.input,'apps/web/public/'+input);
+assert.equal(report.input,input);
 assert.equal(report.file,'apps/web/public/'+cutout);
 assert.equal(report.model,'U²-NetP');
 assert.equal(report.licence,'Apache-2.0');
@@ -43,7 +43,7 @@ assert.ok(subject.includes(report.weights));
 assert.match(credits,/U²-NetP, by [^\n]+\nApache-2\.0\nhttps:\/\/huggingface\.co\/nfa04\/u2netp-onnx\/tree\//);
 assert.ok(credits.includes('https://huggingface.co/nfa04/u2netp-onnx/tree/'+revision));
 assert.ok(credits.includes('https://github.com/danielgatis/rembg'));
-assert.equal(manifest.find(item=>item.path===input)?.sha256,'08662093f10f10ea21812ed9d462ce112ee289c68c17c12169a5039648f31150');
+assert.equal(sha(await readFile(join(root,input))),'08662093f10f10ea21812ed9d462ce112ee289c68c17c12169a5039648f31150');
 for (const item of [...manifest,{path:cutout,bytes:report.bytes,sha256:report.sha256}]) {
   const content = await readFile(join(built,item.path));
   assert.equal(content.length,item.bytes,item.path);

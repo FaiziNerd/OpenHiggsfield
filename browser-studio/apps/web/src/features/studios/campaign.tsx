@@ -99,7 +99,7 @@ export function Campaign(){
             const liked=favs.includes(t.id);
             return <article key={t.id}>
               <button className="format" aria-pressed={chosen.id===t.id} onClick={()=>pick(t.id)}>
-                <img alt="" src={'./reel/'+cards[catalog.indexOf(t)%cards.length]+'.jpg'}/>
+                <img alt="" src={'./reel/'+cards[catalog.indexOf(t)%cards.length]+'.avif'}/>
                 <strong>{t.format.name}</strong><small>{t.format.beats.length} shots · {t.format.beats.reduce((sum,b)=>sum+b.seconds,0)}s</small>
               </button>
               <button aria-label={'Favourite '+t.format.name} aria-pressed={liked} className="icon-btn" onClick={()=>favourite(liked?favs.filter(id=>id!==t.id):[...favs,t.id])}><Heart size={16} fill={liked?'#ff3799':'none'}/></button>

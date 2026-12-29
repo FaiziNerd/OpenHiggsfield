@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { addCreation, creations } from '@openhiggsfield/studio-core';
 import { Button, Empty, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { ArrowDownToLine, ArrowLeft, Redo2, Undo2 } from 'lucide-react';
@@ -88,7 +89,7 @@ export default function Design({host,incoming}:{host:Host;incoming?:string}) {
     let decoded:ImageBitmap|undefined;
     warn('');
     void (async()=>{
-      const blob=source ?? await (await fetch(SIGNAL[0]!,{signal:controller.signal})).blob();
+      const blob=source ?? await examplePicture(SIGNAL[0]!,controller.signal);
       decoded=await picture(blob);
       if (controller.signal.aborted) decoded.close();
       else show({blob:source,value:decoded});

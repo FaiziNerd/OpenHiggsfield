@@ -85,7 +85,7 @@ export function PromptGuide() {
     <fieldset className="prompt-builder" disabled={busy||draft.busy}>
       <div className="prompt-examples" aria-label="Starting examples">
         {examples.map(example=><button type="button" key={example.name} aria-pressed={example.name===fields.name}
-          onClick={()=>draft.change(example)}><img alt="" src={'./reel/'+example.art+'.jpg'}/><span>{example.name}</span></button>)}
+          onClick={()=>draft.change(example)}><img alt="" src={'./reel/'+example.art+'.avif'}/><span>{example.name}</span></button>)}
       </div>
       <section className="prompt-fields">
         <h2>Describe your picture</h2>

@@ -50,7 +50,7 @@ await checkBrowser(async ({ page, width, goto, button, write, capture }) => {
   };
   await goto('#/layers');
   await page.locator('.slot-ask').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/after-hours.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/after-hours.avif'));
   await tab('Exact area').click();
   await button('Paint').click();
   for (let i = 0; i < 3; i++) await range('Brush size').press('PageUp');

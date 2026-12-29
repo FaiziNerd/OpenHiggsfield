@@ -7,7 +7,7 @@ import { delta, downloadButton, frame, verifyMovie } from './editor-output.mjs';
 
 await checkBrowser(async context => {
   const {page, goto, button, capture} = context;
-  const shot = join(root, 'apps/web/public/reel/after-hours.jpg');
+  const shot = join(root, 'apps/web/public/reel/after-hours.avif');
   const voice = join(root,'docs/local-runs/speech.wav');
   const upload = async (name, path) => {
     await button(name).click();

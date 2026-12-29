@@ -1,7 +1,8 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/hero.jpg">
-    <img src="docs/brand/hero.webp" width="100%" alt="OpenHiggsfield. A night film shoot in the desert: a whole motel room hangs from a crane with water pouring from its floor while a small crew films it.">
+    <source type="image/avif" srcset="docs/brand/hero.avif">
+    <img src="docs/brand/hero.jpg" width="100%" alt="OpenHiggsfield. A night film shoot in the desert: a whole motel room hangs from a crane with water pouring from its floor while a small crew films it.">
   </picture>
 </h1>
 

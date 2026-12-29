@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import {toast} from '@openhiggsfield/ui';
 import {useEffect,useRef,useState} from 'react';
 import {toMedia,type Media} from '../../kit/media.ts';
@@ -11,9 +12,8 @@ export function ExampleButton({onPick}:{onPick:(media:Media)=>void}){
     pending.current=controller;
     setBusy(true);
     try {
-      const res=await fetch('./reel/figurine.jpg',{signal:controller.signal,mode:'same-origin'});
-      if(!res.ok||!res.headers.get('content-type')?.startsWith('image/'))throw Error('Missing illustration');
-      const file=await res.blob();
+      const file=await examplePicture('./reel/figurine.avif',controller.signal);
+      if(!file.type.startsWith('image/'))throw Error('Missing illustration');
       if(!controller.signal.aborted)onPick(toMedia(file,'Studio figure.jpg'));
     }catch{
       if(!controller.signal.aborted)toast('The example could not open. Choose a picture from your device.',{bad:true});

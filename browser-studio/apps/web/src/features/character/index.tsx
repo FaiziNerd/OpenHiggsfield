@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import type { Board, Element } from '@openhiggsfield/contracts';
 import { boards, elements, keep } from '@openhiggsfield/studio-core';
 import { Badge, Button, Dialog, Field, LinkButton, SearchBox, Segments, toast } from '@openhiggsfield/ui';
@@ -121,9 +122,7 @@ export default function Character({ path }: PageProps) {
   async function example() {
     wait(true);
     try {
-      const response = await fetch('./reel/product-shot.jpg');
-      if (!response.ok) throw Error('Could not open this example. Try your own photo.');
-      const id = await keep(await response.blob(), 'Example product');
+      const id = await keep(await examplePicture('./reel/product-shot.avif'), 'Example product');
       start({ ...blank(), kind:'prop', name:'Sample bottle', about:'The original bottle shape, lettering and colours', imageIds:[id] });
     } catch (error) { reportReference(error as Error); }
     finally { wait(false); }

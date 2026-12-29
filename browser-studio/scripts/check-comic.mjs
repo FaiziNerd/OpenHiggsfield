@@ -42,7 +42,7 @@ await checkBrowser(async ({page,goto,write,width,button,capture,mobile})=>{
   const upload=async name=>{
     await tab('Picture').click();
     await button('Choose panel picture').click();
-    await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/'+name+'.jpg'));
+    await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/'+name+'.avif'));
     await page.getByText(name+'.jpg',{exact:true}).waitFor();
     await ready();
   };

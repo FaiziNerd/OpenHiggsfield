@@ -26,8 +26,8 @@ await checkBrowser(async ({page,width,goto,button,capture,write})=>{
   await goto('#/plugins/photoshop');
   await preview.waitFor();
   await button('Choose picture').click();
-  await page.locator('dialog input[type="file"]').setInputFiles(join(root,'apps/web/public/examples/signal-2.jpg'));
-  await page.getByText('Selected · signal-2.jpg',{exact:true}).waitFor();
+  await page.locator('dialog input[type="file"]').setInputFiles(join(root,'apps/web/public/examples/signal-2.avif'));
+  await page.getByText('Selected · signal-2.avif',{exact:true}).waitFor();
   await caption.fill('Ocean light');
   await page.getByRole('tab',{name:'Middle'}).click();
   await button('Undo').click();
@@ -41,7 +41,7 @@ await checkBrowser(async ({page,width,goto,button,capture,write})=>{
     const slug=path.split('/').at(-1);
     await page.getByRole('heading',{name,exact:true,level:1}).waitFor();
     await preview.waitFor();
-    await page.getByText('Selected · signal-2.jpg',{exact:true}).waitFor();
+    await page.getByText('Selected · signal-2.avif',{exact:true}).waitFor();
     assert.equal(await caption.inputValue(),'Ocean light');
     assert.equal(await page.getByRole('tab',{name:'Middle'}).getAttribute('aria-selected'),'true');
     const active = page.locator('.ph-nav [aria-current=page]');

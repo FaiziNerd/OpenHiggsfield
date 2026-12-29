@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { MOVES } from '@openhiggsfield/catalog';
 import { addCreation, sourceIds } from '@openhiggsfield/studio-core';
 import { Button, Pick, Range, Segments, Spinner, toast } from '@openhiggsfield/ui';
@@ -19,10 +20,7 @@ type Kit = typeof import('@openhiggsfield/on-device');
 type Operation = { at?: number; words: string };
 async function example() {
   // A long corridor shows the depth in every move.
-  const response = await fetch('./reel/world-tunnel.jpg');
-  if (!response.ok) throw Error('The example picture is missing.');
-  const blob = await response.blob();
-  return { blob, name:'Example picture' };
+  return { blob: await examplePicture('./reel/world-tunnel.avif'), name:'Example picture' };
 }
 
 export default function Motion({ path, query }: PageProps) {

@@ -17,8 +17,8 @@ import './style.css';
 import './transform.css';
 
 const examples=[
-  ['amber-dunes','Desert glide'],['night-crossing','Passing train'],
-  ['after-hours','Down the avenue'],['ember-tide','Ocean sweep']
+  ['amber-dunes','Desert glide'],['night-crossing','Night bus'],
+  ['after-hours','Petrol station'],['ember-tide','Ocean sweep']
 ] as const;
 const entry = (file:Media):Artwork=>{
   URL.revokeObjectURL(file.url);
@@ -255,7 +255,7 @@ export default function TransformStudio({anime}:{anime:boolean}) {
         <small>Use a scene from our studio to try a look. For a person or outfit, use your own footage.</small>
         <div className="transfer-samples">
           {examples.map(([id,title])=><button key={id} type="button" aria-pressed={doc.example===id} onClick={()=>chooseExample(id,title)}>
-            <img src={'./reel/'+id+'.jpg'} alt=""/><strong>{title}</strong></button>)}
+            <img src={'./reel/'+id+'.avif'} alt=""/><strong>{title}</strong></button>)}
         </div>
         {doc.example && <Button onClick={()=>patch({target:'',instruction:'',recording:undefined,references:[],settings:{},change:'style',sound:'source'})}>
           Keep only the clip and style

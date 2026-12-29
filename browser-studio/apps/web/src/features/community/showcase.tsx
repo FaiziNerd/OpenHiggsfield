@@ -32,12 +32,12 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
       {films.length > 1 && ([-1, 1] as const).map(direction => <button type="button" key={direction}
         className={direction === 1 ? 'show-next' : 'show-prev'} aria-label={direction === 1 ? 'Next film' : 'Previous film'}
         onClick={() => choose(nearby(direction).id)}>
-        <img alt="" src={'./reel/' + nearby(direction).cover + '.jpg'}/>
+        <img alt="" src={'./reel/' + nearby(direction).cover + '.avif'}/>
         {direction === 1 ? <ChevronRight/> : <ChevronLeft/>}
       </button>)}
       <div className="show-feature">
         <video key={film.id} muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
-          poster={'./reel/' + film.cover + '.jpg'} src={'./reel/' + film.cover + '.mp4'}/>
+          poster={'./reel/' + film.cover + '.avif'} src={'./reel/' + film.cover + '.mp4'}/>
         <span>Watch a film and make it your own</span>
         <div className="show-description" aria-live="polite">
           <h2>{film.title}</h2><p>{film.description}</p>
@@ -51,7 +51,7 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
       </div>
     </div>
     <div className="show-picks">{films.map(item => <button key={item.id} type="button" aria-label={item.title} aria-pressed={film === item} onClick={() => choose(item.id)}>
-      <img alt="" src={'./reel/' + item.cover + '.jpg'}/>{film === item && <span>{item.title}</span>}
+      <img alt="" src={'./reel/' + item.cover + '.avif'}/>{film === item && <span>{item.title}</span>}
     </button>)}</div>
     <Dialog open={preview} title={film.title} onClose={() => watch(false)} width={820}>
       <div className="stack">

@@ -29,7 +29,7 @@ await checkBrowser(async ({page,base,width,button,link,goto,capture,write})=>{
   });
   await goto('#/image-editing');
   await button('Edit it now').click();
-  await page.locator('input[type=file]').last().setInputFiles(join(root,'apps/web/public/reel/after-hours.jpg'));
+  await page.locator('input[type=file]').last().setInputFiles(join(root,'apps/web/public/reel/after-hours.avif'));
   await button('Box').click();
   const canvas=page.locator('canvas.paint-surface');
   await canvas.scrollIntoViewIfNeeded();

@@ -114,7 +114,7 @@ function Composer({ path, query }: PageProps) {
         ['Direct the shot', 'Pair camera moves and choose how the scene unfolds.', 'after-hours', '#/motion', 'Try camera moves'],
         ['Review and export', 'Trim the best take, add a soundtrack and export the cut.', 'amber-dunes', '#/editing-room', 'Open Editing Room']
       ].map(([title, about, cover, href, action], i) =>
-        <a key={cover} href={href} className="how-card"><img alt="" src={`./reel/${cover}.jpg`} /><b>{i + 1}</b>
+        <a key={cover} href={href} className="how-card"><img alt="" src={`./reel/${cover}.avif`} /><b>{i + 1}</b>
           <h3>{title}</h3><p>{about}</p><span>{action} ↗</span></a>)}
       </div>
     </div>}</div>

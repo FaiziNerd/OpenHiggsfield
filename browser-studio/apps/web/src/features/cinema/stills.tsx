@@ -18,9 +18,9 @@ import { develop, shapes, type Frame } from './film-frame.ts';
 import './stills.css';
 
 const studies = [
-  ['Blue hour', 'night-crossing', 'A florist pulls down a shop shutter in light rain. Blue shadows and a single warm window.'],
-  ['Last light', 'amber-dunes', 'A cyclist pauses at the crest of a dune, a long shadow falling across the empty road.'],
-  ['Sea mist', 'ember-tide', 'A lighthouse keeper watches the first ferry disappear into mist, seen through an open doorway.'],
+  ['Blue hour', 'night-crossing', 'A double-decker bus drives through the shallow sea at night. Blue shadows and warm light in every window.'],
+  ['Last light', 'amber-dunes', 'Two hikers cross the sharp ridge of a dune, their long shadows falling down the smooth sand.'],
+  ['Storm light', 'ember-tide', 'A keeper in a yellow raincoat grips the rail beside a granite lighthouse as a huge wave breaks at red dawn.'],
 ] as const;
 type Brief = Frame & { prompt: string; image?: string; source?: Blob; direct: boolean };
 const key = 'openhiggsfield.film-still.history';
@@ -129,7 +129,7 @@ export function FilmStills() {
   return <div className="film-stills" onPointerDownCapture={history.separate} onFocusCapture={history.separate}>
     <nav aria-label="Film tools"><a href="#/cinema"><ArrowLeft size={16}/> Cinema Studio</a>
       <a href="#/storyboard">Storyboard</a><a href="#/video">Video</a><a href="#/library">Library</a></nav>
-    {!open && <section className="still-intro" style={{ backgroundImage: "linear-gradient(#03060e36,#03060e96 48%,#03060ebd),url('./reel/night-crossing.jpg')" }}>
+    {!open && <section className="still-intro" style={{ backgroundImage: "linear-gradient(#03060e36,#03060e96 48%,#03060ebd),url('./reel/night-crossing.avif')" }}>
       <div><a href="#/character"><u>Open cast sheets</u></a><h1 className="display">Film stills</h1>
         <p>Frame a photo in widescreen or describe a scene to make a new picture.</p>
         <Button tone="lime" size="big" onClick={() => show()}>{brief.image ? 'Continue framing' : 'Set up a shot'}</Button>
@@ -138,7 +138,7 @@ export function FilmStills() {
     {open && <section ref={editor} aria-label="Film still settings" className="still-editor">
       <div className="still-view">
         {brief.image ? <Preview key={brief.image} {...brief}/> : <>
-          <img src="./reel/night-crossing.jpg" alt="Example of a night scene"/>
+          <img src="./reel/night-crossing.avif" alt="Example of a night scene"/>
           <small>Example · Add a photo for a framing preview</small>
         </>}
       </div>
@@ -181,6 +181,6 @@ export function FilmStills() {
     </section>}
     {made.length > 0 && <section className="still-results"><h2>Source pictures and finished frames</h2><Results list={made}/></section>}
     <section className="still-studies"><h2>Try a lighting idea</h2><div>{studies.map(([name, art, prompt]) =>
-      <button type="button" key={art} disabled={busy} onClick={() => show(prompt)}><img src={'./reel/' + art + '.jpg'} alt=""/><strong>{name}</strong></button>)}</div></section>
+      <button type="button" key={art} disabled={busy} onClick={() => show(prompt)}><img src={'./reel/' + art + '.avif'} alt=""/><strong>{name}</strong></button>)}</div></section>
   </div>;
 }

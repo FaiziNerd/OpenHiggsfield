@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { addClip, addCreation, sources, creations, edits, keep, newEdit, sourceIds, type Framing } from '@openhiggsfield/studio-core';
 import { Button, Pick, Segments, toast } from '@openhiggsfield/ui';
 import { ArrowRight, Crop, Download, Film, ImageIcon, Pause, Play } from 'lucide-react';
@@ -124,10 +125,8 @@ export default function Reframe({ query }: PageProps) {
   }
   async function example() {
     try {
-      const response = await fetch('./reel/after-hours.jpg');
-      if (!response.ok) throw Error();
-      const blob = await response.blob();
-      select({name:'Street at dusk',kind:'image',blob,url:URL.createObjectURL(blob)});
+      const blob = await examplePicture('./reel/after-hours.avif');
+      select({name:'Petrol station at night',kind:'image',blob,url:URL.createObjectURL(blob)});
     } catch { toast('The example could not load. Choose a picture.',{bad:true}); }
   }
   async function saveStill() {
@@ -215,7 +214,7 @@ export default function Reframe({ query }: PageProps) {
         <img className="reframe-result" src={preview} alt="Extended picture"/> :
         source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
         <div className="reframe-example">
-          <img src="./reel/after-hours.jpg" alt="" />
+          <img src="./reel/after-hours.avif" alt="" />
           <div style={{ aspectRatio: String(ratioOf(aspect)), width: `min(88cqw, ${88 * ratioOf(aspect)}cqh)` }}><Crop size={24} />{aspect}</div>
         </div>}
       <span className="small cut">{source ? source.name : 'Choose a video or image to start'}</span>

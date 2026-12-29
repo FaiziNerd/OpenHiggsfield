@@ -59,7 +59,7 @@ await checkBrowser(async ({ page, button, goto, capture, write, width }) => {
   await tab('Design').click();
   await add('Identity');
   await page.locator('.slot-ask').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.avif'));
   await page.locator('.md-form .slot-ask').waitFor({ state: 'hidden' });
   await page.locator('.md-form button:enabled').filter({hasText:'Render video'}).waitFor();
   await button('Duplicate').click();

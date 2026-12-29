@@ -297,7 +297,7 @@ export default function ImageEditing({ query }: PageProps) {
       restore({...draft,id});
     }}/>
     <section className="retouch-hero">
-      <img src="./reel/relight.jpg" alt=""/>
+      <img src="./reel/relight.avif" alt=""/>
       <div><span>Photo retouching</span><h1 className="display">Brush in a<br/>new detail</h1>
         <p>Repair a photo, change the light or build a layered picture with paint, text and masks.</p>
         <Button tone="lime" size="big" className="retouch-start" aria-haspopup="dialog" onClick={() => setPickerOpen(true)}>Edit it now <Sparkles size={18}/></Button>
@@ -307,9 +307,9 @@ export default function ImageEditing({ query }: PageProps) {
     <section className="retouch-guide" aria-labelledby="retouch-steps">
       <h2 className="display" id="retouch-steps">How to retouch part of a photo</h2>
       <div className="retouch-cards">
-        <article><img src="./reel/product-shot.jpg" alt=""/><h3>1. Choose an image</h3><p>Upload an image, pick a saved result or try a sample.</p></article>
-        <article><img src="./reel/relight.jpg" alt=""/><h3>2. Mark the area</h3><p>Use the brush and box to add to your mask. Subtract to refine edges.</p></article>
-        <article><img src="./reel/interior.jpg" alt=""/><h3>3. Compare and save</h3><p>Inspect the revision, save a new PNG or send it to Video.</p></article>
+        <article><img src="./reel/product-shot.avif" alt=""/><h3>1. Choose an image</h3><p>Upload an image, pick a saved result or try a sample.</p></article>
+        <article><img src="./reel/relight.avif" alt=""/><h3>2. Mark the area</h3><p>Use the brush and box to add to your mask. Subtract to refine edges.</p></article>
+        <article><img src="./reel/interior.avif" alt=""/><h3>3. Compare and save</h3><p>Inspect the revision, save a new PNG or send it to Video.</p></article>
       </div>
       <Button tone="lime" size="big" className="retouch-start" aria-haspopup="dialog" onClick={() => setPickerOpen(true)}>Choose a photo <Sparkles size={18}/></Button>
     </section>

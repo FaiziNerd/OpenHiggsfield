@@ -53,7 +53,7 @@ export function SeriesShelf({vertical}:{vertical:boolean}) {
       <p className="dim">{search?'No project matches. Try a shorter name.':'Your saved projects will appear here.'}</p>}
     <div className="row between wrap"><strong>Start with a story</strong><a href="#/community/examples">Browse example films ↗</a></div>
     <div className="episode-shelf-grid">{FILMS.map(film=><button key={film.id} disabled={busy} onClick={()=>void launch(undefined,film)}>
-      <img loading="lazy" src={'./reel/'+film.cover+'.jpg'} alt=""/>
+      <img loading="lazy" src={'./reel/'+film.cover+'.avif'} alt=""/>
       <strong>{film.title}</strong><small>{film.description}</small>
     </button>)}</div>
   </section>;
@@ -70,7 +70,7 @@ export function Originals({create}:{create:(show:Series)=>void}) {
     </div>
     <div className="episode-shelf-grid">
       {matches.map(film=><article key={film.id}>
-        <video src={'./reel/'+film.cover+'.mp4'} poster={'./reel/'+film.cover+'.jpg'} playsInline controls preload="none" aria-label={film.title+' example clip'}/>
+        <video src={'./reel/'+film.cover+'.mp4'} poster={'./reel/'+film.cover+'.avif'} playsInline controls preload="none" aria-label={film.title+' example clip'}/>
         <strong>{film.title}</strong>
         <small>{film.description}</small>
         <Button size="small" onClick={()=>create(fromFilm(film,false))}>Use {film.title}</Button>

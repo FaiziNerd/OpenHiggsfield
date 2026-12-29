@@ -242,7 +242,7 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       {page === 'start' && <>
         <p>Make pictures, videos and sound in your browser or with a model on your computer.</p>
         <a className="starter-film" href="#/home?start=film" onClick={close}>
-          <img alt="" src="./reel/after-hours.jpg"/><span><strong>Try your first film</strong>
+          <img alt="" src="./reel/after-hours.avif"/><span><strong>Try your first film</strong>
             <small>Two pictures, a title and a fade. No key or model needed.</small></span><ArrowRight size={18}/>
         </a>
         <div className="starter-decision">
@@ -263,7 +263,7 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       {page==='provider' && <ProviderSetup close={close}/>}
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
-        <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.jpg'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}
+        <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.avif'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}
       {page === 'cloud' && <NotebookCard close={close} />}
       <div className="starter-alternatives">
         {page !== 'browser' && <Button tone="soft" onClick={() => enter('browser')}><WandSparkles size={16} />Use browser tools</Button>}

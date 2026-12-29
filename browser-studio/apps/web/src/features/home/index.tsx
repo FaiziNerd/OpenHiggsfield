@@ -52,7 +52,7 @@ function Featured() {
   }
   return <section className="launch-wrap" aria-label="Featured tools">
     <div ref={rail} className="launch">{LAUNCH.map(([name,href,file], index) => <a key={name} href={href} className="launch-card">
-      <video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src={'./reel/'+file+'.mp4'} poster={'./reel/'+file+'.jpg'} />
+      <video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src={'./reel/'+file+'.mp4'} poster={'./reel/'+file+'.avif'} />
       {index === 0 && <div className="launch-intro"><h1>Make pictures, videos and sound in your browser.</h1><p>Free and open source</p>
         <span>Try your first project <ArrowRight size={15}/></span></div>}
       <h2>{name}</h2>
@@ -97,7 +97,7 @@ export default function Home({ query }: PageProps) {
         <div className="row wrap"><LinkButton href="#/rates">Compare rates</LinkButton><a className="btn btn-white" href={REPO} target="_blank" rel="noreferrer">View on GitHub</a></div>
       </section>
       <DiscoverTools/>
-      <Rail title="OpenHiggsfield MCP" href="#/mcp"><a className="model-feature" href="#/mcp"><video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src="./reel/ember-tide.mp4" poster="./reel/ember-tide.jpg"/><div><h3>Connect your AI assistant</h3><p className="dim">Explore available models and create directly from your chat.</p><span className="btn btn-soft">Set up MCP</span></div></a></Rail>
+      <Rail title="OpenHiggsfield MCP" href="#/mcp"><a className="model-feature" href="#/mcp"><video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src="./reel/ember-tide.mp4" poster="./reel/ember-tide.avif"/><div><h3>Connect your AI assistant</h3><p className="dim">Explore available models and create directly from your chat.</p><span className="btn btn-soft">Set up MCP</span></div></a></Rail>
       {mine.length > 0 && <Rail title="Your latest" href="#/library"><Results list={mine} /></Rail>}
       <Rail title="What will you make?" about="Each studio asks a few questions and hands you a finished shot list." href="#/studios"><div className="grid grid-5 keep-2">{STUDIOS.slice(0, 5).map((s) => <Card key={s.id} href={`#/studios/${s.id}`} name={s.name} about={s.card} art={STUDIO_ART[s.id]!} action="Open" />)}</div></Rail>
       <section className="section banners">{[{ t: ['Move the camera', 'after the photo'], a: 'Works in this browser. Your picture never leaves it.', h: '#/motion', p: 'world-peaks' }, { t: ['Keep one face', 'through the film'], a: 'Save a person, place or thing once and call it with @.', h: '#/character', p: 'character-sheet' }].map((b) => <a key={b.h} href={b.h} className="banner"><Art name={b.a} photo={b.p} /><div><h2 className="display">{b.t[0]}<br />{b.t[1]}</h2><p>{b.a}</p></div></a>)}</section>

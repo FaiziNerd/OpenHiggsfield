@@ -46,9 +46,9 @@ await checkBrowser(async context=>{
   await page.getByText('Review the script, then plan scenes.').waitFor();
   await button('Plan scenes').click();
   await number(page,'Start (s)',.125);
-  await picker('Choose scene picture','apps/web/public/reel/after-hours.jpg');
+  await picker('Choose scene picture','apps/web/public/reel/after-hours.avif');
   await button('Scene 2').click();
-  await picker('Choose scene picture','apps/web/public/reel/amber-dunes.jpg');
+  await picker('Choose scene picture','apps/web/public/reel/amber-dunes.avif');
   await page.getByLabel('Caption style').selectOption('yellow');
   await button('Review episode').click();
   await page.getByText('Saved in this browser',{exact:true}).waitFor();

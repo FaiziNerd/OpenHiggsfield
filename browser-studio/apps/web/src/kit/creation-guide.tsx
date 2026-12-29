@@ -9,7 +9,7 @@ import './creation-guide.css';
 
 type Guide = {video:boolean; draft:Draft; expand:()=>void};
 function Art({id}:{id:string}) {
-  return <img src={'./reel/'+id+'.jpg'} alt="" loading="lazy"/>;
+  return <img src={'./reel/'+id+'.avif'} alt="" loading="lazy"/>;
 }
 const steps = [
   ['Describe a subject','Begin with a clear silhouette, one action and a place.','after-hours','A mint green coupe under the lights of a seaside petrol station, its driver asleep on the bonnet'],

@@ -44,7 +44,7 @@ export function CreationMenu({ kind, menu }: { kind: string; menu: Menu }) {
   return <div className={'mega creation-menu mega-' + kind}>
     <div className="mega-cards">
       {menu.cards.map(card => <a key={card.href} href={card.href} className="mega-card" title={card.about}>
-        <img className="art" src={'./reel/' + covers[card.href] + '.jpg'} alt="" />
+        <img className="art" src={'./reel/' + covers[card.href] + '.avif'} alt="" />
         <strong>{card.name}</strong>
       </a>)}
     </div>

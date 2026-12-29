@@ -9,7 +9,7 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   });
   const prompt=page.getByRole('textbox',{name:'Prompt',exact:true});
   const model=page.locator('main button[aria-label^="Model:"]');
-  const upload=async()=>page.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/studio-arc.jpg'));
+  const upload=async()=>page.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/studio-arc.avif'));
   for(const kind of ['image','video']) {
     const video=kind==='video';
     const load=async path=>{

@@ -1,3 +1,4 @@
+import { examplePicture } from './example-picture.ts';
 import type { MediaKind } from '@openhiggsfield/contracts';
 import { asset, creations, elements } from '@openhiggsfield/studio-core';
 import { Dialog, Empty, Segments, toast } from '@openhiggsfield/ui';
@@ -12,9 +13,7 @@ const SAMPLES = [
   ['Rally car', 'world-car'], ['Reading nook on a train', 'interior'], ['Gate in the snow', 'violet-gate'], ['Stag and chandelier', 'world-forest'],
 ] as const;
 async function sample(name: string, file: string) {
-  const response = await fetch(`./reel/${file}.jpg`);
-  if (!response.ok) throw new Error('This example could not load. Try another one.');
-  return toMedia(await response.blob(), `${name}.jpg`);
+  return toMedia(await examplePicture(`./reel/${file}.avif`), `${name}.jpg`);
 }
 function Tile({ assetId, kind, name, onPick }: { assetId: string; kind: MediaKind; name: string; onPick: (m: Media) => void }) { const url = useAsset(assetId); return <button type="button" className="pick-tile" aria-label={`Use ${name}`} onClick={async () => { const blob = await asset(assetId); if (blob) onPick(toMedia(blob, name, assetId)); else toast('That file is gone from this browser.', { bad: true }); }}>{url && (kind === 'image' ? <img src={url} alt="" /> : kind === 'video' ? <video src={url} muted preload="metadata" /> : <AudioLines />)}</button>; }
 
@@ -30,7 +29,7 @@ export function MediaDialog({ open, onClose, accept, onPick, title, many }: { op
         <input ref={file} type="file" hidden accept={ACCEPT[accept]} multiple={many} onChange={(e) => { take(e.target.files ?? []); e.target.value = ''; }} />
         {tab === 'library' && (mine.length ? <div className="pick-grid">{mine.map((c) => <Tile key={c.id} assetId={c.assetId!} kind={c.kind} name={c.prompt.slice(0, 40) || c.modelName} onPick={(m) => give([m])} />)}</div> : <Empty title="Nothing here yet">What you make shows up here.</Empty>)}
         {tab === 'elements' && (people.some((e) => e.imageIds.length) ? <div className="pick-grid">{people.flatMap((e) => e.imageIds.map((id) => <Tile key={id} assetId={id} kind="image" name={e.name} onPick={(m) => give([m])} />))}</div> : <Empty title="No elements yet" action={<a className="btn btn-soft" href="#/character" onClick={onClose}>Create one</a>}>Save a person, place or thing once and use it everywhere.</Empty>)}
-        {tab === 'examples' && <><p className="dim small">Pictures made with ImagineArt, for trying a tool without your own.</p><div className="pick-grid">{SAMPLES.map(([name, file]) => <button key={name} type="button" className="pick-tile" aria-label={name} disabled={Boolean(busy)} onClick={async () => { setBusy(name); try { give([await sample(name, file)]); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(''); } }}><img src={`./reel/${file}.jpg`} alt="" loading="lazy" /></button>)}</div></>}
+        {tab === 'examples' && <><p className="dim small">Pictures made with ImagineArt, for trying a tool without your own.</p><div className="pick-grid">{SAMPLES.map(([name, file]) => <button key={name} type="button" className="pick-tile" aria-label={name} disabled={Boolean(busy)} onClick={async () => { setBusy(name); try { give([await sample(name, file)]); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(''); } }}><img src={`./reel/${file}.avif`} alt="" loading="lazy" /></button>)}</div></>}
       </div>
     </Dialog>
   );

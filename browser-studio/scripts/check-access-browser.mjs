@@ -53,7 +53,7 @@ async function setup({page,button,link,goto,route,shot,facts}) {
   await link('Import result').click();
   await route('#/assets?import=colab');
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/Choose your Colab result/}).click()]);
-  await chooser.setFiles(join(root,'apps/web/public/reel/amber-dunes.jpg'));
+  await chooser.setFiles(join(root,'apps/web/public/reel/amber-dunes.avif'));
   await button('Open amber-dunes.jpg').waitFor();
   await page.reload();
   await button('Open amber-dunes.jpg').waitFor();
