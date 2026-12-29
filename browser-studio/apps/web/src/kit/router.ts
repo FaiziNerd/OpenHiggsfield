@@ -5,6 +5,7 @@ export interface Route { full: string; path: string[]; query: URLSearchParams }
 const destinations = new Map([
   ['ai/video/reframe','reframe'], ['ai/image','image/create'], ['ai/video','video/create'], ['assets','library'], ['gallery/all','library'], ['start/imagine','image/create'], ['editing-room','editor'],
   ['ai-image','image'], ['ai-video','video'], ['ai-influencer','influencer'], ['mobile/audio','audio'], ['ai-podcast-generator','audio/dialogue'],
+  ['epidemic-sfx-intro','audio/sound'], ['ai-video-translator','audio/translate'],
   ['ai/image/edit','image-editing'], ['ai-influencer-studio','influencer/studio'], ['ai/video/edit','video/edit'],
   ['ai/video/recreate','video/recreate'], ['supercomputer','agent'], ['academy','learn'], ['community/contests','contests'],
   ['anime-studio','studios/anime'], ['shorts-studio','studios/shorts'], ['faceless-studio','studios/faceless'], ['generate','cinema'], ['marketing-studio','studios/marketing'],

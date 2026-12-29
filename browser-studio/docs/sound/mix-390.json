@@ -1,0 +1,21 @@
+{
+  "duration": 4.02,
+  "audioDuration": 4.0135,
+  "width": 640,
+  "height": 360,
+  "voiceCorrelation": 0.9961741589996809,
+  "voiceGain": 1.004374573769833,
+  "bed": 0.006033694309834842,
+  "early": 7.032001851580983e-9,
+  "fadeIn": 0.020932854330995027,
+  "full": 0.049834578969834516,
+  "skipped": 0.000001633852588755685,
+  "duringSpeech": 0.014461683006451984,
+  "afterSpeech": 0.049182685417727114,
+  "fadeOut": 0.020682362094330015,
+  "late": 1.3235856430029273e-8,
+  "frames": 96,
+  "trackDuration": 4,
+  "saved": 2,
+  "sha256": "4fa16f76c2427eb02d17d1ec55d1450051c14cbadc8ff1bffb263a62887d635b"
+}

@@ -10,6 +10,7 @@ it('reads all source presentation timestamps from the original preview loop', ()
   const cadence = readCadence(data);
   expect(cadence?.audio).toBe(false);
   expect(cadence?.times).toHaveLength(96);
+  expect(cadence?.duration).toBeCloseTo(4);
   expect(cadence?.times[1]).toBeCloseTo(1 / 24);
   expect(readCadence(data.slice(0,4))).toBeUndefined();
 });

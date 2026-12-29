@@ -46,7 +46,11 @@ export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_0
   if (!config || (sound && !audio)) return inRealTime({ canvas, seconds, fps, draw, ...(sound ? { sound } : {}), ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) });
   const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
   const target = new ArrayBufferTarget();
-  const muxer = new Muxer({ target, fastStart: 'in-memory', video: { codec: hdr ? 'vp9' : 'avc', width: canvas.width, height: canvas.height, frameRate: fps }, ...(sound && audio ? { audio: { codec: audio.name, sampleRate: sound.sampleRate, numberOfChannels: sound.numberOfChannels } } : {}) });
+  // mp4-muxer accepts an integer timescale here. For fractional rates leave
+  // its finer default timescale in place and use the actual frame timestamps.
+  const muxer = new Muxer({ target, fastStart: 'in-memory',
+    video: { codec: hdr ? 'vp9' : 'avc', width: canvas.width, height: canvas.height, ...(Number.isInteger(fps) ? { frameRate: fps } : {}) },
+    ...(sound && audio ? { audio: { codec: audio.name, sampleRate: sound.sampleRate, numberOfChannels: sound.numberOfChannels } } : {}) });
   let failed: unknown;
   const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failed = e; } }); encoder.configure(config);
   // Asked for only after the first drawing: asking earlier would turn a plain 2D canvas into a WebGL one.

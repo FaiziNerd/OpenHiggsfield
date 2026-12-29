@@ -1,2 +1,14 @@
 .audio-hero { display: grid; justify-items: center; gap: 14px; text-align: center; padding-top: 8vh; } .audio-hero p { max-width: 480px; min-height: 40px; } .bars { display: flex; align-items: center; gap: 4px; height: 170px; width: min(620px, 100%); } .bars i { flex: 1; height: var(--h); border-radius: 9px; background: linear-gradient(var(--lime), #4a6400); animation: beat 1.5s var(--d) ease-in-out infinite alternate; } @keyframes beat { to { height: 14%; } } .audio-kinds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: min(760px, 100%); margin-top: 20px; } .audio-kinds a { display: grid; justify-items: center; gap: 8px; padding: 18px 8px; font-weight: 500; font-size: 13px; } .audio-kinds a:hover { background: var(--raised-2); } .audio-kinds svg { color: var(--lime); } @media (max-width: 820px) { .audio-kinds { grid-template-columns: repeat(2, 1fr); } }
 .audio-panel .tabs { gap: 10px; justify-content: space-between; font-size: 12px; flex-shrink: 0; }
+.audio-panel .mix-form fieldset{min-width:0;border:0;padding:0;margin:0}
+.mix-form .slot{min-width:0;flex:1}
+.mix-form .slot-full{height:84px;flex:none}
+.mix-time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mix-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mix-files .slot-media .row{max-width:100%;padding-inline:8px}
+.mix-files .slot-ask{padding-inline:4px}
+.mix-form :is(.input,.field){min-width:0;width:100%}
+.mix-form .input{font-size:13px;padding-inline:8px}
+@media(max-width:760px){
+  .mix-form .btn{scroll-margin-bottom:calc(72px + env(safe-area-inset-bottom))}
+}

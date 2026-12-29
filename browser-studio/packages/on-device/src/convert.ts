@@ -1,6 +1,7 @@
 import { createFile, MP4BoxBuffer } from 'mp4box';
 import { movement } from './interpolate.ts';
 import { writeMovie } from './movie.ts';
+import { mixAudio, type MixSettings } from './sound-mix.ts';
 
 export type Mode = '30' | '48' | '60' | 'hdr' | 'dub';
 
@@ -36,7 +37,8 @@ export function readCadence(data: ArrayBuffer) {
     if (!samples.length || !track.timescale) return;
     const times = samples.map(s => s.cts / track.timescale).sort((a,b) => a - b);
     const first = times[0]!;
-    return { times: times.map(t => t - first), audio: info.audioTracks.length > 0 };
+    const duration = samples.reduce((end,s) => Math.max(end, (s.cts + s.duration) / track.timescale), first) - first;
+    return { times: times.map(t => t - first), duration, audio: info.audioTracks.length > 0 };
   } catch { return; }
 }
 
@@ -49,7 +51,7 @@ async function soundtrack(data: ArrayBuffer, required: boolean) {
   }
 }
 
-export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, status: (s: string) => void, voice?: Blob) {
+export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, status: (s: string) => void, voice?: Blob, mix?: MixSettings) {
   signal.throwIfAborted();
   if (mode === 'dub' && !voice) throw Error('Choose a replacement recording.');
   const video = document.createElement('video');
@@ -62,12 +64,21 @@ export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, statu
     const ready = mediaEvent(video, 'loadeddata', signal);
     video.src = url;
     await ready;
-    const seconds = video.duration;
-    if (!Number.isFinite(seconds) || seconds <= 0) throw Error('Choose a video with a known duration.');
+    if (!Number.isFinite(video.duration) || video.duration <= 0) throw Error('Choose a video with a known duration.');
     const bytes = await clip.arrayBuffer();
     const source = readCadence(bytes);
-    const sound = mode === 'dub' ? await soundtrack(await voice!.arrayBuffer(), true) :
-      source?.audio === false ? null : await soundtrack(bytes, source?.audio === true);
+    // Encoders pad the last audio packet. Do not let that padding change the
+    // video cadence or accumulate a delay on every subsequent export.
+    const seconds = source?.duration && Math.abs(source.duration-video.duration)<.1 ? source.duration : video.duration;
+    const original = async () => source?.audio === false ? null : soundtrack(bytes, source?.audio === true);
+    let sound: AudioBuffer | null;
+    if (mode === 'dub') {
+      sound = await soundtrack(await voice!.arrayBuffer(), true);
+      if (mix && sound) {
+        status('Mixing both tracks');
+        sound = await mixAudio(mix.original ? await original() : null, sound, seconds, mix);
+      }
+    } else sound = await original();
     signal.throwIfAborted();
     const width = video.videoWidth & ~1;
     const height = video.videoHeight & ~1;

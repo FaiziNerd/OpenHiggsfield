@@ -85,6 +85,8 @@ The [Moments tools](browser-studio/docs/studio-tools.md#edit-a-moment) use [glfx
 
 Open **Video → Edit** for [local frame interpolation and 10-bit HDR](browser-studio/docs/studio-tools.md#relay-and-verification). **Audio → Translate → My recording** replaces a soundtrack locally. These tools work best with short MP4 files in Chrome. See the [tested exports](browser-studio/docs/exports/exports.json) and [media and dependency review](browser-studio/docs/asset-review.md).
 
+Open **Audio → Sounds → Mix with video** to add effects or a voiceover. Choose a clip and a recording from your device or Library. Set the cue time, trim the recording, fade both ends and choose which track gets quieter when the other plays. **Mix audio locally** saves a new video. [See the controls and export checks](browser-studio/docs/sound/review.md).
+
 ## Run a workflow
 
 Open **Canvas → Local voiceover**. Replace the example with a short English sentence, choose a voice, then select **Run all**. Kokoro reads the script in this browser. The final step adjusts the peak to −3 dB and fades both ends. Use **Download WAV** or reopen either result in Library.
