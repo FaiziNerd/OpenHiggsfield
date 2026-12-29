@@ -2,7 +2,8 @@ import { Button, Field, Segments, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { go } from '../../../kit/router.ts';
 import { exportTimeline } from '../../../kit/edit-renderer/transport.ts';
-import { begin, episode, loadSeries, move, parseScript, part, replaceScene, saveSeries, selected, status,
+import { newerDraft } from '../../../kit/shared-draft.ts';
+import { addTake, begin, episode, move, parseScript, part, replaceScene, selected, seriesDraft, status,
   type Episode, type Part, type Series } from './script.ts';
 import { Cast, Fields, Preview, Settings } from './details.tsx';
 import { renderScene, timeline } from './render.ts';
@@ -12,33 +13,36 @@ type Tab = 'scene' | 'cast' | 'script' | 'style';
 export default function SeriesStudio({vertical}:{vertical:boolean}) {
   const key = vertical ? 'drama':'anime';
   const [show,set] = useState(()=>begin(vertical));
+  const [shared] = useState(()=>seriesDraft(key));
   const [open,ready] = useState(false);
   const [warning,warn] = useState('');
   const [draft,write] = useState('');
   const [panel,tab] = useState<Tab>('scene');
-  const [e,pick] = useState(0);
-  const [i,select] = useState(0);
+  const [episodeAt,pick] = useState(0);
+  const [sceneAt,select] = useState(0);
   const [problem,explain] = useState('');
   const [progress,report] = useState<{label:string;fraction:number}>();
   const job = useRef<AbortController>(undefined);
-  const ep = show.episodes[e]!;
-  const scene = ep.scenes[i]!;
+  // Another tab can remove the episode or scene that is selected here.
+  const e = Math.min(episodeAt,show.episodes.length-1), ep = show.episodes[e]!;
+  const i = Math.min(sceneAt,ep.scenes.length-1), scene = ep.scenes[i]!;
   const checked = ep.scenes.filter(s=>status(show,s)==='Ready').length;
   const busy = !!progress;
   useEffect(()=>{
     let here = true;
-    void loadSeries(key).then(saved=>{
+    const stop = shared.follow(set);
+    void shared.load().then(saved=>{
       if (!here) return;
       if(saved) set(saved);
       write(saved?.script ?? show.script);
     }).catch(()=>{ if(here) warn('The saved series could not be opened. Reload before editing.'); })
       .finally(()=>{if(here)ready(true);});
-    return ()=>{ here=false; job.current?.abort(); };
-  },[key]);
+    return ()=>{ here=false; stop(); job.current?.abort(); };
+  },[shared]);
   useEffect(()=>{
     if (!open || warning) return;
-    void saveSeries(key,show).catch(()=>warn('The series could not be saved. Free space before closing this page.'));
-  },[key,open,show,warning]);
+    void shared.save(show).then(saved=>{ if(!saved) toast(newerDraft,{bad:true}); }).catch(()=>warn('The series could not be saved. Free space before closing this page.'));
+  },[shared,open,show,warning]);
   function patch(data:Partial<Series>) { set({ ...show,...data }); }
   function change(data:Partial<Episode>) { patch({ episodes:show.episodes.with(e,{...ep,...data}) }); }
   function edit(data:Partial<Part>) { set(replaceScene(show,ep,scene,data)); }
@@ -70,12 +74,13 @@ export default function SeriesStudio({vertical}:{vertical:boolean}) {
         progress(0);
         try {
           const take = await renderScene(show,row,control.signal,progress);
-          working = replaceScene(working,ep,row,{takes:[...row.takes,take],chosen:take.id,error:undefined});
+          const done = (now:Series)=>addTake(now,ep,row,take);
+          working = done(working); set(done);
         } catch (err) {
           if(control.signal.aborted) break;
-          working = replaceScene(working,ep,row,{error:(err as Error).message});
+          const failed = (now:Series)=>replaceScene(now,ep,row,{error:(err as Error).message});
+          working = failed(working); set(failed);
         }
-        set(working);
         if (control.signal.aborted) break;
       }
       const failed = working.episodes[e]!.scenes.findIndex(s=>s.error);
