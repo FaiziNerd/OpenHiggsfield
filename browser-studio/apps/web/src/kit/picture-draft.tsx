@@ -1,6 +1,8 @@
 import { del, get, set } from 'idb-keyval';
 import { Button, toast } from '@openhiggsfield/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { keepFocus } from './focus.ts';
+import { label } from './language.ts';
 import { toMedia, type Media } from './media.ts';
 
 export interface Steps<T> { past: T[]; current: T; future: T[] }
@@ -32,6 +34,7 @@ export function PictureDraft<T>({ name, file, state, restore }: {
   const key = 'openhiggsfield.picture.' + name + '.1';
   const [exists, remember] = useState(false);
   const [busy, wait] = useState(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let active = true;
     void get(key).then(result => { if (active) remember(!!result); }).catch(() => {
@@ -40,6 +43,7 @@ export function PictureDraft<T>({ name, file, state, restore }: {
     return () => { active = false; };
   }, [key]);
   async function act(what: 'save' | 'open' | 'remove') {
+    const from = document.activeElement;
     wait(true);
     try {
       if (what === 'save' && file) {
@@ -56,13 +60,13 @@ export function PictureDraft<T>({ name, file, state, restore }: {
       }
     } catch {
       toast(what === 'save' ? 'The draft could not be saved. Free some browser storage and retry.' : 'The saved draft is unavailable. Choose a file to continue.', {bad:true});
-    } finally { wait(false); }
+    } finally { wait(false); keepFocus(() => from?.isConnected ? from : saveButton.current); }
   }
   return <>
-    {file && state && <Button size="small" disabled={busy} onClick={() => void act('save')}>{exists ? 'Update draft' : 'Save draft'}</Button>}
+    {file && state && <Button ref={saveButton} size="small" disabled={busy} onClick={() => void act('save')}>{exists ? 'Update draft' : 'Save draft'}</Button>}
     {exists && <>
       <Button size="small" disabled={busy} onClick={() => void act('open')}>Reopen draft</Button>
-      <Button size="small" tone="plain" disabled={busy} onClick={() => { if (confirm('Delete the saved draft from this browser?')) void act('remove'); }}>Delete draft</Button>
+      <Button size="small" tone="plain" disabled={busy} onClick={() => { if (confirm(label('Delete the saved draft from this browser?'))) void act('remove'); }}>Delete draft</Button>
     </>}
   </>;
 }

@@ -97,6 +97,137 @@ const labels = {
   'Convert locally': ['Convertir localmente', 'تحويل محلي'], Cancel: ['Cancelar', 'إلغاء'], Save: ['Guardar', 'حفظ'],
   Open: ['Abrir', 'فتح'], Close: ['Cerrar', 'إغلاق'], Delete: ['Eliminar', 'حذف'], Export: ['Exportar', 'تصدير'],
   'Check my computer': ['Verificar mi equipo', 'فحص جهازي'], 'Create on your own GPU': ['Crea con tu GPU', 'أنشئ باستخدام معالج الرسوميات لديك'],
+  // Reframe, its subject tracking and the file picker.
+  'Reframe':['Reencuadrar','إعادة التأطير'],
+  'Change the shape of a photo or clip by cropping it or extending the scene.':['Cambia el formato de una foto o un clip recortándolo o ampliando la escena.','غيّر شكل صورة أو مقطع بالاقتصاص أو بتوسيع المشهد.'],
+  'Choose video':['Elegir vídeo','اختيار فيديو'],
+  'Choose image':['Elegir imagen','اختيار صورة'],
+  'Try an example':['Probar un ejemplo','تجربة مثال'],
+  'Output shape':['Formato de salida','شكل الإخراج'],
+  'Shape':['Forma','الشكل'],
+  'Crop and zoom':['Recorte y zoom','الاقتصاص والتكبير'],
+  'Reset':['Restablecer','إعادة الضبط'],
+  'Framing':['Encuadre','التأطير'],
+  'Fill':['Rellenar','ملء'],
+  'Fit':['Ajustar','ملاءمة'],
+  'Blur':['Desenfocar','تمويه'],
+  'Zoom':['Zoom','التكبير'],
+  'Horizontal position':['Posición horizontal','الموضع الأفقي'],
+  'Vertical position':['Posición vertical','الموضع العمودي'],
+  'Following a subject. Adjust its position within the crop. Zoom in for more room.':['Siguiendo un sujeto. Ajusta su posición dentro del recorte. Acerca el zoom para tener más margen.','يجري تتبّع عنصر. اضبط موضعه داخل الإطار. كبّر الصورة لمساحة أكبر.'],
+  'Choose Fill to resume following the subject.':['Elige Rellenar para volver a seguir al sujeto.','اختر «ملء» لاستئناف تتبّع العنصر.'],
+  'Position shifts the crop or the borders. Zoom in to adjust both axes.':['La posición desplaza el recorte o los bordes. Acerca el zoom para ajustar ambos ejes.','يحرّك الموضع الاقتصاص أو الحواف. كبّر الصورة لضبط المحورين.'],
+  'Automatic fit. Choose Fill to crop, Fit for black borders or Blur to soften the edges.':['Ajuste automático. Elige Rellenar para recortar, Ajustar para bordes negros o Desenfocar para suavizar los bordes.','ملاءمة تلقائية. اختر «ملء» للاقتصاص أو «ملاءمة» لحواف سوداء أو «تمويه» لتنعيم الحواف.'],
+  'Undo':['Deshacer','تراجع'],
+  'Redo':['Rehacer','إعادة'],
+  'Save draft':['Guardar borrador','حفظ المسودة'],
+  'Update draft':['Actualizar borrador','تحديث المسودة'],
+  'Reopen draft':['Reabrir borrador','إعادة فتح المسودة'],
+  'Delete draft':['Eliminar borrador','حذف المسودة'],
+  'Delete the saved draft from this browser?':['¿Eliminar de este navegador el borrador guardado?','هل تريد حذف المسودة المحفوظة من هذا المتصفح؟'],
+  'Draft saved in this browser.':['Borrador guardado en este navegador.','حُفظت المسودة في هذا المتصفح.'],
+  'The draft could not be saved. Free some browser storage and retry.':['No se pudo guardar el borrador. Libera espacio en el navegador e inténtalo de nuevo.','تعذّر حفظ المسودة. وفّر مساحة في تخزين المتصفح ثم أعد المحاولة.'],
+  'The saved draft is unavailable. Choose a file to continue.':['El borrador guardado no está disponible. Elige un archivo para continuar.','المسودة المحفوظة غير متاحة. اختر ملفًا للمتابعة.'],
+  'Could not read saved drafts. Allow browser storage and reload.':['No se pudieron leer los borradores. Permite el almacenamiento del navegador y recarga la página.','تعذّرت قراءة المسودات. اسمح بتخزين المتصفح ثم أعد تحميل الصفحة.'],
+  'Extend the edges':['Ampliar los bordes','توسيع الحواف'],
+  'Edge fill':['Relleno de bordes','تعبئة الحواف'],
+  'Texture':['Textura','النسيج'],
+  'My model':['Mi modelo','نموذجي'],
+  'My key':['Mi clave','مفتاحي'],
+  'Build the missing edges from nearby detail on this device.':['Crea los bordes que faltan en este dispositivo a partir del detalle cercano.','أنشئ الحواف الناقصة على هذا الجهاز من التفاصيل المجاورة.'],
+  'Each shot gets a fixed background, best for a still camera. Use an MP4 up to 60 seconds.':['Cada plano recibe un fondo fijo, ideal para una cámara quieta. Usa un MP4 de hasta 60 segundos.','تحصل كل لقطة على خلفية ثابتة، وهذا أنسب لكاميرا ثابتة. استخدم ملف MP4 لا يتجاوز 60 ثانية.'],
+  'Wan VACE generates moving borders on your connected computer. Choose a quarter-second to five-second MP4.':['Wan VACE genera bordes en movimiento en tu equipo conectado. Elige un MP4 de entre un cuarto de segundo y cinco segundos.','ينشئ Wan VACE حوافّ متحركة على جهازك المتصل. اختر ملف MP4 مدته بين ربع ثانية وخمس ثوانٍ.'],
+  'Use Z-Image Turbo on this computer or Qwen Image Edit on your connected server.':['Usa Z-Image Turbo en este equipo o Qwen Image Edit en tu servidor conectado.','استخدم Z-Image Turbo على هذا الجهاز أو Qwen Image Edit على خادمك المتصل.'],
+  'LTX Reframe on fal uses a centered Fit at 100% zoom. Use a square, 4:5, 16:9 or 9:16 MP4 up to 60 seconds.':['LTX Reframe en fal usa Ajustar centrado con zoom al 100 %. Usa un MP4 cuadrado, 4:5, 16:9 o 9:16 de hasta 60 segundos.','يستخدم LTX Reframe على fal وضع «ملاءمة» في المنتصف بتكبير 100%. استخدم ملف MP4 مربعًا أو 4:5 أو 16:9 أو 9:16 لا يتجاوز 60 ثانية.'],
+  'Qwen Image Edit Plus on fal receives your picture and a border mask.':['Qwen Image Edit Plus en fal recibe tu imagen y una máscara de los bordes.','يتلقى Qwen Image Edit Plus على fal صورتك وقناعًا للحواف.'],
+  'Review the upload first. Your account may be charged.':['Revisa antes lo que se va a subir. Es posible que se cobre a tu cuenta.','راجع ما سيُرفع أولًا. قد تُفرض رسوم على حسابك.'],
+  'What to add':['Qué añadir','ما تريد إضافته'],
+  'Continue the trees under a pink sky':['Continúa los árboles bajo un cielo rosado','أكمل الأشجار تحت سماء وردية'],
+  'Set up edge fill':['Configurar el relleno de bordes','إعداد تعبئة الحواف'],
+  'Generate edges':['Generar bordes','توليد الحواف'],
+  'Download extended':['Descargar ampliado en','تنزيل النسخة الموسّعة بصيغة'],
+  'Back to original':['Volver al original','العودة إلى الأصل'],
+  'Save PNG':['Guardar PNG','حفظ PNG'],
+  'Open in Editing Room':['Abrir en la Sala de edición','فتح في غرفة التحرير'],
+  'PNG uses a 1920 px long edge.':['El PNG tiene 1920 px en el lado largo.','يبلغ الضلع الأطول في PNG ‏1920 بكسل.'],
+  'Editing Room creates a new timeline. Trim, add captions and export there.':['La Sala de edición crea una línea de tiempo nueva. Recorta, añade subtítulos y exporta desde allí.','تنشئ غرفة التحرير خطًا زمنيًا جديدًا. قصّ المقطع وأضف الترجمة وصدّره من هناك.'],
+  'Preview':['Vista previa','معاينة'],
+  'Reframed preview':['Vista previa reencuadrada','معاينة بعد إعادة التأطير'],
+  'Extended clip':['Clip ampliado','المقطع الموسّع'],
+  'Extended picture':['Imagen ampliada','الصورة الموسّعة'],
+  'Choose a video or image to start':['Elige un vídeo o una imagen para empezar','اختر فيديو أو صورة للبدء'],
+  'Play':['Reproducir','تشغيل'],
+  'Pause':['Pausar','إيقاف مؤقت'],
+  'Reading the source':['Leyendo el original','جارٍ قراءة الملف الأصلي'],
+  'Saving to Library':['Guardando en la Biblioteca','جارٍ الحفظ في المكتبة'],
+  'Finding scene changes':['Buscando cambios de escena','جارٍ البحث عن تغيّرات المشهد'],
+  'Preparing frame':['Preparando fotograma','جارٍ تجهيز الإطار'],
+  'Saving frame':['Guardando fotograma','جارٍ حفظ الإطار'],
+  'Saved to Library.':['Guardado en la Biblioteca.','تم الحفظ في المكتبة.'],
+  'Picture saved to Library.':['Imagen guardada en la Biblioteca.','حُفظت الصورة في المكتبة.'],
+  'Browser storage is full. Download your result to keep it.':['El almacenamiento del navegador está lleno. Descarga el resultado para conservarlo.','تخزين المتصفح ممتلئ. نزّل النتيجة للاحتفاظ بها.'],
+  'Keep the downloaded picture. Browser storage could not save a Library copy.':['Conserva la imagen descargada. El navegador no pudo guardar una copia en la Biblioteca.','احتفظ بالصورة التي نزّلتها. تعذّر حفظ نسخة في المكتبة.'],
+  'The example could not load. Choose a picture.':['No se pudo cargar el ejemplo. Elige una imagen.','تعذّر تحميل المثال. اختر صورة.'],
+  'This browser cannot open that file.':['Este navegador no puede abrir ese archivo.','لا يستطيع هذا المتصفح فتح هذا الملف.'],
+  'Select a video or still from Library.':['Selecciona un vídeo o una imagen de la Biblioteca.','اختر فيديو أو صورة من المكتبة.'],
+  'Connect your fal key. Your file is sent only after review.':['Conecta tu clave de fal. El archivo solo se envía después de revisarlo.','اربط مفتاح fal. لا يُرسل ملفك إلا بعد المراجعة.'],
+  'Connect ComfyUI with Wan VACE 1.3B.':['Conecta ComfyUI con Wan VACE 1.3B.','اربط ComfyUI مع Wan VACE 1.3B.'],
+  'Set up Z-Image Turbo or connect ComfyUI with Qwen Image Edit.':['Configura Z-Image Turbo o conecta ComfyUI con Qwen Image Edit.','أعدّ Z-Image Turbo أو اربط ComfyUI مع Qwen Image Edit.'],
+  'Choose Fit to see where the new edges will go.':['Elige Ajustar para ver dónde irán los bordes nuevos.','اختر «ملاءمة» لترى مكان الحواف الجديدة.'],
+  'There is no empty space. Choose another shape or zoom out.':['No hay espacio vacío. Elige otro formato o aleja el zoom.','لا توجد مساحة فارغة. اختر شكلًا آخر أو صغّر الصورة.'],
+  'Your source would be too narrow. Choose a closer shape.':['El original quedaría demasiado estrecho. Elige un formato más parecido.','سيصبح الأصل ضيقًا جدًا. اختر شكلًا أقرب إليه.'],
+  'Trim your clip to between a quarter of a second and five seconds for this model.':['Recorta el clip a entre un cuarto de segundo y cinco segundos para este modelo.','قصّ المقطع لتكون مدته بين ربع ثانية وخمس ثوانٍ لهذا النموذج.'],
+  'Reset your framing and choose Fit for centered cloud expansion.':['Restablece el encuadre y elige Ajustar para ampliar desde el centro en la nube.','أعد ضبط التأطير واختر «ملاءمة» للتوسيع السحابي من المنتصف.'],
+  'Follow subject':['Seguir al sujeto','تتبّع العنصر'],
+  'Review tracking':['Revisar el seguimiento','مراجعة التتبّع'],
+  'Select a distinct detail on the first frame. Track it, then scrub through the source and select it again wherever the marker slips. Recheck scene changes before saving.':['Selecciona un detalle claro en el primer fotograma. Síguelo, recorre el original y vuelve a seleccionarlo donde se desvíe el marcador. Revisa los cambios de escena antes de guardar.','حدّد تفصيلًا واضحًا في الإطار الأول. تتبّعه ثم مرّر عبر الأصل وحدّده مجددًا حيث ينحرف المؤشر. راجع تغيّرات المشهد قبل الحفظ.'],
+  'Mark subject':['Marcar el sujeto','تحديد العنصر'],
+  'Use the arrow keys to adjust the marker':['Usa las teclas de flecha para ajustar el marcador','استخدم مفاتيح الأسهم لضبط المؤشر'],
+  'Source time':['Tiempo del original','وقت الأصل'],
+  'Start':['Inicio','البداية'],
+  'Correction':['Corrección','تصحيح'],
+  'Remove correction':['Quitar corrección','إزالة التصحيح'],
+  'Review cuts and uncertain matches':['Revisar cortes y coincidencias dudosas','مراجعة القطعات والمطابقات غير المؤكدة'],
+  'Jump to a frame':['Ir a un fotograma','الانتقال إلى إطار'],
+  'Check subject':['Comprobar el sujeto','تحقّق من العنصر'],
+  'Cut':['Corte','قطع'],
+  'Match uncertain. Select the subject here to correct it.':['Coincidencia dudosa. Selecciona aquí el sujeto para corregirla.','المطابقة غير مؤكدة. حدّد العنصر هنا لتصحيحها.'],
+  'Tracking progress':['Progreso del seguimiento','تقدّم التتبّع'],
+  'Remove tracking':['Quitar el seguimiento','إزالة التتبّع'],
+  'Stop tracking':['Detener el seguimiento','إيقاف التتبّع'],
+  'Apply tracking':['Aplicar el seguimiento','تطبيق التتبّع'],
+  'Track subject':['Seguir el movimiento','بدء التتبّع'],
+  'Tracking runs in this browser. Fill keeps the subject in the crop where the source allows it. Fit and Blur pause tracking.':['El seguimiento se hace en este navegador. Rellenar mantiene al sujeto dentro del recorte cuando el original lo permite. Ajustar y Desenfocar pausan el seguimiento.','يعمل التتبّع في هذا المتصفح. يُبقي «ملء» العنصر داخل الإطار حيث يسمح الأصل. يوقف «ملاءمة» و«تمويه» التتبّع مؤقتًا.'],
+  'Choose the source video again.':['Vuelve a elegir el vídeo original.','اختر الفيديو الأصلي مجددًا.'],
+  'Choose a clip with a known duration.':['Elige un clip con una duración conocida.','اختر مقطعًا مدته معروفة.'],
+  'This video could not be decoded. Choose another clip.':['No se pudo leer este vídeo. Elige otro clip.','تعذّرت قراءة هذا الفيديو. اختر مقطعًا آخر.'],
+  'Choose a subject at the start of the clip.':['Elige un sujeto al principio del clip.','اختر عنصرًا في بداية المقطع.'],
+  'Where from':['Origen','المصدر'],
+  'Upload':['Subir','رفع'],
+  'My library':['Mi biblioteca','مكتبتي'],
+  'Elements':['Elementos','العناصر'],
+  'Examples':['Ejemplos','أمثلة'],
+  'Drop a picture here, or click to choose':['Suelta una imagen aquí o haz clic para elegirla','أفلت صورة هنا أو انقر للاختيار'],
+  'Drop a clip here, or click to choose':['Suelta un clip aquí o haz clic para elegirlo','أفلت مقطعًا هنا أو انقر للاختيار'],
+  'Drop a recording here, or click to choose':['Suelta una grabación aquí o haz clic para elegirla','أفلت تسجيلًا هنا أو انقر للاختيار'],
+  'It stays in this browser until you generate with it. Up to 100 MB.':['Permanece en este navegador hasta que generes algo con él. Hasta 100 MB.','يبقى في هذا المتصفح حتى تستخدمه في التوليد. حتى 100 ميغابايت.'],
+  'Nothing here yet':['Aún no hay nada aquí','لا يوجد شيء هنا بعد'],
+  'What you make shows up here.':['Lo que crees aparecerá aquí.','سيظهر هنا ما تنشئه.'],
+  'No elements yet':['Aún no hay elementos','لا توجد عناصر بعد'],
+  'Create one':['Crear uno','إنشاء عنصر'],
+  'Save a person, place or thing once and use it everywhere.':['Guarda una persona, un lugar o un objeto una vez y úsalo donde quieras.','احفظ شخصًا أو مكانًا أو شيئًا مرة واحدة واستخدمه في كل مكان.'],
+  'Drawn by this app, for trying a tool without your own picture.':['Dibujadas por esta aplicación para probar una herramienta sin tu propia imagen.','رسمها هذا التطبيق لتجربة أداة دون صورة من عندك.'],
+  'That file is gone from this browser.':['Ese archivo ya no está en este navegador.','لم يعد هذا الملف موجودًا في هذا المتصفح.'],
+  'Dismiss':['Descartar','تجاهل'],
+  'Use':['Usar','استخدام'],
+  'Portrait of a singer':['Retrato de una cantante','صورة مغنية'],
+  'A bottle on wet stone':['Una botella sobre piedra mojada','زجاجة على حجر مبلل'],
+  'Dunes at sunset':['Dunas al atardecer','كثبان عند الغروب'],
+  'Rainy street at night':['Calle lluviosa de noche','شارع ممطر ليلًا'],
+  'Old car on a road':['Coche antiguo en una carretera','سيارة قديمة على طريق'],
+  'Room with a window':['Habitación con ventana','غرفة بنافذة'],
+  'Temple in the morning':['Templo por la mañana','معبد في الصباح'],
+  'Forest path':['Sendero en el bosque','ممر في الغابة'],
 } as Record<string, [string, string]>;
 export type Locale = 'en' | 'es' | 'ar';
 interface Translator { translate(text: string): Promise<string>; destroy(): void }
@@ -115,6 +246,17 @@ export function chooseLanguage(value: Locale) {
   engine.set(null);
   language.set(value);
   try { localStorage.setItem(key, value); } catch { /* Changes still apply to this session. */ }
+}
+/** The built-in label for text that never reaches the page, such as a browser confirmation. */
+export function label(text: string, locale = language.get()) {
+  return locale !== 'en' && Object.hasOwn(labels, text) ? labels[text]![locale === 'es' ? 0 : 1] : text;
+}
+/** Menu buttons are named "Shape: 9:16". Translate the known name and keep the value. */
+function accessibleName(source: string, locale: Locale) {
+  if (Object.hasOwn(labels, source)) return label(source, locale);
+  const end = source.indexOf(': ');
+  const name = source.slice(0, end);
+  return end > 0 && Object.hasOwn(labels, name) ? label(name, locale) + ': ' + label(source.slice(end + 2), locale) : source;
 }
 export async function translatePage() {
   const factory = (globalThis as typeof globalThis & { Translator?: Factory }).Translator;
@@ -138,27 +280,28 @@ export function useLanguage() {
     let active = true;
     const originals = new WeakMap<Text, { source: string; result: string }>();
     const cache = new Map<string, Promise<string>>();
-    const attributes = ['aria-label','placeholder','title'];
+    const attributes = ['aria-label','placeholder','title','alt'];
     const originalsByElement = new WeakMap<Element, Map<string,{source:string;result:string}>>();
     function updateAttributes(element:Element) {
       if(element.closest('[translate="no"],[contenteditable]'))return;
       const previous=originalsByElement.get(element)??new Map<string,{source:string;result:string}>();
       for(const key of attributes){
         const source=element.getAttribute(key);
-        if(!source||previous.get(key)?.result===source||!Object.hasOwn(labels,source))continue;
-        const result=labels[source]![locale==='es'?0:1];
+        if(!source||previous.get(key)?.result===source)continue;
+        const result=accessibleName(source,locale);
+        if(result===source)continue;
         previous.set(key,{source,result});
         originalsByElement.set(element,previous);
-        if(result!==source)element.setAttribute(key,result);
+        element.setAttribute(key,result);
       }
     }
     function controls(root:Node, visit:(element:Element)=>void){
       if(!(root instanceof Element))return;
       visit(root);
-      root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(visit);
+      root.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach(visit);
     }
     function apply(text: Text) {
-      if (!text.parentElement || text.parentElement.closest('script,style,code,pre,textarea,option,[translate="no"],[contenteditable]')) return;
+      if (!text.parentElement || text.parentElement.closest('script,style,code,pre,textarea,option:not([value]),[translate="no"],[contenteditable]')) return;
       const source = text.data;
       if (originals.get(text)?.result === source) return;
       const words = source.trim();
