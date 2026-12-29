@@ -1,0 +1,19 @@
+# Storyboard Generator
+
+[Open Storyboard Generator](https://imagine-art.github.io/OpenHiggsfield/#/storyboard-generator) · [All tools](README.md)
+
+Sketch a sequence in the browser before spending time generating images. For a first pass, choose **Manual**, enter these three lines and select **Create storyboard**.
+
+```text
+A paper boat floats toward a drain.
+A hand reaches down from the pavement.
+The boat sails across a bathtub.
+```
+
+- Use **Auto** for a paragraph. It groups sentences into up to eight shots and suggests framing and camera moves.
+- For each shot, set the timing and framing. **New sketch** draws a rough view of a built-in 3D scene using WebGL. Use **Set still** for your own artwork. **Previous still** swaps the last two versions.
+- To generate a picture, [connect Z-Image Turbo](../local-model.md) and choose **Z-Image draft**. You can add up to four cast references and pick one as a composition guide. Faces can vary between shots.
+
+**Export shot list** downloads a CSV. **Open in Cinema Studio** saves the shot list, cast and stills as a [film project](cinema.md). For a timed movie with sound, [make an animatic](animatic.md).
+
+**Rebuild storyboard** replaces shot edits, stills and individual recordings. Save a copy first.
