@@ -718,12 +718,13 @@ const attr = (tag: string, name: string) => new RegExp(`\\b${name}\\s*=\\s*["'](
 
 const decodeEntities = (s: string) =>
   s
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/\\u002F/gi, "/");
+    .replace(/\\u002F/gi, "/")
+    // Last, so an escaped entity stays the text it is.
+    .replace(/&amp;/g, "&");
 
 /** A page's own video (Open Graph, Twitter player stream, a <video> or <source> tag), title and picture. */
 export function pageMedia(html: string, base: string): { video: string | null; title: string | null; image: string | null } {
@@ -756,8 +757,9 @@ export function pageMedia(html: string, base: string): { video: string | null; t
   }
   // A player page (an embed) isn't the file itself.
   if (video && !VIDEO_FILE.test(new URL(video).pathname) && /\/(embed|player)\b/i.test(new URL(video).pathname)) video = null;
-  const title = meta("og:title", "twitter:title") ?? (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim() || null);
-  return { video, title: title ? decodeEntities(title).replace(/\s+/g, " ").slice(0, 200) : null, image: abs(meta("og:image:secure_url", "og:image", "twitter:image")) };
+  // meta() has decoded its own.
+  const title = meta("og:title", "twitter:title") ?? decodeEntities(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "").trim();
+  return { video, title: title ? title.replace(/\s+/g, " ").slice(0, 200) : null, image: abs(meta("og:image:secure_url", "og:image", "twitter:image")) };
 }
 
 // ---------------------------------------------------------------------------
