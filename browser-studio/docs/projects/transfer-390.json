@@ -1,0 +1,20 @@
+{
+  "originalTitles": [
+    "Road study",
+    "The last dune"
+  ],
+  "importedTitles": [
+    "Night crossing",
+    "Arrival"
+  ],
+  "unchangedMediaBytes": [
+    69174,
+    776803,
+    188444
+  ],
+  "invalidImportsRejected": 3,
+  "cancelledImports": 2,
+  "freshIdentifiers": 6,
+  "matchingTimeline": true,
+  "originalProfileUnchanged": true
+}

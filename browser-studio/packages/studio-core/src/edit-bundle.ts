@@ -1,5 +1,5 @@
 import { momentKinds, type Moment } from './moments.ts';
-import { writeEdit } from './database.ts';
+import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
 import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
@@ -63,7 +63,7 @@ function framing(v: unknown): Framing | undefined {
 }
 
 /** Parse and inspect without writing anything. Large media stay as slices until the user confirms. */
-export async function readEditBundle(file: Blob) {
+export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promise<void>) {
   if (file.size < 12 || await file.slice(0, 8).text() !== MAGIC) throw invalid();
   const size = new DataView(await file.slice(8, 12).arrayBuffer()).getUint32(0);
   let at = 12 + size;
@@ -139,6 +139,7 @@ export async function readEditBundle(file: Blob) {
     moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
   });
   if (used.size !== media.length) throw invalid();
+  if (inspect) for (const blob of media) await inspect(blob);
   return {
     name: timeline.name, aspect, files: media.length, clips: timeline.clips.length, sounds: timeline.sounds.length,
     captions: timeline.captions!.length, titles: timeline.titles.length,
@@ -147,7 +148,7 @@ export async function readEditBundle(file: Blob) {
       const bind = (clip: Clip) => ({ ...clip, assetId: assets[Number(clip.assetId)]!.id });
       const edit: Edit = { ...timeline, id: newId('edit'), name: 'Remix of ' + (timeline.name || 'Untitled edit'),
         updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind) };
-      await writeEdit(edit, assets);
+      await writeBundle('edits', edit, assets);
       edits.items.set(list => [edit, ...list]);
       return edit;
     }

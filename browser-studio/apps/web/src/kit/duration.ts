@@ -1,5 +1,15 @@
 import type { MediaKind } from '@openhiggsfield/contracts';
 
+/** Validate a shared file before the import writes a project or any of its media. */
+export async function inspectSharedMedia(file: Blob) {
+  if (file.type.startsWith('image/')) {
+    try { (await createImageBitmap(file)).close(); }
+    catch { throw Error('A picture in this project could not be decoded. Export the project again.'); }
+  } else {
+    await lengthOfMedia(file, file.type.startsWith('audio/') ? 'audio' : 'video');
+  }
+}
+
 /** Browser recordings can omit a finite length until the decoder seeks to the end. */
 export function lengthOfMedia(blob: Blob, kind: MediaKind): Promise<number> {
   return new Promise((resolve, reject) => {

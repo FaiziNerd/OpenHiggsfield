@@ -1,8 +1,9 @@
-import { edits, exportBundle, exportEditBundle, importBundle, projects, readEditBundle } from '@openhiggsfield/studio-core';
+import { edits, exportBundle, exportEditBundle, readBundle, projects, readEditBundle } from '@openhiggsfield/studio-core';
 import { Button, LinkButton, toast } from '@openhiggsfield/ui';
 import { Copy, Download, Link2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useLive } from '../../kit/live.ts';
+import { inspectSharedMedia } from '../../kit/duration.ts';
 import { save } from '../../kit/media.ts';
 import { go } from '../../kit/router.ts';
 import { readRemix, remixLink } from './remix.ts';
@@ -14,6 +15,7 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
   const [selectedEdit, setEdit] = useState(editId ?? '');
   const edit = timelines.find(e => e.id === selectedEdit) ?? timelines[0];
   const [pending, review] = useState<Awaited<ReturnType<typeof readEditBundle>>>();
+  const [film, reviewFilm] = useState<Awaited<ReturnType<typeof readBundle>>>();
   const list = useLive(projects.items);
   const [selection, select] = useState('');
   const project = list.find(p => p.id === selection) ?? list[0];
@@ -37,11 +39,14 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
   function open(input: File | string) {
     void run(async () => {
       review(undefined);
-      if (typeof input !== 'string' && (/\.ohfedit$/i.test(input.name) || await input.slice(0, 8).text() === 'OHFEDIT1')) {
-        review(await readEditBundle(input));
+      reviewFilm(undefined);
+      if (typeof input !== 'string') {
+        if (/\.ohfedit$/i.test(input.name) || await input.slice(0, 8).text() === 'OHFEDIT1')
+          review(await readEditBundle(input, inspectSharedMedia));
+        else reviewFilm(await readBundle(await input.text(), inspectSharedMedia));
         return;
       }
-      const copy = typeof input === 'string' ? readRemix(input) : await importBundle(await input.text());
+      const copy = readRemix(input);
       copy.title = 'Remix of ' + (copy.title || 'Untitled');
       await projects.save(copy);
       go('cinema/' + copy.id);
@@ -80,7 +85,19 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
         <Button disabled={busy} onClick={() => review(undefined)}>Cancel import</Button>
       </div>
     </section>}
-    {!pending && <p className="small dim">Open a Cinema storyboard (.json) or an Editing Room timeline (.ohfedit).</p>}
+    {film && <section className="com-preview stack" aria-label="Review project" aria-live="polite">
+      <h3>{film.title || 'Untitled film'} · {film.aspect}</h3>
+      <p>{count(film.shots, 'shot')} · {count(film.files, 'source file')}</p>
+      <p className="dim">This saves a new Cinema project in this browser. Existing projects stay intact.</p>
+      <div className="row wrap">
+        <Button disabled={busy} tone="lime" onClick={() => void run(async () => {
+          const imported = await film.importCopy(true);
+          go('cinema/' + imported.id);
+        })}>Import Cinema project</Button>
+        <Button disabled={busy} onClick={() => reviewFilm(undefined)}>Cancel import</Button>
+      </div>
+    </section>}
+    {!pending && !film && <p className="small dim">Open a Cinema storyboard (.json) or an Editing Room timeline (.ohfedit).</p>}
     {edit && <div className="stack com-preview">
       <h3>Editing Room</h3>
       <p className="dim">Send an editable timeline with the complete source files, including any trimmed footage and muted audio. Share only media you have permission to send.</p>
@@ -108,8 +125,8 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
         </Button>
         <Button disabled={busy} onClick={() => void run(async () => {
           const { file, missing } = await exportBundle(project);
+          if (missing) throw Error('A source file is missing. Restore or replace it before sharing.');
           save(file, (project.title.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'film') + '.openhiggsfield.json');
-          if (missing) toast(`Missing media files omitted from download · ${missing}`, { bad: true });
         })}><Download size={15} />Download with media</Button>
       </div>
       {link && <>

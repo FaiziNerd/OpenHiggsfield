@@ -107,16 +107,16 @@ export async function changeRow<T>(table: Table, id: string, change: (old: T) =>
   return saved;
 }
 
-/** One transaction prevents failed imports from leaving a partial timeline or orphaned files. */
-export async function writeEdit(edit: { id: string }, media: { id: string; blob: Blob }[]) {
+/** One transaction prevents failed imports from leaving a partial project or orphaned files. */
+export async function writeBundle(table: 'edits' | 'projects', item: { id: string }, media: { id: string; blob: Blob }[]) {
   const db = await open();
   return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(['assets', 'edits'], 'readwrite');
+    const tx = db.transaction(['assets', table], 'readwrite');
     tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(new Error('Could not save this edit and its media. Check available browser storage.'));
+    tx.onabort = () => reject(new Error('Could not save this project and its media. Check available browser storage.'));
     try {
       for (const file of media) tx.objectStore('assets').add(file);
-      tx.objectStore('edits').add(edit);
+      tx.objectStore(table).add(item);
     } catch { tx.abort(); }
   });
 }
