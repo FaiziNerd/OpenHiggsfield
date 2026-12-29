@@ -1,6 +1,6 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, Project } from '@openhiggsfield/contracts';
-import { erase, purgeTrashed, readAll, readOne, updateSelection, write, type Table } from './database.ts';
+import { erase, purgeTrashed, readAll, readOne, updateSelection, write, writeBundle, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
 
 /** A saved list that the screen can follow. */
@@ -88,6 +88,29 @@ export function previewAsset(blob: Blob) {
   const id = newId('preview');
   known.set(id, blob);
   return { id, release: () => { known.delete(id); } };
+}
+
+/** Promote temporary inputs once, retaining existing Library asset IDs and linked clip IDs. */
+export async function saveAnimatic(draft: Edit): Promise<Edit> {
+  const existing = edits.find(draft.id);
+  if (existing) return existing;
+  const media = new Map<string, Asset>();
+  const now = Date.now();
+  const bind = (clip: Clip): Clip => {
+    if (!clip.assetId.startsWith('preview_')) return clip;
+    let saved = media.get(clip.assetId);
+    if (!saved) {
+      const blob = known.get(clip.assetId);
+      if (!blob) throw Error('A preview file is missing. Open the storyboard preview again.');
+      saved = { id: newId('asset'), blob, name: clip.name, createdAt: now };
+      media.set(clip.assetId, saved);
+    }
+    return { ...clip, assetId: saved.id };
+  };
+  const timeline = { ...draft, clips: draft.clips.map(bind), sounds: draft.sounds.map(bind), updatedAt: now };
+  await writeBundle('edits', timeline, [...media.values()]);
+  edits.items.set(items => [timeline, ...items]);
+  return timeline;
 }
 export async function keep(blob: Blob, name = ''): Promise<string> { const id = newId('asset'); known.set(id, blob); try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); } catch (error) { trouble.set((error as Error).message); throw error; } return id; }
 export async function asset(id: string | undefined): Promise<Blob | undefined> { if (!id) return undefined; const here = known.get(id); if (here) return here; const row = await readOne<Asset>('assets', id).catch(() => undefined); if (row) known.set(id, row.blob); return row?.blob; }

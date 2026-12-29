@@ -1,6 +1,25 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
-import { addClip, asset, edits, exportEditBundle, keep, newEdit, readEditBundle, setTransition } from '../src/index.ts';
+import { addClip, asset, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition } from '../src/index.ts';
+
+it('keeps each temporary animatic source once and reuses an existing timeline after export', async () => {
+  const picture = previewAsset(new Blob(['pixels'], { type: 'image/png' }));
+  const recording = await keep(new Blob(['spoken'], { type: 'audio/wav' }));
+  const clip = { kind: 'image' as const, name: 'Frame', assetId: picture.id, full: 2, length: 2 };
+  const frames = addClip(addClip(newEdit(), clip), clip);
+  const mixed = addClip(frames, { kind: 'audio', name: 'Spoken', assetId: recording, full: 9, length: 2 });
+  const saved = await saveAnimatic(mixed);
+  picture.release();
+  expect(saved.clips[0]!.assetId).toBe(saved.clips[1]!.assetId);
+  expect(saved.clips[0]!.assetId).not.toBe(picture.id);
+  expect(saved.sounds[0]!.assetId).toBe(recording);
+  expect(await (await asset(saved.clips[0]!.assetId))!.text()).toBe('pixels');
+  expect(await saveAnimatic(mixed)).toBe(saved);
+  await expect(saveAnimatic(frames)).resolves.toBe(saved);
+  const expired = addClip(newEdit(), clip);
+  await expect(saveAnimatic(expired)).rejects.toThrow('preview file is missing');
+  expect(edits.find(expired.id)).toBeUndefined();
+});
 
 async function example() {
   const still = await keep(new Blob(['pixels'], { type: 'image/png' }));

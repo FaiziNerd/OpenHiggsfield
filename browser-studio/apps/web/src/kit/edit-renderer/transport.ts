@@ -64,7 +64,7 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
   };
 }
 
-export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void) {
+export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void, retain?: (draft: Edit) => Promise<Edit>) {
   const total = lengthOf(edit);
   const ratio = ratioOf(edit.aspect);
   const canvas = document.createElement('canvas');
@@ -82,10 +82,12 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
       // still use the existing AAC or real-time recording fallback.
       sound, preferOpus: true, onProgress: progress, signal });
     if (signal.aborted) return;
+    const timeline = retain ? await retain(edit) : edit;
+    if (signal.aborted) return;
     await addCreation(blob, {
-      kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room', editId: edit.id,
+      kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room', editId: timeline.id,
       aspect: edit.aspect, duration: String(Math.round(total * 1000) / 1000),
-      sourceIds: sourceIds(...[...edit.clips, ...edit.sounds].map(clip => clip.assetId)),
+      sourceIds: sourceIds(...[...timeline.clips, ...timeline.sounds].map(clip => clip.assetId)),
     });
     save(blob, fileName(edit.name, blob.type));
   } finally { own.dispose(); }

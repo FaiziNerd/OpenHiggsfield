@@ -1,5 +1,5 @@
 import { Button, Dialog, IconButton, Range, toast } from '@openhiggsfield/ui';
-import { clipAt, lengthOf, type Edit } from '@openhiggsfield/studio-core';
+import { clipAt, lengthOf, saveAnimatic, type Edit } from '@openhiggsfield/studio-core';
 import { Download, Music, Pause, Play, Volume2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { drawFrame, Pictures } from '../../kit/edit-renderer/film.ts';
@@ -63,8 +63,8 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
     const control = cancel.current = new AbortController();
     show(0);
     try {
-      await exportTimeline(edit, control.signal, show);
-      if (!control.signal.aborted) toast('Animatic exported and saved to Library.');
+      await exportTimeline(edit, control.signal, show, saveAnimatic);
+      if (!control.signal.aborted) toast('Animatic saved to Library. Use Reopen edit to change the timing or sound.');
     } catch (e) {
       if (!control.signal.aborted) warn((e as Error).message);
     } finally { show(undefined); }
@@ -94,6 +94,7 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
             : <Button size="small" onClick={() => cancel.current?.abort()}>Stop · {Math.round(progress * 100)}%</Button>}
         </div>
       </div>
+      <small className="dim">Export saves the movie to Library and keeps an editable timeline with its source files on this device.</small>
       {error && <p role="alert">{error}</p>}
     </div>
   </Dialog>;

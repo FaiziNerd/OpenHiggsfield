@@ -55,6 +55,9 @@ export async function number(page, label, seconds) {
 // All outputs must round-trip through the user's own Library unmodified.
 export async function exportMovie({ page, goto, button }, name, seconds, sound, parents, aspect = '16:9') {
   const bytes = await downloadButton(page, button('Export'), 90000);
+  return verifyMovie({ page, goto, button }, bytes, name, seconds, sound, parents, aspect);
+}
+export async function verifyMovie({ page, goto, button }, bytes, name, seconds, sound, parents, aspect = '16:9') {
   const mp4 = createFile(false);
   mp4.appendBuffer(MP4BoxBuffer.fromArrayBuffer(Uint8Array.from(bytes).buffer, 0), true);
   mp4.flush();

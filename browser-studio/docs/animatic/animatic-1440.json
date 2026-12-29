@@ -1,0 +1,77 @@
+{
+  "info": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 144,
+    "duration": 6,
+    "codec": "avc1.640028",
+    "audio": "Opus",
+    "unchangedDownload": true,
+    "sourceCount": 0
+  },
+  "differences": [
+    0.3430000000000035,
+    0.27899999999999636
+  ],
+  "audio": {
+    "score": {
+      "shift": 0,
+      "correlation": 0.9998965983095855,
+      "gain": 0.24963432978792638
+    },
+    "cue": {
+      "shift": 0,
+      "correlation": 0.9999021184024646,
+      "gain": 0.6993529924350078
+    },
+    "opening": 2.0345869483764863e-34,
+    "gap": 2.0345887850864095e-34
+  },
+  "afterTrim": {
+    "cues": [
+      {
+        "source": 2,
+        "name": "speech.wav",
+        "kind": "audio",
+        "start": 0.2,
+        "from": 0,
+        "full": 3.925,
+        "length": 3.925,
+        "volume": 0.25,
+        "follow": {
+          "delay": 0.2,
+          "shot": null
+        }
+      },
+      {
+        "source": 3,
+        "name": "canvas.wav",
+        "kind": "audio",
+        "start": 4,
+        "from": 0,
+        "full": 4.775,
+        "length": 1.5,
+        "volume": 0.7,
+        "follow": {
+          "delay": 0.5,
+          "shot": 1
+        }
+      }
+    ],
+    "captions": [
+      {
+        "text": "Crossing the dunes.",
+        "start": 0,
+        "length": 3.5,
+        "shot": 0
+      },
+      {
+        "text": "A car takes the last bend.",
+        "start": 3.5,
+        "length": 2,
+        "shot": 1
+      }
+    ],
+    "originalFiles": 4
+  }
+}

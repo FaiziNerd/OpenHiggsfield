@@ -208,6 +208,11 @@ export default function Storyboard({ query }: PageProps){
         <Button onClick={()=>{if(confirm('Clear the draft, including all attached pictures and sounds?')){Object.values(images).forEach(release);refs.forEach(release);clearSounds();change({});attach([]);update([]);write('');name('');style('');}}}>Clear draft</Button>
       </div>
     </fieldset>}
-    {preview && <Review edit={preview} close={closePreview} create={() => { closePreview(); void open('editor'); }} />}
+    {preview && <Review edit={preview} close={closePreview} create={() => {
+      const saved = edits.find(preview.id);
+      closePreview();
+      if (saved) go('editor/' + saved.id);
+      else void open('editor');
+    }} />}
   </div>;
 }

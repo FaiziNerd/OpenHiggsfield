@@ -27,7 +27,8 @@ export function plan(text:string,manual:boolean,count:number) {
 }
 
 export function storyProject(title:string,aspect:string,look:string,shots:Shot[],characters:Character[]) {
-  return newProject({title:title.trim()||'Storyboard',aspect,look,characters,shots:shots.map(s=>({...s,id:newId('shot'),
+  return newProject({title:title.trim()||'Storyboard',aspect,look,characters,shots:shots.map((s, i)=>({...s,id:newId('shot'),
+    title: /^Frame \d+$/.test(s.title) ? 'Frame ' + (i + 1) : s.title,
     characterIds:characters.map(c=>c.id)})),extras:{storyboard:true}});
 }
 
