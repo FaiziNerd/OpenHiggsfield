@@ -1,6 +1,6 @@
 import { momentKinds, type Moment } from './moments.ts';
 import { writeEdit } from './database.ts';
-import { newEdit, pack } from './edit.ts';
+import { newEdit, pack, syncAnimatic } from './edit.ts';
 import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 
@@ -36,12 +36,13 @@ export async function exportEditBundle(edit: Edit) {
   const clip = (c: Clip) => ({
     source: ids.indexOf(c.assetId), name: c.name, kind: c.kind, start: c.start, from: c.from,
     full: c.full, length: c.length, volume: c.volume, framing: c.framing,
+    follow: c.follow && { delay: c.follow.delay, shot: c.follow.shotId ? edit.clips.findIndex(s => s.id === c.follow!.shotId) : null },
     transition: c.transition && { kind: c.transition.kind, length: c.transition.length }
   });
   const cue = ({ text, start, length }: Edit['titles'][number]) => ({ text, start, length });
   const manifest = {
     name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
-    titles: edit.titles.map(cue), captions: edit.captions?.map(cue) ?? [], captionStyle: edit.captionStyle ?? 'box',
+    titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
     moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade }) => ({ kind, start, length, strength, x, y, fade })),
     files: media.map(file => ({ type: mime(file.type), size: file.size }))
   };
@@ -84,7 +85,12 @@ export async function readEditBundle(file: Blob) {
   const style = data.captionStyle;
   if (style !== 'yellow' && style !== 'outline' && style !== 'box') throw invalid();
   const used = new Set<number>();
-  const track = (values: unknown, audio: boolean) => {
+  const shotId = (index: unknown) => {
+    const shot = pictures[positive(index, 0, pictures.length - 1)];
+    if (!shot) throw invalid();
+    return shot.id;
+  };
+  const track = (values: unknown, audio: boolean): Clip[] => {
     const items = rows(values);
     const ids = items.map(() => newId('clip'));
     return items.map((c, i): Clip => {
@@ -95,12 +101,17 @@ export async function readEditBundle(file: Blob) {
       used.add(index);
       const full = positive(c.full, 0.001);
       const from = positive(c.from);
-      const length = positive(c.length, 0.001);
+      const length = positive(c.length, c.follow !== undefined ? 0 : 0.001);
       if (kind !== 'image' && from + length > full + 0.002) throw invalid();
       const item: Clip = {
         id: ids[i]!, name: text(c.name), kind, assetId: String(index), full, from, length,
         volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing)
       };
+      if (c.follow !== undefined) {
+        if (!audio) throw invalid();
+        const spec = object(c.follow);
+        item.follow = { delay: positive(spec.delay), shotId: spec.shot === null ? undefined : shotId(spec.shot) };
+      }
       if (c.transition !== undefined) {
         const t = object(c.transition);
         const next = ids[i + 1];
@@ -111,8 +122,9 @@ export async function readEditBundle(file: Blob) {
       return item;
     });
   };
+  const pictures = pack(track(data.clips, false));
   const cues = (values: unknown) => rows(values).map(c => ({
-    id: newId('cue'), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
+    id: newId('cue'), ...(c.shot !== undefined ? { shotId: shotId(c.shot) } : {}), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
   }));
   const moments = data.moments === undefined ? undefined : rows(data.moments).map((m): Moment => {
     const kind = momentKinds.find(k => k === m.kind);
@@ -122,10 +134,10 @@ export async function readEditBundle(file: Blob) {
       x: positive(m.x, 0, 100), y: positive(m.y, 0, 100), fade: positive(m.fade, 0, 50) };
   });
   if (moments && moments.length > 64) throw invalid();
-  const timeline: Edit = {
-    ...newEdit(text(data.name)), aspect, clips: pack(track(data.clips, false)), sounds: track(data.sounds, true),
+  const timeline: Edit = syncAnimatic({
+    ...newEdit(text(data.name)), aspect, clips: pictures, sounds: track(data.sounds, true),
     moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
-  };
+  });
   if (used.size !== media.length) throw invalid();
   return {
     name: timeline.name, aspect, files: media.length, clips: timeline.clips.length, sounds: timeline.sounds.length,

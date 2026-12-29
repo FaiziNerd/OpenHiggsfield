@@ -68,7 +68,7 @@ it('checks hardware, asks once, polls to verification and waits for the checkpoi
   expect(request).toHaveBeenCalledTimes(5);
   expect(sources.get().device?.on).toBe(true);
   expect(modelLists.get().device?.models[0]?.id).toBe(name);
-  expect(screen.getByText('Open Image').getAttribute('href')).toBe('#/image?model=' + encodeURIComponent('device/' + name));
+  expect(screen.getByText('Open Image').getAttribute('href')).toBe('#/ai/image?model=' + encodeURIComponent('device/' + name));
   for (const storage of [localStorage, sessionStorage]) expect(JSON.stringify(storage)).not.toContain(token);
   fireEvent.click(get('Disconnect'));
   expect(sources.get().device).toBeUndefined();

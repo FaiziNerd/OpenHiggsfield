@@ -25,15 +25,23 @@ export const flows = shelf<Flow>('flows', latest);
 export type TransitionKind = 'fade' | 'black' | 'left' | 'right' | 'up' | 'down' | 'slide' | 'push' | 'zoom' | 'blur';
 export interface Transition { to: string; kind: TransitionKind; length: number }
 export interface Framing { mode: 'fill' | 'fit' | 'blur'; x: number; y: number; zoom: number }
-export interface Clip { framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number }
+/** Linked audio follows a picture or, with no shotId, the entire picture track. */
+export interface SoundLink { shotId?: string; delay: number }
+export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number }
 export interface Title { id: string; text: string; start: number; length: number }
-export interface Caption { id: string; text: string; start: number; length: number }
+export interface Caption { shotId?: string; id: string; text: string; start: number; length: number }
 export type CaptionStyle = 'box' | 'outline' | 'yellow';
 export interface Edit { moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
 export const edits = shelf<Edit>('edits', latest);
 
 interface Asset { id: string; blob: Blob; name: string; createdAt: number }
 const links = new Map<string, string>(); const known = new Map<string, Blob>();
+// An unsaved storyboard can reuse the renderer without writing its preview inputs to IndexedDB.
+export function previewAsset(blob: Blob) {
+  const id = newId('preview');
+  known.set(id, blob);
+  return { id, release: () => { known.delete(id); } };
+}
 export async function keep(blob: Blob, name = ''): Promise<string> { const id = newId('asset'); known.set(id, blob); try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); } catch (error) { trouble.set((error as Error).message); throw error; } return id; }
 export async function asset(id: string | undefined): Promise<Blob | undefined> { if (!id) return undefined; const here = known.get(id); if (here) return here; const row = await readOne<Asset>('assets', id).catch(() => undefined); if (row) known.set(id, row.blob); return row?.blob; }
 /** A link to a saved file for img, video and audio tags. Made once per file. */

@@ -44,7 +44,7 @@ Open **Video → Editing Room → Moments**, search for **Edit a moment**, or go
 | Move camera | Zoom toward a chosen centre or pull back with a smooth time curve. |
 | Change angle | Warp perspective toward the left or right. |
 
-The [glfx.js project by Evan Wallace](https://github.com/evanw/glfx.js) ships as the pinned `glfx@0.0.4` npm package under MIT. See [licence text](../apps/web/public/third-party-notices.txt). The [WebGL adapter](../apps/web/src/features/editor/effects.ts) can be replaced independently of the [timeline model](../packages/studio-core/src/moments.ts) and [controls](../apps/web/src/features/editor/moments.tsx). The renderer applies effects after clip transitions and before captions and titles. It leaves the audio mix intact.
+The [glfx.js project by Evan Wallace](https://github.com/evanw/glfx.js) ships as the pinned `glfx@0.0.4` npm package under MIT. See [licence text](../apps/web/public/third-party-notices.txt). The [WebGL adapter](../apps/web/src/kit/edit-renderer/effects.ts) can be replaced independently of the [timeline model](../packages/studio-core/src/moments.ts) and [controls](../apps/web/src/features/editor/moments.tsx). The renderer applies effects after clip transitions and before captions and titles. It leaves the audio mix intact.
 
 Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL is required for effect rendering. Without it, remove the effects or use a compatible device to export. Processing many overlapping blur passes or long clips may be slow. These edits use existing pixels. They cannot reconstruct hidden geometry, estimate scene lighting, replace people or objects, or perform prompt-based changes.
 
@@ -58,7 +58,7 @@ Up to 64 effects can be stored in a timeline. Graphics acceleration with WebGL i
 ## Storyboards, motion and campaigns
 
 - **Motion Design** opens at `#/motion-design` or `#/ai-motion-design`. Type up to six lines, enter a chart with one to eight nonnegative values, or upload a logo. Change palette, shape, duration, entrance speed and frame rate. Scrub before saving a PNG or rendering a silent clip. The editor reuses the on-device movie writer with [mp4-muxer 5.2.2](https://github.com/Vanilagy/mp4-muxer) and WebCodecs. Browsers without the encoder can record in real time. Downloads also appear in Library, where **Put in the editing room** adds the clip to a timeline. Text settings persist. Reselect the logo after closing this page.
-- **Storyboard Generator** opens at `#/storyboard` or `#/storyboard-generator`. Auto uses the existing script breakdown module to group sentences and propose framing for up to eight views. Manual takes one shot per line. The preview uses locally drawn illustrations. Pick your own still per shot or attach up to four approved cast references. Opening Cinema saves the cast, stills, shot sequence, camera directions and look as a new project. The selected model determines the number of usable references. Creating an animatic instead saves a timed still sequence with editable captions in Editing Room. Draft text and timing persist locally. Save to Cinema before leaving to keep attachments.
+- **Storyboard Generator** opens at `#/storyboard` or `#/storyboard-generator`. Auto uses the existing script breakdown module to group sentences and propose framing for up to eight views. Manual takes one shot per line. The preview uses locally drawn illustrations. Pick your own still per shot or attach up to four approved cast references. Opening Cinema saves the cast, stills, shot sequence, camera directions and look as a new project. The selected model determines the number of usable references. Creating an animatic saves a timed still sequence, captions and linked recordings in Editing Room. Draft text and timing persist locally. Save the appropriate project before leaving to keep attachments.
 - **Marketing Studio** opens at `#/studios/marketing` or `#/marketing-studio`. Choose a campaign, ad, short or content format. Filter templates, mark favourites and set an optional product photo, presenter and opening message. Each checked aspect ratio becomes a separate Cinema project. History shows these projects in this browser. Building a shot list spends no credits. Check claims, permissions and the selected source before generating.
 - **Canvas** at `#/canvas` has separate templates and personal canvases. Search names and descriptions, duplicate an existing graph or open the copy for editing. Copies share their stored media assets. Deleting a graph requires confirmation.
 
@@ -76,9 +76,24 @@ Open `#/ai/image` or `#/ai/video` for the full composer. The discovery pages at 
 
 Library references use local creation IDs. Links with those IDs only work with the same site data in the same browser profile. Export finished work before deleting site data. Switching browsers, origins or devices does not carry the files over.
 
+## Animatic audio
+
+1. In **Storyboard Generator**, create the frames or open `#/storyboard-generator?mode=animatic` in a fresh profile for four example shots. A saved draft takes precedence.
+2. Add a **Soundtrack** for the film and optional **Shot audio** on any frame. Set the level and start delay separately. Recordings start relative to the shot. Short recordings leave silence and long recordings stop at the next cut. The soundtrack stops at the end of the film.
+3. Use **Preview & export** to play, pause or seek. **Export animatic** uses the same local renderer and audio mix as Editing Room. Browser decoding and export support determine which media formats work.
+4. Choose **Open in Editing Room** or **Create animatic** to save the timeline, stills, recordings and captions. Until then only draft text and timing survive reload. Opening Cinema carries the shot plan separately. To move an edit between browsers, save an editable timeline.
+
+The mix uses Web Audio and the existing [Editing Room renderer](../apps/web/src/kit/edit-renderer/). Reordering or resizing a shot moves its linked caption and recording. Lengthening a shot restores audio up to the original recording length. Manually trimming or moving a sound detaches it from the shot. Splitting the picture preserves the timing of the original cue across the cut.
+
 ## GPU setup and model checks
 
-Choose **GPU** in the navigation or **Explore GPUs** on the homepage to open `#/gpu`. The page supports a ComfyUI server, the paired local runner and the interactive Google Colab notebook. GPU rental and cloud provisioning are unavailable.
+Open **GPU** at `#/gpu`, **Sources** at `#/sources` or the **Get started** dialog. Select **Pick the best available model** and a task, or **Choose a model** to inspect the supported local options. Opening a verified option selects the model in its composer. This step never submits a render.
+
+For images the studio prefers an installed SDXL Base or SD 1.5 checkpoint that the paired runner recommends for this computer. It also checks the default ComfyUI graph for the selected task. All required nodes and model files must be visible. Video and lip sync warn when every reported device has less than 16 GiB. A successful metadata check cannot guarantee free memory during generation. Other checkpoints remain available through manual setup.
+
+If the browser cannot reach an installed local server, [download the launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip the folder, start ComfyUI and open **Start OpenHiggsfield**. The [local launcher](../../runtime/README.md) pairs automatically in memory. Its server and the hosted app use separate browser storage. When a download is available, **Review download** shows the licence before a separate approval. Nothing installs automatically.
+
+**Use browser tools** opens local photo, video, motion or animatic editing. **Use the cloud** opens Google Colab, which controls GPU availability and charges. The studio cannot rent or provision a hosted GPU. Choose **Advanced** for the original connection controls.
 
 - **ComfyUI** uses the address and connection controls shared with Sources. **Refresh devices** reads the server's [system statistics](https://docs.comfy.org/development/comfyui-server/comms_routes). Numbers describe the machine running ComfyUI, which may differ from the computer running the browser.
 - **Explore local workflows** lists the default graph for each of nine local models. Select a model to see node counts, weight names and available licence links. **Check installation** reads node metadata from the connected server. It matches filenames inside nested folders. *Unverified* means the server did not supply a usable file list. The check never uploads inputs, downloads weights or queues work. It cannot guarantee available memory, compatible versions or a successful render. Frame count, references and effect choices can change the required nodes or files.
@@ -110,9 +125,9 @@ Editable files preserve ordered moment effects and their ranges, trims, crop and
 
 ## Interactive GPU notebook
 
-1. In **Sources → Google GPU** choose **Download notebook**. The same option appears in the connection dialog. The static build packages [the notebook](../../runtime/Studio-Colab.ipynb) with its licence files.
+1. In **Sources → Advanced → Google GPU** choose **Download notebook**. The same option appears in the connection dialog. The static build packages [the notebook](../../runtime/Studio-Colab.ipynb) with its licence files.
 2. Choose **Open Colab**, then **File → Upload notebook**. Select a GPU runtime. Step 1 lists the proposed model, GPU estimate, download size and licence. Review them before running the setup cell. Availability and charges depend on the Google account.
-3. Run a render interactively. Download the output in step 3, stop the runtime and return to **Sources → Import result** to choose the local file. This opens `#/assets?import=colab`.
+3. Run a render interactively. Download the output in step 3, stop the runtime and return to **Sources → Use the cloud → Import a finished file** to choose the local file. This opens `#/assets?import=colab`.
 
 The notebook and the browser exchange files manually. This path opens no public tunnel. The browser does not sign into Google, upload prompts, start a runtime or accept model licences.
 

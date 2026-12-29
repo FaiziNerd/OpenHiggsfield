@@ -12,6 +12,14 @@ After the public homepage finished loading at 390 pixels, the bottom bar exposed
 
 In production Chrome the mobile bar opened Image, Community, Library and Profile. The Image composer left the bottom edge free for its own controls. On desktop the Image menu expanded features and models independently. The Video menu accepted the down arrow and Enter to open the full composer. A saved local display name survived reload, appeared in the Live Canvas lobby and remained editable before joining. Recent projects reopened the saved canvas, and Favourites opened the matching Library filter. Signed-in public profiles and cloud libraries were outside these checks.
 
+## Model selection and animatic audio
+
+At 1440 × 900 and 390 × 844, Chrome opened GPU, Sources and the Get started dialog. The initial view hid the connection fields. Tests supplied simulated local metadata to the production build using the same requests as the launcher and a directly accessible ComfyUI server.
+
+- Both **Pick the best available model → Make an image** and **Choose a model** opened Image with Z-Image Turbo selected when the default graph was present. The launcher path also opened SDXL Base after its recommendation matched an installed checkpoint. The browser used the assigned runner address, marked every proxied request and kept the pairing token out of both web storage areas.
+- A missing model showed its licence before the download action. The check stopped there. With the server unavailable, **Use browser tools** opened a storyboard and **Use the cloud → Import a finished file** opened Library. The flow sent no install or render requests. Compatibility with a particular GPU, downloaded model or paid provider requires separate verification.
+- In **Storyboard → Preview & export**, a four-second film used three test tones to distinguish the continuous soundtrack, a first recording extended with its shot from one to two seconds and a short recording in the final shot. Chrome checked playback, seek, an exported MP4 and the saved Editing Room timeline at both widths. Decoded audio at 0.4, 1.4, 2.4, 3.4 and 3.86 seconds matched the expected mix, including the gap between recordings and the short recording’s silent tail. Automated tests also cover edits to shot timing and cue links after portable timeline transfer.
+
 ## Additional workflow checks
 
 Chrome at 1440 and 390 pixels verified the dedicated motion editor, storyboard planner, Canvas template duplication and Marketing Studio. The desktop motion run downloaded an MP4 and the narrow run downloaded a PNG. A four-frame storyboard opened in Cinema and created an animatic in Editing Room. Both layouts saved 4:5 and 9:16 campaign variants. The stored shot lists retained the product guide and opening message. Returning to discovery restored the prior scroll position. Desktop keyboard search and the mobile menu opened Motion Design.
@@ -37,7 +45,7 @@ The production build ran from a project subdirectory under Chrome at 1440 × 900
 | Open Image | An example filled the prompt. A portrait aspect produced an 864 × 1152 request in the simulated local workflow. |
 | Make a new edit | Reordered pictures, a clip, a sound track, the edit name, a vertical shape and two fades survived reload. Playback advanced the playhead. |
 
-Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 218 Vitest tests in 41 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
+Chrome also opened the image and video launchers, both full composers, Assets, Editing Room, Video Edit, Recreate, Sources and the paired-frame app with no horizontal page overflow or uncaught errors. The browser used local fixture responses for generation. No provider account, model weights or real GPU were used. The browser studio passed 227 Vitest tests in 42 files, 17 helper tests, relay sync, TypeScript, boundaries, notices, placeholder checks and production build.
 
 ## Editing a moment
 
@@ -126,6 +134,7 @@ These earlier local renders predate the GPU and Community changes. See the [curr
 | `#/motion` | Pass | Pass |
 | `#/motion-design` | Pass | Pass |
 | `#/storyboard` | Pass | Pass |
+| `#/storyboard-generator?mode=animatic` | Pass | Pass |
 | `#/effects` | Pass | Pass |
 | `#/apps` | Pass | Pass |
 | `#/character` | Pass | Pass |

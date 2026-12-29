@@ -62,12 +62,12 @@ export default function Home() {
       <h1 className="sr">OpenHiggsfield</h1>
       <Featured/>
       <a className="gpu-banner" href="#/gpu">
-        <div><h2 className="display">Open models on <em>your own GPU</em></h2>
-          <p>Check local workflows in ComfyUI or open a Google Colab notebook.</p></div>
-        <span className="btn btn-lime">Explore GPUs</span>
+        <div><h2 className="display">Find <em>the right model</em></h2>
+          <p>Choose what to create. We’ll check what’s ready on this computer.</p></div>
+        <span className="btn btn-lime">Get started</span>
       </a>
       <section className="model-wall">
-        <a className="wall-promo" href="#/sources"><div><span className="machine-tag">Local GPU · API · Browser</span><h2 className="display">Find your next model<br/><em>{count} models to explore</em></h2><p>Choose how to generate images and video</p><span className="btn btn-lime">Browse sources</span></div></a>
+        <a className="wall-promo" href="#/sources"><div><span className="machine-tag">Your computer · Browser · Cloud</span><h2 className="display">Find your next model<br/><em>{count} models to explore</em></h2><p>Choose how to generate images and video</p><span className="btn btn-lime">Browse sources</span></div></a>
         {picks.map((m) => <a key={m.provider + m.id} className="wall-tile" href={modelRoute(m)}>
           <MakerMark name={m.maker || m.name} size={36} /><Badge>{m.output}</Badge><span><strong>{m.name}</strong><small>{m.maker || 'Open model'} · {m.output === 'video' ? 'Create video' : 'Generate images'}</small></span>
         </a>)}

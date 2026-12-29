@@ -1,5 +1,5 @@
 import type { Character, Project, Shot } from '@openhiggsfield/contracts';
-import { addClip, breakdown, newEdit, newId, newProject, newShot } from '@openhiggsfield/studio-core';
+import { addClip, breakdown, newEdit, newId, newProject, newShot, syncAnimatic, type Edit } from '@openhiggsfield/studio-core';
 
 const framing = ['wide','medium','close-up','insert','medium','wide','insert','close-up'] as const;
 const moves = ['static','tracking','dolly-in','static','arc-left','crane-up','static','dolly-out'];
@@ -31,13 +31,30 @@ export function storyProject(title:string,aspect:string,look:string,shots:Shot[]
     characterIds:characters.map(c=>c.id)})),extras:{storyboard:true}});
 }
 
-export function animatic(project:Project,assets:string[]) {
+export interface AnimaticSound {
+  assetId: string;
+  name: string;
+  full: number;
+  delay: number;
+  volume: number;
+}
+export interface AnimaticMix { soundtrack?: AnimaticSound; shots?: (AnimaticSound | undefined)[] }
+export function animatic(project:Project,assets:string[],mix:AnimaticMix = {}) {
   if(!project.shots.length || project.shots.length!==assets.length || assets.some(id=>!id)) throw Error('Each frame needs an image.');
-  let edit={...newEdit(project.title),aspect:project.aspect};
+  let edit: Edit = {...newEdit(project.title),aspect:project.aspect};
+  const sound = (source?: AnimaticSound, shotId?: string) => {
+    if (!source) return;
+    const { assetId, name, full, volume, delay } = source;
+    if (!assetId || !Number.isFinite(full) || full <= 0 || !Number.isFinite(volume) || volume < 0 || volume > 1 ||
+      !Number.isFinite(delay) || delay < 0) throw Error('Check the sound duration, start and volume.');
+    edit.sounds.push({ id: newId('clip'), assetId, name, kind: 'audio', full, from: 0, length: full, start: 0, volume, follow: { shotId, delay } });
+  };
+  sound(mix.soundtrack);
   for(const [i,shot] of project.shots.entries()){
     edit=addClip(edit,{assetId:assets[i]!,kind:'image',name:shot.title,length:shot.durationSec,full:shot.durationSec});
     const clip=edit.clips[i]!;
-    edit.captions=[...edit.captions??[],{id:newId('caption'),start:clip.start,length:clip.length,text:shot.action}];
+    sound(mix.shots?.[i], clip.id);
+    edit.captions=[...edit.captions??[],{id:newId('caption'),shotId:clip.id,start:clip.start,length:clip.length,text:shot.action}];
   }
-  return edit;
+  return syncAnimatic(edit);
 }

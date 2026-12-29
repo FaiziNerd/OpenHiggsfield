@@ -73,3 +73,5 @@
   .edit .edit-view header {padding:0 8px;gap:4px}
 }
 .moment-pending {position:absolute;inset-block-end:20px;inset-inline-end:24px;z-index:1;padding:4px 8px;background:#000c;color:white;border-radius:8px;font-size:12px}
+.track-score {height:42px}
+.track-score .clip-audio {background:repeating-linear-gradient(90deg,#32538a 0 2px,#264779 2px 5px)}

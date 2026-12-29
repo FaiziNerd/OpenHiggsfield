@@ -8,17 +8,28 @@ Create a storyboard, edit an image, animate a portrait or cut a timeline in the 
 
 **Search the screens.** Open [the offline guide](docs/screens/guide.html) from your checkout to compare desktop and phone views. On the packaged site, open `screen-guide/` to jump straight into a screen.
 
-## Let your computer choose an image model
+## Choose a model or start in the browser
 
-The [optional local runner](runtime/README.md) reads available GPU or unified memory, free space and installed checkpoints. Under **Sources**, choose **Find a model for my computer**. If SDXL Base or SD 1.5 fits, review the license and download size, approve the transfer and wait for verification before opening Image.
+Open **Get started**, **GPU** or **Sources**.
 
-![Example of Find a model for my computer showing the suggested SDXL model and license](docs/screens/model-picker.png)
+- **Pick the best available model** asks what you want to make. Choose **Make an image**, for example. If a compatible model is ready, **Open Image** selects it in the composer.
+- **Choose a model** shows which supported local models are ready. The check reads the installed tools and files without generating.
+- **Use browser tools** opens local editors for photos, video, motion and storyboards. **Use the cloud** opens a separate Google Colab notebook for review. Availability and charges depend on your account.
+- **Advanced** contains manual pairing, server settings, provider keys and workflow checks.
 
-*Example with a sample hardware report. A separate live check on a Mac with 24 GB of unified memory also suggested SDXL Base. The check stopped before downloading the weights.*
+![Two choices for getting started on a phone](docs/screens/preview/gpu-390.jpg)
 
-## Run locally
+For local model generation, [download the desktop launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it, start [ComfyUI](https://github.com/Comfy-Org/desktop) and open **Start OpenHiggsfield**. The launcher includes its own runtime. It connects automatically on this computer. No model weights ship in the launcher. When a compatible image model is available for installation, check its size and licence before approving a download. See the [launcher guide](runtime/README.md) for requirements and troubleshooting.
 
-Use Node.js 22.18 or later and npm. These commands open the preview pictured above. From an existing preview checkout, start at `cd browser-studio`.
+## Give a storyboard sound
+
+![Storyboard with soundtrack, frame timing and audio controls](docs/screens/preview/storyboard-generator-mode-animatic-1440.jpg)
+
+Open [the animatic example](https://imagine-art.github.io/OpenHiggsfield/#/storyboard-generator?mode=animatic). Add a soundtrack and recordings to individual shots. **Preview & export** plays the timed mix and downloads a movie. **Open in Editing Room** saves the editable timeline and media in this browser. [Timing and storage details](browser-studio/docs/studio-tools.md#animatic-audio).
+
+## Run locally from source
+
+Use Node.js 22.18 or later and npm. These commands start the development preview. From an existing preview checkout, start at `cd browser-studio`.
 
 ```sh
 git clone https://github.com/imagine-art/OpenHiggsfield.git
@@ -57,9 +68,9 @@ Use **AI Influencer** to select a styling preset or start with your own photo. C
 - **In the browser** you can plan shots, apply local adjustments, animate a camera and edit video. Some optional tools download model files on first use.
 - **GPU** checks local ComfyUI node types and model files. The [local runner](runtime/README.md) can check hardware and recommend an image model.
 - **Google Colab** uses a manual notebook workflow. Review licences and costs there, then import the resulting file in Library.
-- **Sources** accepts supported provider connections. Review provider pricing before generating.
+- **Sources → Advanced** accepts supported provider connections. Review provider pricing before generating.
 
-![GPU setup with local runner and Google Colab options](docs/screens/preview/gpu-1440.jpg)
+![Model choices, browser tools and cloud access](docs/screens/preview/gpu-1440.jpg)
 
 ## Change one part of a video
 

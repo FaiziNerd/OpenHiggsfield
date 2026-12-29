@@ -3,7 +3,7 @@ import { Button, Field, IconButton, Pop, Range, toast } from '@openhiggsfield/ui
 import { Blend, Captions, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { clock, fileName, save } from '../../kit/media.ts';
-import { mixSound } from './film.ts';
+import { mixSound } from '../../kit/edit-renderer/film.ts';
 
 type Put = (f: (e: Edit) => Edit, group?: boolean) => void;
 const names: Record<TransitionKind, string> = { fade: 'Cross-fade', black: 'Dip to black', left: 'Wipe left', right: 'Wipe right', up: 'Wipe up', down: 'Wipe down', slide: 'Slide', push: 'Push', zoom: 'Zoom', blur: 'Blur' };
@@ -40,7 +40,7 @@ export function CaptionTools({ edit, time, chosen, put, select, drop }: { edit: 
   const current = useRef<Edit | undefined>(edit); current.current = edit;
   useEffect(() => { current.current = edit; return () => { current.current = undefined; }; }, []);
   const cues = edit.captions ?? []; const cue = cues.find((c) => c.id === chosen);
-  const patch = (change: Partial<Caption>, group = false) => put((e) => ({ ...e, captions: e.captions?.map((c) => c.id === chosen ? { ...c, ...change } : c) }), group);
+  const patch = (change: Partial<Caption>, group = false) => put((e) => ({ ...e, captions: e.captions?.map((c) => c.id === chosen ? { ...c, ...change, shotId: change.start !== undefined || change.length !== undefined ? undefined : c.shotId } : c) }), group);
   function append(rows: Caption[]) {
     if (!current.current || !rows.length) return;
     put((e) => ({ ...e, captions: [...(e.captions ?? []), ...rows] })); select(rows[0]!);

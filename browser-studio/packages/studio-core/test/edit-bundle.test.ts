@@ -84,3 +84,15 @@ it('rejects unknown effects and out-of-range fields before writing a timeline', 
   edit.moments = [{ ...m, fade: 80 }];
   await expect(exportEditBundle(edit)).rejects.toThrow(/unsupported/);
 });
+
+it('remaps animatic audio and captions to the copy of their picture', async () => {
+  const edit = await example();
+  const shotId = edit.clips[1]!.id;
+  edit.sounds[0]!.follow = { shotId, delay: 0.25 };
+  edit.captions![0]!.shotId = shotId;
+  const preview = await readEditBundle(await exportEditBundle(edit));
+  const copy = await preview.importCopy();
+  expect(copy.clips[1]!.id).not.toBe(shotId);
+  expect(copy.sounds[0]!.follow).toEqual({ shotId: copy.clips[1]!.id, delay: 0.25 });
+  expect(copy.captions![0]!.shotId).toBe(copy.clips[1]!.id);
+});

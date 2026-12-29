@@ -9,12 +9,16 @@ export interface Device {
 
 const address = 'http://127.0.0.1:8789';
 function request(c: ProviderContext, path: string, json?: object) {
-  return callJson('the image runner', address + path, c, {
+  const origin = c.url || address;
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || new URL(origin).origin !== origin) {
+    throw new Error('The image runner must be on this computer.');
+  }
+  return callJson('the image runner', origin + path, c, {
     headers: { Authorization: 'Bearer ' + c.key }, ...(json && { json })
   });
 }
-export const inspectDevice = (key: string): Promise<Device> => request({ key, url: '' }, '/status');
-export const installModel = (key: string, id: string) => request({ key, url: '' }, '/install', { id, acceptLicense: true });
+export const inspectDevice = (key: string, url = '', signal?: AbortSignal): Promise<Device> => request({ key, url, signal }, '/status');
+export const installModel = (key: string, id: string, url = '') => request({ key, url }, '/install', { id, acceptLicense: true });
 
 export function deviceModels(s: Device): ModelSpec[] {
   const names = s.models.slice().sort((a,b) => Number(b === s.recommendation?.name) - Number(a === s.recommendation?.name));

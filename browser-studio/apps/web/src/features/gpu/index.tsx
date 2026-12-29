@@ -1,3 +1,4 @@
+import { QuickSetup } from '../../kit/quick-setup.tsx';
 import { inspectComputer, inspectWorkflow, LOCAL_MODELS, providerById } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { Button, LinkButton, Segments } from '@openhiggsfield/ui';
@@ -78,18 +79,12 @@ function Workflow({ connected }: { connected: boolean }) {
   </section>;
 }
 
-export default function GPU() {
+function AdvancedGPU() {
   const comfy = useLive(sources).comfyui;
   const [mode, set] = useState<Mode>('comfyui');
-  return <div className="page gpu-page">
-    <section className="gpu-hero">
-      <span><Cpu size={16}/> Open models</span>
-      <h1 className="display">Run on your <em>GPU</em></h1>
-      <p>Use your own computer or take a notebook to Google Colab.</p>
-      <div className="row wrap"><Button tone="lime" onClick={() => document.getElementById('gpu-setup')?.scrollIntoView()}>Explore GPUs</Button><LinkButton href="#/mcp">Connect MCP</LinkButton></div>
-    </section>
+  return <div>
     <section className="section" id="gpu-setup">
-      <div className="section-head"><h2>My computers & GPUs</h2></div>
+      <div className="section-head"><h2>My computers & GPUs</h2><LinkButton href="#/mcp">Connect MCP</LinkButton></div>
       <Segments value={mode} onChange={set} options={modes} label="Compute source"/>
       <div className="gpu-setup">
         {mode === 'colab' ? <NotebookCard/> : <SourceCard key={mode} provider={providerById(mode)!} start={mode === 'comfyui'}/>}
@@ -101,4 +96,8 @@ export default function GPU() {
     </section>
     <Workflow key={comfy?.on ? comfy.url : 'offline'} connected={Boolean(comfy?.on)}/>
   </div>;
+}
+
+export default function GPU() {
+  return <div className="page gpu-page"><QuickSetup><AdvancedGPU /></QuickSetup></div>;
 }

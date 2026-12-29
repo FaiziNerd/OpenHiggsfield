@@ -1,6 +1,6 @@
 # Static build screen check
 
-29 December 2026 · 56 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
+29 December 2026 · 57 routes and screen states · [Public comparison inventory](public-screen-inventory.md) · [Screen map](screen-map.md)
 
 Chrome loaded the production build from a project subdirectory on a loopback server. The images show the first viewport at the listed CSS widths. The check flags empty pages, uncaught JavaScript exceptions and horizontal document overflow. It uses an empty browser profile without pairing or provider accounts. Empty, permission and setup states are expected. The captures do not verify all interactions, paid services, account-only screens or visual equivalence.
 
@@ -12,11 +12,13 @@ The Pages workflow also includes the guide under `screen-guide/`, with a button 
 
 ## Workflow checks and limits
 
-254 checks passed across 218 studio tests, 17 helper tests and 19 image runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
+264 checks passed across 227 studio tests, 17 helper tests and 20 runtime tests. Browser exports were decoded locally. Generation used simulated responses. The Next.js application has a separate route tree. [See evidence and remaining differences](browser-review.md).
+
+Chrome also tested the new model choices with simulated local inventories at both widths. Audio checks decoded an exported four-second animatic and matched its soundtrack, shot recordings and gaps to the preview. See [workflow details](browser-review.md#model-selection-and-animatic-audio).
 
 ### Hardware recommendation
 
-The production build connected to the shared image runner at `127.0.0.1:8789` in Chrome. One status check on an Apple Silicon Mac with 24 GB of unified memory returned SDXL Base, a 1024 px target and batch size 1. The test confirmed that the pairing token stayed out of local storage and session storage. It made no install or generation request. The [phone example](screens/model-picker.png) uses a sample status response with illustrative free disk space.
+The production build connected to the shared image runner at `127.0.0.1:8789` in Chrome. One status check on an Apple Silicon Mac with 24 GB of unified memory returned SDXL Base, a 1024 px target and batch size 1. The test confirmed that the pairing token stayed out of local storage and session storage. It made no install or generation request. The [Advanced setup example](screens/model-picker.png) uses a sample status response with illustrative free disk space.
 
 ## Repeat the screen check
 
@@ -42,6 +44,7 @@ node docs/check-screens.mjs '#/ai/video/reframe'
 | `#/cinema` | [1440](screens/preview/cinema-1440.jpg) | [390](screens/preview/cinema-390.jpg) | Rendered |
 | `#/motion-design` | [1440](screens/preview/motion-design-1440.jpg) | [390](screens/preview/motion-design-390.jpg) | Rendered |
 | `#/storyboard` | [1440](screens/preview/storyboard-1440.jpg) | [390](screens/preview/storyboard-390.jpg) | Rendered |
+| `#/storyboard-generator?mode=animatic` | [1440](screens/preview/storyboard-generator-mode-animatic-1440.jpg) | [390](screens/preview/storyboard-generator-mode-animatic-390.jpg) | Rendered |
 | `#/motion` | [1440](screens/preview/motion-1440.jpg) | [390](screens/preview/motion-390.jpg) | Rendered |
 | `#/effects` | [1440](screens/preview/effects-1440.jpg) | [390](screens/preview/effects-390.jpg) | Rendered |
 | `#/apps` | [1440](screens/preview/apps-1440.jpg) | [390](screens/preview/apps-390.jpg) | Rendered |

@@ -1,8 +1,9 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { browserSpeech, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { browserSpeech, inspectDevice, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
 import { creations, elements, flows, boards, edits, generate, isRunning, live, projects, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
+import { launcher, localContext } from './launcher.ts';
 import snapshot from '../data/models.json';
 
 export interface ModelList { models: ModelSpec[]; text?: string[]; state: 'listed' | 'loading' | 'ready' | 'failed'; error?: string }
@@ -15,7 +16,9 @@ export const contextOf = (id: string): ProviderContext => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Could not load browser speech. Reload the page and try again.'); });
     return kit.speak(options);
   } };
-  const s = sources.get()[id]; return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? '') };
+  const s = sources.get()[id];
+  if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
+  return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? '') };
 };
 export const isOn = (id: string) => providerById(id)?.needs === 'none' || Boolean(sources.get()[id]?.on);
 export const anySource = (all: Record<string, Source> = sources.get()) => Object.values(all).some((s) => s.on);
@@ -37,13 +40,13 @@ export async function connect(id: string, source: Omit<Source, 'on'>): Promise<v
 export function disconnect(id: string) { saveSource(id, undefined); setList(id, { models: listed.filter((m) => m.provider === id), state: 'listed' }); }
 
 /** Publish exactly the checkpoint list that was verified with this pairing token. */
-export function applyDeviceStatus(key: string, status: Device) {
+export function applyDeviceStatus(key: string, status: Device, url = launcher?.origin ?? '') {
   if (!status.comfy || status.installing || !status.models.length) {
     if (sources.get().device) disconnect('device');
     return;
   }
   setList('device', { models: deviceModels(status), state: 'ready' });
-  saveSource('device', { key, url: '', remember: false, on: true });
+  saveSource('device', { key, url, remember: false, on: true });
 }
 
 const order = (m: ModelSpec) => (isOn(m.provider) ? 0 : 1);
@@ -81,6 +84,11 @@ export async function begin() {
   if (begun) return; begun = true; trouble.subscribe(() => { if (trouble.get()) toast(trouble.get(), { bad: true }); });
   await Promise.all([creations, elements, boards, projects, flows, edits].map((s) => s.load()));
   await Promise.all(Object.entries(sources.get()).filter(([, s]) => s.on).map(([id]) => refresh(id).catch((e) => toast(`${providerById(id)?.name}: ${(e as Error).message}`, { bad: true }))));
+  if (launcher) {
+    const { token, origin } = launcher;
+    void inspectDevice(token, origin, AbortSignal.timeout(6000))
+      .then(status => applyDeviceStatus(token, status, origin)).catch(() => {});
+  }
   for (const c of creations.items.get()) if ((c.status === 'waiting' || c.status === 'running') && !isRunning(c.id) && (isOn(c.provider) || !c.handle)) { const p = providerById(c.provider); if (p) void resume(c, p, contextOf(p.id)); }
 }
 

@@ -67,6 +67,12 @@ globalThis.screenGuide = [
   ],
   [
     "OpenHiggsfield",
+    "#/storyboard-generator?mode=animatic",
+    "preview/storyboard-generator-mode-animatic-1440.jpg",
+    "preview/storyboard-generator-mode-animatic-390.jpg"
+  ],
+  [
+    "OpenHiggsfield",
     "#/motion",
     "preview/motion-1440.jpg",
     "preview/motion-390.jpg"

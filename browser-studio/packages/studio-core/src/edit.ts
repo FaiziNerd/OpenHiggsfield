@@ -1,4 +1,4 @@
-/** The timeline of the editing room. Only picture clips are packed. Other tracks use absolute times. */
+/** The timeline of the editing room. Only picture clips are packed. Unlinked tracks use absolute times. */
 import type { Clip, Edit, TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 export const MIN = 0.2; const round = (v: number) => Math.round(v * 1000) / 1000;
@@ -35,19 +35,48 @@ export function lengthOf(e: Edit) {
   return length;
 }
 export const newEdit = (name = 'Untitled edit'): Edit => ({ id: newId('edit'), name, aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: Date.now() });
-const touch = (e: Edit): Edit => ({ ...e, clips: pack(e.clips), updatedAt: Date.now() });
+/** Recalculate from the full source every time, so a lengthened shot restores previously trimmed audio. */
+export function syncAnimatic(edit: Edit): Edit {
+  const frames = new Map(edit.clips.map(c => [c.id, c]));
+  const last = edit.clips.at(-1);
+  const filmEnd = last ? round(last.start + last.length) : 0;
+  const sounds = edit.sounds.flatMap((sound): Clip[] => {
+    if (!sound.follow) return [sound];
+    const { shotId, delay } = sound.follow;
+    const shot = shotId ? frames.get(shotId) : undefined;
+    if (shotId && !shot) return [];
+    const window = shot?.length ?? filmEnd;
+    const start = round((shot?.start ?? 0) + Math.min(delay, window));
+    const length = round(Math.max(0, Math.min(sound.full - sound.from, window - delay)));
+    return [{ ...sound, start, length }];
+  });
+  const captions = edit.captions?.flatMap(cue => {
+    if (!cue.shotId) return [cue];
+    const shot = frames.get(cue.shotId);
+    return shot ? [{ ...cue, start: shot.start, length: shot.length }] : [];
+  });
+  return { ...edit, sounds, captions };
+}
+const touch = (e: Edit): Edit => syncAnimatic({ ...e, clips: pack(e.clips), updatedAt: Date.now() });
 export const addClip = (e: Edit, clip: Omit<Clip, 'id' | 'start' | 'from' | 'volume'>): Edit => (clip.kind === 'audio' ? touch({ ...e, sounds: [...e.sounds, { ...clip, id: newId('clip'), start: 0, from: 0, volume: 1 }] }) : touch({ ...e, clips: [...e.clips, { ...clip, id: newId('clip'), start: 0, from: 0, volume: 1 }] }));
 export function changeClip(e: Edit, id: string, patch: Partial<Clip>): Edit {
-  const fix = (c: Clip): Clip => { if (c.id !== id) return c; const next = { ...c, ...patch }; const from = Math.min(Math.max(0, next.from), Math.max(0, next.full - MIN)); const room = next.kind === 'image' ? Infinity : next.full - from; return { ...next, from: round(from), length: round(Math.min(room, Math.max(MIN, next.length))), start: round(Math.max(0, next.start)), volume: Math.min(1, Math.max(0, next.volume)) }; };
+  const fix = (c: Clip): Clip => { if (c.id !== id) return c; const next = { ...c, ...patch };
+    if (c.follow && (patch.start !== undefined || patch.length !== undefined || patch.from !== undefined)) delete next.follow;
+    const from = Math.min(Math.max(0, next.from), Math.max(0, next.full - MIN)); const room = next.kind === 'image' ? Infinity : next.full - from; return { ...next, from: round(from), length: round(Math.min(room, Math.max(MIN, next.length))), start: round(Math.max(0, next.start)), volume: Math.min(1, Math.max(0, next.volume)) }; };
   return touch({ ...e, clips: e.clips.map(fix), sounds: e.sounds.map(fix) });
 }
 export function splitAt(e: Edit, id: string, seconds: number): Edit {
   const cut = (list: Clip[]) => list.flatMap((c, i) => {
     const at = round(seconds - c.start); const rest = round(c.length - at);
     if (c.id !== id || at < Math.max(MIN, overlap(list[i - 1])) || rest < Math.max(MIN, overlap(c))) return [c];
-    return [{ ...c, transition: undefined, length: at }, { ...c, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at), length: rest }];
+    return [{ ...c, follow: undefined, transition: undefined, length: at }, { ...c, follow: undefined, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at), length: rest }];
   });
-  return touch({ ...e, clips: cut(e.clips), sounds: cut(e.sounds) });
+  const clips = cut(e.clips);
+  // A split creates two independent pictures. Keep the original cue intact across the cut.
+  const divided = clips.length !== e.clips.length;
+  const sounds = cut(e.sounds).map(c => divided && c.follow?.shotId === id ? { ...c, follow: undefined } : c);
+  const captions = e.captions?.map(c => divided && c.shotId === id ? { ...c, shotId: undefined } : c);
+  return touch({ ...e, clips, sounds, captions });
 }
 export function moveClip(e: Edit, id: string, by: number): Edit { const from = e.clips.findIndex((c) => c.id === id); if (from < 0) return e; const to = Math.min(e.clips.length - 1, Math.max(0, from + by)); const clips = [...e.clips]; clips.splice(to, 0, clips.splice(from, 1)[0]!); return touch({ ...e, clips }); }
 export const removeItem = (e: Edit, id: string): Edit => touch({ ...e, clips: e.clips.filter((c) => c.id !== id), sounds: e.sounds.filter((c) => c.id !== id), captions: e.captions?.filter((t) => t.id !== id), titles: e.titles.filter((t) => t.id !== id) });

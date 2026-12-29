@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { addClip, edits, keep, newEdit, setTransition, type TransitionKind } from '@openhiggsfield/studio-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { drawFrame, mixSound, Pictures } from './film.ts';
+import { drawFrame, mixSound, Pictures } from '../../kit/edit-renderer/film.ts';
 import Editor from './index.tsx';
 
 const picture = { name: 'Picture', assetId: '', kind: 'image' as const, full: 4, length: 4 };

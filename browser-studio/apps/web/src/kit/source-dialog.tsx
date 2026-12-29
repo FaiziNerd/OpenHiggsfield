@@ -1,3 +1,5 @@
+import { QuickSetup } from './quick-setup.tsx';
+import { launcher } from './launcher.ts';
 import { DeviceCard } from './device-card.tsx';
 import type { Provider } from '@openhiggsfield/contracts';
 import { browserSpeech, PROVIDERS } from '@openhiggsfield/providers';
@@ -11,7 +13,7 @@ import { connect, disconnect, modelLists, sourceDialog } from './studio.ts';
 const MAKES = { image: 'Images', video: 'Video', audio: 'Sound', text: 'Text' };
 /** One service: what it does, its key or address, and a real test before it is saved. */
 export function SourceCard({ provider: p, start = false, onDone }: { provider: Provider; start?: boolean; onDone?: () => void }) {
-  const all = useLive(sources); const list = useLive(modelLists)[p.id]; const saved = all[p.id]; const [open, setOpen] = useState(start); const [key, setKey] = useState(saved?.key ?? ''); const [url, setUrl] = useState(saved?.url || p.defaultUrl || ''); const [chatModel, setChat] = useState(saved?.chat ?? ''); const [remember, setRemember] = useState(saved?.remember ?? false); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const all = useLive(sources); const list = useLive(modelLists)[p.id]; const saved = all[p.id]; const [open, setOpen] = useState(start); const [key, setKey] = useState(saved?.key ?? ''); const [url, setUrl] = useState(saved?.url || (p.id === 'comfyui' && launcher?.comfy) || p.defaultUrl || ''); const [chatModel, setChat] = useState(saved?.chat ?? ''); const [remember, setRemember] = useState(saved?.remember ?? false); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   if (p.id === 'device') return <DeviceCard onDone={onDone} />;
   if (p.needs === 'none') return <section className="source"><div className="row"><span className="source-icon"><Cpu size={18} /></span><div className="grow"><h3 className="row wrap">{p.name}<Badge>Built in</Badge></h3><p className="dim small">{p.about}</p></div><a className="btn btn-small btn-soft" href={`#/audio?model=${browserSpeech.id}`} onClick={onDone}>Open</a></div></section>;
   const needsUrl = p.needs !== 'key' || !p.inBrowser; const needsKey = p.needs === 'key';
@@ -51,4 +53,17 @@ export function NotebookCard({ close }: { close?: () => void }) {
     </div>
   </section>;
 }
-export function SourceDialog() { const { open, reason } = useLive(sourceDialog); const close = () => sourceDialog.set({ open: false, reason: '' }); return <Dialog open={open} onClose={close} title="Choose where to generate" width={640}><div className="stack">{reason && <p className="note">{reason}</p>}<p className="dim">Use a key you already have, or open models on your own computer. This app adds no price and no account.</p><NotebookCard close={close} />{PROVIDERS.map((p) => <SourceCard key={p.id} provider={p} onDone={close} />)}<p className="faint small">Some tools need nothing at all: <a href="#/motion" onClick={close}><u>camera moves on a photo</u></a>, <a href="#/upscale" onClick={close}><u>enlarge</u></a>, <a href="#/layers" onClick={close}><u>cut out and erase</u></a>, <a href="#/editor" onClick={close}><u>the editing room</u></a>.</p></div></Dialog>; }
+export function SourceDialog() {
+  const { open, reason } = useLive(sourceDialog);
+  const close = () => sourceDialog.set({ open: false, reason: '' });
+  return <Dialog open={open} onClose={close} title="Get started" width={760}>
+    <QuickSetup close={close}>
+      <div className="stack">
+        {reason && <p className="note">{reason}</p>}
+        <p className="dim">Connect a service with your own key or run a model on your computer. Check the service’s charges before generating.</p>
+        <NotebookCard close={close} />
+        {PROVIDERS.map((p) => <SourceCard key={p.id} provider={p} onDone={close} />)}
+      </div>
+    </QuickSetup>
+  </Dialog>;
+}

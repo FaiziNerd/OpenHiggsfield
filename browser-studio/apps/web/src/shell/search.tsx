@@ -14,6 +14,7 @@ const ALL: Hit[] = [
   { name: 'Create Image', about: 'Generate an image', href: '#/ai/image', kind: 'Tool' },
   { name: 'Create Video', about: 'Generate a video', href: '#/ai/video', kind: 'Tool' },
   { name: 'Edit Video', about: 'Change an existing clip', href: '#/ai/video/edit', kind: 'Tool' },
+  { name: 'Animatic audio', about: 'Storyboard soundtrack, shot narration and video export', href: '#/storyboard-generator?mode=animatic', kind: 'Tool' },
   { name: 'Edit a moment', about: 'Relight, colour, move camera, change angle or focus on the timeline', href: '#/editing-room?tool=moments', kind: 'Tool' },
   { name: 'Live Canvas', about: 'Collaborate on a shared graph', href: '#/canvas/room', kind: 'Tool' },
   { name: 'Projects', about: 'Share a film, timeline or graph', href: '#/community/projects', kind: 'Tool' },
