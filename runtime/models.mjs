@@ -1,12 +1,10 @@
 import { zImage } from './workflows/z-image.mjs';
-import { installPack } from './pack-install.mjs';
+import { fetchVerified, installPack, locked } from './pack-install.mjs';
 import { download } from './adapters/huggingface.mjs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stat, link, rm, open } from 'node:fs/promises';
-import { randomUUID, createHash } from 'node:crypto';
-import { pipeline } from 'node:stream/promises';
+import { stat } from 'node:fs/promises';
 export { hardware } from './adapters/hardware.mjs';
 
 export const catalog = [
@@ -84,28 +82,13 @@ export function installationChoice(result, input) {
 
 export { download };
 
-// Publish only verified files. A hard link fails safely if another install won the race.
+// Publish only verified files. An interrupted checkpoint download continues where it stopped.
 export async function install(model, directory, report, source = download) {
   if(model.files) return installPack(model,directory,report,source);
-  const destination = join(directory, model.name);
-  const partial = join(directory, '.' + randomUUID() + '.part');
-  const hash = createHash('sha256');
-  let bytes = 0;
-  try {
-    if (await stat(destination).then(() => true, () => false)) throw Error('File already exists. Check your ComfyUI folder and refresh ComfyUI.');
-    const stream = await source(model);
-    const file = await open(partial, "wx", 0o600);
-    await pipeline(stream, async function* (chunks) {
-      for await (const chunk of chunks) {
-        bytes += chunk.length;
-        if (bytes > model.size) throw Error('Download larger than expected.');
-        hash.update(chunk);
-        report(Math.min(99, Math.floor(bytes * 100 / model.size)));
-        yield chunk;
-      }
-    }, file.createWriteStream());
-    if (bytes !== model.size || hash.digest('hex') !== model.sha) throw Error('Download failed size or SHA-256 verification.');
-    await link(partial, destination);
-    report(100);
-  } finally { await rm(partial, { force: true }); }
+  await locked(join(directory, '.studio-' + (model.id ?? model.name) + '.lock'),
+    'Another studio is installing this model. Check again after it finishes.', async () => {
+      if (await stat(join(directory, model.name)).then(() => true, () => false)) throw Error('File already exists. Check your ComfyUI folder and refresh ComfyUI.');
+      await fetchVerified(directory, model, source, bytes => report(Math.min(99, Math.floor(bytes * 100 / model.size))));
+      report(100);
+    });
 }

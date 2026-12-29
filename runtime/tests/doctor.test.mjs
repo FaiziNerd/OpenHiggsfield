@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { diagnose, formatReport, portBusy, providerKeys, redactor } from '../doctor.mjs'
+import { catalog } from '../models.mjs'
 import { keys } from '../providers.mjs'
 import { zImage } from '../workflows/z-image.mjs'
 
@@ -74,6 +75,13 @@ test('tells a damaged file, a stopped download and an unseen model apart', async
   await rm(models(root, vae))
   await rm(join(root, 'models', vae.folder, '.' + vae.sha + '.partial'))
   assert.match(find(await run(checkpoints), 'Z-Image').detail, /not in the model folder/)
+})
+
+test('reports a checkpoint download that stopped part way', async (t) => {
+  const { checkpoints } = await folder(t)
+  const model = catalog.find((m) => m.id === 'sd15')
+  await file(join(checkpoints, '.' + model.sha + '.partial'), 5000)
+  assert.match(find(await run(checkpoints), 'Checkpoint').next, /continues where it stopped/)
 })
 
 test('explains each way the connection can fail', async () => {

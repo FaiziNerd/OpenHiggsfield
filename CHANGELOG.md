@@ -20,6 +20,7 @@ A linked timeline in Editing Room now exports with its original files as OpenTim
 
 ### Fixed
 
+- An interrupted SDXL or SD 1.5 download now continues where it stopped, as the model packs already did, instead of starting 4 to 7 GB again.
 - Splitting a shot that had been trimmed shorter than a voice line's start delay left an empty sound behind, and the edit could no longer be saved as a shareable timeline. The line now waits on the second part, and affected edits can be shared again.
 
 ### New pictures and clips

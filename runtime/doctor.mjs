@@ -234,6 +234,9 @@ export async function diagnose({
     for (const model of catalog.filter((m) => !m.files)) {
       const file = await modelFile(checkpoints, model)
       if (file.state === 'present') found.push(model.name)
+      else if (file.state === 'partial')
+        add('warn', 'Checkpoint', `${model.name}: download stopped at ${gb(file.bytes)} of ${gb(model.size)}`,
+          'Start the download again in the studio. It continues where it stopped.')
       else if (file.state === 'different')
         add('warn', 'Checkpoint', `${model.name}: ${gb(file.bytes)} where ${gb(model.size)} was expected`,
           'It may be an incomplete copy. Move it aside and download it again.')
