@@ -27,7 +27,9 @@ const mime = (v: unknown) => {
 /** Whitelist timeline fields. The file contains no database identifiers or links to browser storage. */
 export async function exportEditBundle(edit: Edit) {
   if (edit.room) throw new Error('Open this multitrack edit in Editing Room and export its project archive to include all tracks and media.');
-  const ids = [...new Set([...edit.clips, ...edit.sounds, ...(edit.moments ?? []).flatMap(m => m.render ? [m.render] : [])].map(c => c.assetId))];
+  // Older splits could leave an unlinked sound with no length. It plays nothing, and the reader rejects it.
+  const sounds = edit.sounds.filter(c => c.follow || c.length > 0);
+  const ids = [...new Set([...edit.clips, ...sounds, ...(edit.moments ?? []).flatMap(m => m.render ? [m.render] : [])].map(c => c.assetId))];
   const media: Blob[] = [];
   for (const id of ids) {
     const file = await asset(id);
@@ -42,7 +44,7 @@ export async function exportEditBundle(edit: Edit) {
   });
   const cue = ({ text, start, length }: Edit['titles'][number]) => ({ text, start, length });
   const manifest = {
-    name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
+    name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
     moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade, render }) => ({
       kind, start, length, strength, x, y, fade,

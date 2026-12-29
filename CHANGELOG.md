@@ -18,6 +18,10 @@ A linked timeline in Editing Room now exports with its original files as OpenTim
 
 **Check setup** in the downloaded studio, or `node runtime/launch.mjs --doctor`, explains why local generation is not working: the connection to ComfyUI, the graphics device, missing or interrupted model files and disk space. The report hides home folders and keys, so it can go into an issue.
 
+### Fixed
+
+- Splitting a shot that had been trimmed shorter than a voice line's start delay left an empty sound behind, and the edit could no longer be saved as a shareable timeline. The line now waits on the second part, and affected edits can be shared again.
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.
