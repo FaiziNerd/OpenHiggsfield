@@ -14,8 +14,8 @@
     "prompt": "Moths circle the lamp of the petrol station, the pelican on the car roof turns its head and shifts its wings, the sleeping driver breathes, small waves on the dark sea behind. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 216467,
-    "sha256": "e8df461c6f2082ad93aa3b48273545b396038615f89cb43e51fbf0f4650ef147"
+    "bytes": 303690,
+    "sha256": "92a91069002f08b1c9285c6dafce4a34b71b72a638fe190b88eb1b43fc924cf5"
   },
   {
     "path": "reel/amber-dunes.avif",
@@ -32,8 +32,8 @@
     "prompt": "The two tiny hikers walk slowly along the sharp ridge of the dune, wind blows a thin veil of sand over the crest, the shadow side stays deep and still. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 231735,
-    "sha256": "55b9c1c325521aba10858dda7f52477395e5c4b16e289c705398f6dd8a8eb001"
+    "bytes": 303612,
+    "sha256": "f0446d2b53200a220b2cc9e6e6a27d42a47291d7184818ea6bb12e2e881b24d7"
   },
   {
     "path": "reel/animate.avif",
@@ -104,8 +104,8 @@
     "prompt": "Storm waves explode against the granite lighthouse, spray rises high and falls, the keeper in the yellow oilskin holds the rail against the wind and looks out at the sea. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 595642,
-    "sha256": "0f09bda7aee963c673abc8a2fa2ee379465e930f76bc2e8b67c964cbe2262903"
+    "bytes": 811142,
+    "sha256": "3e3b570e4dac6e8108958702f33ddda496670cd3d62eca5daf675b893d7121dd"
   },
   {
     "path": "reel/emoji.avif",
@@ -230,8 +230,8 @@
     "prompt": "The plain red double-decker bus drives through the shallow sea water and pushes a small bow wave with spray, the brass band in the lit windows sways and plays, the light of the windows and the moon shimmers on the ripples. No letters or signs on the bus. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 681987,
-    "sha256": "55387397d5ff978f0ea88a9040476f120d48a1e957ff7e890497de187553fec6"
+    "bytes": 779319,
+    "sha256": "257613e166f2d45910bcdadcba514b573cfcf460070fb7fa8180f4f4980d3e2e"
   },
   {
     "path": "reel/nine-angles.avif",
@@ -437,8 +437,8 @@
     "prompt": "The arc of water drops around the red kettle flows and falls like a fountain, steam rises from the spout, the stack of red discs turns slowly. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 272549,
-    "sha256": "3c9eb754f0385b44d2489454106c19832abb0cceca77b34dcd58f0b7ec87fc81"
+    "bytes": 358516,
+    "sha256": "90bb1c17a6f448146545f047657cd69fec961125dda6d6ff51f3d4bce6b20870"
   },
   {
     "path": "reel/talking.avif",
@@ -536,8 +536,8 @@
     "prompt": "Thick snowflakes fall slowly through the blue dusk, the warm light in the open gap of the gate flickers softly, the coat of the woman moves in the wind and the white fox turns its head. Locked-off camera on a tripod, no cut, no zoom, realistic physics, natural speed.",
     "width": 1280,
     "height": 720,
-    "bytes": 386420,
-    "sha256": "376ac5ea3f2997996ed3b5c63223f012b68096e9563f18e67a22ff5d48a2dad2"
+    "bytes": 527705,
+    "sha256": "c79ef402afaa7b1e999724e6df2d7e5171e8a06db74848e9a4197214539fbff9"
   },
   {
     "path": "reel/voxel.avif",
