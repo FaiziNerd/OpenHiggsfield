@@ -58,7 +58,8 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
   const devices = await inspectComputer(context).catch(() => undefined);
   signal.throwIfAborted();
   const checkpoints = status ? runnerOptions(status).filter(option =>
-    !goal || goal.id === (option.model.output === 'video' ? 'video' : 'z-image')) : [];
+    !goal || goal.id === (option.model.output === 'video' ? 'video' : 'z-image') ||
+    (goal.id === 'edit' && option.model.id === turbo && !option.manual)) : [];
   // The paired runner checks memory and the complete model pack. A direct listing
   // of filenames must never override a negative hardware or integrity check.
   const models = LOCAL_MODELS.filter(m => (!goal || m.id === goal.id) &&

@@ -156,6 +156,14 @@ try {
     await button('Model: Z-Image Turbo').waitFor();
     await page.goto(base + '/#/gpu');
     await button('Pick the best available model').click();
+    await button('Edit a picture').click();
+    await button('Open Image editor').waitFor();
+    await page.getByText('Z-Image Turbo', {exact:true}).waitFor();
+    await button('Open Image editor').click();
+    await button('Edit it now').waitFor();
+    assert.equal(new URL(page.url()).hash,'#/image-editing');
+    await page.goto(base + '/#/gpu');
+    await button('Pick the best available model').click();
     await button('Make a video').click();
     await page.getByText(/11 GB download/).waitFor();
     assert.equal(videoDownloads, 0);

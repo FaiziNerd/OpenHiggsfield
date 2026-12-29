@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { deviceModels, installModel, isTurbo, providerById, turbo, type Device } from '../src/index.ts';
+import { deviceModels, editSelection, installModel, isTurbo, providerById, turbo, type Device } from '../src/index.ts';
 
 const recommendation = {
   id: 'z-image', name: turbo, license: 'Apache-2.0', gb: 12.2,
@@ -55,6 +55,26 @@ const adapter = providerById('device')!;
 const mp4 = 'data:video/mp4;base64,' + btoa('\x00\x00\x00\x10ftypisom');
 const sendClip = { model: video, prompt: 'A blue kite drifting over a field', duration: '4', aspect: '9:16', seed: 42 };
 const address = 'http://127.0.0.1:43567';
+it('sends a masked Z-Image request only to the paired launcher with its chosen strength', async () => {
+  const send = vi.fn(async () => Response.json({image:'data:image/png;base64,Aw=='}));
+  const context={key:'test',url:address,fetch:send};
+  const image=new Blob([Uint8Array.of(1)],{type:'image/png'});
+  const mask=new Blob([Uint8Array.of(2)],{type:'image/png'});
+  await expect(editSelection(context,image,new Blob(),'a ceramic pot',.5)).rejects.toThrow('smaller image');
+  await expect(editSelection(context,image,mask,'',.5)).rejects.toThrow('Describe');
+  await expect(editSelection(context,image,mask,'a pot',1.1)).rejects.toThrow('strength');
+  const abort=new AbortController();
+  abort.abort();
+  await expect(editSelection({...context,signal:abort.signal},image,mask,'a pot',.75)).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  const result=await editSelection(context,image,mask,'a ceramic pot',.55);
+  expect(result.size).toBe(1);
+  expect(send).toHaveBeenCalledExactlyOnceWith(address+'/generate',expect.objectContaining({
+    method:'POST', credentials:'omit',redirect:'error',
+    body:JSON.stringify({provider:'comfyui',model:'Z-Image Turbo',prompt:'a ceramic pot',width:512,height:512,
+      image:'data:image/png;base64,AQ==',mask:'data:image/png;base64,Ag==',strength:.55})
+  }));
+});
 it('inspects installed video without starting a job and requires separate install approval', async () => {
   const send = vi.fn(async (path: string, request?: RequestInit) => {
     if (path.endsWith('/status')) return Response.json(status);

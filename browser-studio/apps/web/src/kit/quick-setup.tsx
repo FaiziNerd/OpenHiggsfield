@@ -89,7 +89,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   }
   const selected = found && bestMatch(found.options);
   const status = found?.status;
-  const recommendation = (!goal || goal.id === 'z-image') && isTurbo(status?.recommendation) ? status?.recommendation : undefined;
+  const imageGoal = !goal || goal.id === 'z-image' || goal.id === 'edit';
+  const recommendation = imageGoal && isTurbo(status?.recommendation) ? status?.recommendation : undefined;
   const film = (!goal || goal.id === 'video') && isWan(status?.video) ? status.video : undefined;
   const canFilm = film?.canInstall && !film.installed && !status?.installing;
   const canInstall = recommendation && !recommendation.installed && status?.comfy &&
@@ -106,7 +107,9 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         await connect('comfyui', { key: '', url: option.url, remember: false });
       }
       close?.();
-      window.location.hash = modelRoute(option.model);
+      if (goal?.id === 'edit') {
+        if (!/^#\/(?:image-editing|ai\/image\/edit)(?:\?|$)/.test(window.location.hash)) window.location.hash = '#/image-editing';
+      } else window.location.hash = modelRoute(option.model);
     } catch { warn('The connection was lost. Check this computer again.'); }
     finally { wait(false); }
   }
@@ -128,7 +131,7 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     {found && goal && selected && <div className="starter-ready">
       <CheckCircle2 size={24} /><h2>{names(selected)}</h2>
       <p>{selected.device ? 'This model is installed and fits the memory reported by your computer.' : 'We found the required tools and files on this computer. No model download is needed.'}</p>
-      <Button tone="lime" busy={busy} onClick={() => void open(selected)}>Open {goal.tool} <ArrowRight size={15} /></Button>
+      <Button tone="lime" busy={busy} onClick={() => void open(selected)}>Open {goal.id === 'edit' ? 'Image editor' : goal.tool} <ArrowRight size={15} /></Button>
     </div>}
     {found && (noMatch || (!goal && (canInstall || status?.installing))) && <div className="starter-help">
       {status?.installing ? <>
@@ -143,8 +146,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         {!found.engine ? <LocalLauncher desktop={status?.desktop} busy={busy} start={() => void start()} /> :
           goal?.id === 'video' && film?.reason ? <p>{film.reason}</p> :
           status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
-          (!goal || goal.id === 'z-image') && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
-          (!goal || goal.id === 'z-image') && status?.manualOptions && !status.recommendation ? <p>This computer may need more memory. Try a browser tool or choose a model manually.</p> :
+          imageGoal && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
+          imageGoal && status?.manualOptions && !status.recommendation ? <p>This computer may need more memory. Try a browser tool or choose a model manually.</p> :
           found.options.some(m => m.memoryWarning) ? <p>This model needs more memory. Try a browser tool or use the cloud.</p> :
           found.options.some(m => m.available && m.manual) ? <p>The installed models have use restrictions. Review them under Choose a model or Advanced.</p> :
           <p>Start ComfyUI Desktop, restart the launcher and check again. You can also use browser tools.</p>}
@@ -158,6 +161,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     </div>}
     {goal?.id === 'z-image' && (error || (found && noMatch && !status?.installing)) &&
       <a className="btn btn-soft" href={modelRoute(pixelArt)} onClick={close}>Try 16 × 16 pixel art in this browser</a>}
+    {goal?.id === 'edit' && (error || (found && noMatch && !status?.installing)) &&
+      <a className="btn btn-soft" href={/^#\/(?:image-editing|ai\/image\/edit)(?:\?|$)/.test(location.hash) ? location.hash : '#/image-editing'} onClick={close}>Adjust or remove in this browser</a>}
     {found && !goal && <div className="starter-models">
       {found.options.toSorted((a,b) => Number(b.available) - Number(a.available)).map(option => {
         const label = option.device ? (option.model.output === 'video' ? 'Make a video' : 'Make an image') : goals.find(g => g.id === option.model.id)?.title;

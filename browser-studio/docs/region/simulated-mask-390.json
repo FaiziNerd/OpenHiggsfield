@@ -1,0 +1,32 @@
+{
+  "fixture": "512 pixel solid blue substitute",
+  "settings": {
+    "provider": "comfyui",
+    "model": "Z-Image Turbo",
+    "prompt": "A polished blue scooter reflects the evening sun.",
+    "width": 512,
+    "height": 512,
+    "strength": 0.76
+  },
+  "result": {
+    "width": 1120,
+    "height": 630,
+    "output": [
+      1120,
+      630
+    ],
+    "model": [
+      512,
+      512
+    ],
+    "mask": [
+      512,
+      512
+    ],
+    "outside": 425715,
+    "changes": 0,
+    "altered": 251840,
+    "center": 0,
+    "wrongMask": 0
+  }
+}

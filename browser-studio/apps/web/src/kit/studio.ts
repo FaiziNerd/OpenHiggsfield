@@ -1,6 +1,6 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { browserSpeech, pixelArt, inspectDevice, deviceModels, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { browserSpeech, pixelArt, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
 import { creations, elements, flows, boards, edits, generate, isRunning, live, projects, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
@@ -102,7 +102,14 @@ export async function begin() {
 }
 
 /** A temporary local proposal. Only an accepted, masked composite belongs in the library. */
-export async function previewImageEdit(source: Blob, mask: Blob, instruction: string, signal: AbortSignal, onStatus: (text: string) => void) {
+export function pairedImageEdit() {
+  return isOn('device') && modelLists.get().device?.models.some(m => m.provider === 'device' && m.id === turbo);
+}
+export async function previewImageEdit(source: Blob, mask: Blob, instruction: string, signal: AbortSignal, onStatus: (text: string) => void, strength?: number) {
+  if (strength !== undefined) {
+    if (!pairedImageEdit()) throw new PlainError('Open GPU to check Z-Image Turbo on this computer.');
+    return editSelection({ ...contextOf('device'), signal, onStatus },source,mask,instruction,strength);
+  }
   const provider = providerById('comfyui')!;
   const model = LOCAL_MODELS.find(m => m.id === 'edit')!;
   if (!isOn(provider.id)) throw new PlainError('Connect ComfyUI to use an instruction.');

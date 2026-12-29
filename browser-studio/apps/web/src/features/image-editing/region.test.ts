@@ -3,8 +3,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { providerById } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { previewImageEdit } from '../../kit/studio.ts';
-import { adjust, initial, validateArea } from './region.ts';
+import { adjust, fitSelection, initial, validateArea } from './region.ts';
 afterEach(() => { sources.set({}); vi.restoreAllMocks(); });
+it('centers wide and tall masks in the same 512 square without a center crop', () => {
+  expect(fitSelection(1120,630)).toEqual({x:0,y:112,w:512,h:288});
+  expect(fitSelection(120,720)).toEqual({x:213,y:0,w:85,h:512});
+  expect(fitSelection(600,600)).toEqual({x:0,y:0,w:512,h:512});
+});
 it('adjusts colour and exposure without changing opacity', () => {
   const pixel = new Uint8ClampedArray([255, 0, 0, 77]);
   adjust(pixel, { ...initial, saturation: 0 });

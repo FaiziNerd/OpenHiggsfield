@@ -1,13 +1,14 @@
-import { addCreation, hasExtent, previewSize, revise, type DrawingHistory, type Mark, type Point } from '@openhiggsfield/studio-core';
+import { addCreation, hasExtent, previewSize, revise, sources, type DrawingHistory, type Mark, type Point } from '@openhiggsfield/studio-core';
 import { Button, Compare, IconButton, LinkButton, Range, Segments, toast } from '@openhiggsfield/ui';
 import { Brush, Eraser, Redo2, Sparkles, Square, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
+import { useLive } from '../../kit/live.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
 import { fromCreation, picture, save, toMedia, type Media } from '../../kit/media.ts';
 import { paint, surface } from '../../kit/paint.ts';
 import { to } from '../../kit/router.ts';
-import { askForSource, isOn } from '../../kit/studio.ts';
+import { askForSource, modelLists, pairedImageEdit } from '../../kit/studio.ts';
 import { Surface, surfaceHelp } from '../../kit/surface.tsx';
 import { initial, revision, type Mode } from './region.ts';
 import './retouch.css';
@@ -21,7 +22,13 @@ function Retouch({ photo, source, reset }: { photo: Media; source: ImageBitmap; 
   const [mode, choose] = useState<Mode>('adjust');
   const [values, adjust] = useState({ ...initial, brightness: 120 });
   const [prompt, instruct] = useState('');
-  const [proposal, preview] = useState<Media>();
+  const [proposal, preview] = useState<Media & { strength?: number }>();
+  const [strength, changeStrength] = useState(75);
+  const [method, selectMethod] = useState<'paired'|'qwen'>('paired');
+  const direct = useLive(sources).comfyui?.on;
+  useLive(modelLists);
+  const installed = pairedImageEdit();
+  const paired = mode === 'prompt' && installed && (method === 'paired' || !direct);
   const [saved, remember] = useState('');
   const [busy, status] = useState('');
   const [problem, error] = useState('');
@@ -40,13 +47,13 @@ function Retouch({ photo, source, reset }: { photo: Media; source: ImageBitmap; 
     g.save(); g.globalAlpha = .55; g.drawImage(overlay.canvas, 0, 0); g.restore();
   };
   async function propose() {
-    if (mode === 'prompt' && !isOn('comfyui')) { askForSource('Connect ComfyUI with Qwen Image Edit to change the selection.'); return; }
+    if (mode === 'prompt' && !paired && !direct) { askForSource('Set up Z-Image Turbo for this computer or connect ComfyUI with Qwen Image Edit.'); return; }
     const controller = new AbortController();
     job.current = controller;
     error(''); status('Preparing preview…');
     try {
-      const blob = await revision(source, marks, mode, values, prompt, controller.signal, status);
-      if (!controller.signal.aborted) preview(toMedia(blob, 'revision.png'));
+      const blob = await revision(source, marks, mode, values, prompt, controller.signal, status, paired ? strength/100 : undefined);
+      if (!controller.signal.aborted) preview({ ...toMedia(blob, 'revision.png'), ...(paired && {strength}) });
     } catch (e) { if (!controller.signal.aborted) error((e as Error).message); }
     finally { status(''); }
   }
@@ -55,7 +62,8 @@ function Retouch({ photo, source, reset }: { photo: Media; source: ImageBitmap; 
     status('Saving…'); error('');
     try {
       const result = await addCreation(proposal.blob, { kind: 'image', from: 'image-editing',
-        modelName: mode === 'prompt' ? 'Qwen Image Edit · masked' : mode === 'adjust' ? 'Local adjustment' : 'Texture fill',
+        modelName: proposal.strength ? 'Z-Image Turbo · masked' : mode === 'prompt' ? 'Qwen Image Edit · masked' : mode === 'adjust' ? 'Local adjustment' : 'Texture fill',
+        ...(proposal.strength && {provider:'device',model:'Z-Image Turbo',note:'Edit strength '+proposal.strength+'%'}),
         prompt: mode === 'prompt' ? prompt : 'Edited ' + photo.name });
       remember(result.id);
     } catch (e) { error((e as Error).message); }
@@ -100,8 +108,14 @@ function Retouch({ photo, source, reset }: { photo: Media; source: ImageBitmap; 
         </>}
         {mode === 'erase' && <p className="dim">Fill the selection using nearby texture. Leave some background around the object.</p>}
         {mode === 'prompt' && <>
-          <textarea className="input" rows={5} aria-label="Edit instruction" placeholder="Replace the vase with a blue ceramic pitcher" value={prompt} onChange={e => instruct(e.target.value)}/>
-          <p className="dim small">Qwen Image Edit receives the full image and a black and white guide on your connected ComfyUI server. The browser applies its result only inside the mask.</p>
+          {installed && direct && <Segments label="Editing model" value={method} onChange={selectMethod}
+            options={[['paired','Z-Image Turbo'],['qwen','Qwen Image Edit']]}/>}
+          <textarea className="input" rows={5} aria-label="Edit instruction" maxLength={paired?2000:undefined} placeholder={paired ? 'A blue ceramic pitcher with a curved handle' : 'Replace the vase with a blue ceramic pitcher'} value={prompt} onChange={e => instruct(e.target.value)}/>
+          {paired ? <>
+            <Range label="Edit strength" min={1} max={100} value={strength} show={strength+'%'} onChange={changeStrength}/>
+            <p className="dim small">Describe what should appear in the selection. Z-Image Turbo redraws it on this computer at 512 × 512. Higher strength allows larger changes. The browser keeps the original pixels outside your selection.</p>
+          </> : direct ? <p className="dim small">Qwen Image Edit receives the full image and a black and white guide on your connected ComfyUI server. The browser applies its result only inside the mask.</p> :
+            <p className="dim small">Choose <button type="button" onClick={() => askForSource()}><u>Set up a model</u></button> → Edit a picture for Z-Image Turbo. Qwen Image Edit is available under Advanced. Adjust and Remove work here without a model.</p>}
         </>}
         {mode !== 'prompt' && <p className="dim small">Runs in this browser. Your image stays on this device.</p>}
         <Button tone="lime" disabled={!marks.length || mode === 'prompt' && !prompt.trim()} onClick={() => void propose()}>Preview edit</Button>

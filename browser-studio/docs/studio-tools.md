@@ -119,6 +119,16 @@ Library references use local creation IDs. Links with those IDs only work with t
 
 The mix uses Web Audio and the existing [Editing Room renderer](../apps/web/src/kit/edit-renderer/). Reordering or resizing a shot moves its linked caption and recording. Lengthening a shot restores audio up to the original recording length. Manually trimming or moving a sound detaches it from the shot. Splitting the picture preserves the timing of the original cue across the cut.
 
+## Edit a selection
+
+Open **Image → Edit image**. Choose a picture and select **Box** or **Brush**. **Subtract** cuts holes in the mask. **Undo selection** and **Redo selection** retain the original image. For offline edits use **Adjust** or **Remove**.
+
+With Z-Image Turbo installed through the launcher, **AI edit** can redraw the selection on this computer. Pick a picture up to 24 megapixels. Describe the desired result and choose the strength. The editor fits both the picture and the grayscale selection inside a 512 × 512 square without cropping. The launcher uses red-channel values to restrict the sampled area. The browser removes the padding and applies only selected pixels at the original dimensions. Thin selections can lose detail at this scale. A separate connection to Qwen Image Edit uses a visual guide and applies the same final browser mask.
+
+**Preview edit** opens a comparison. Drag the divider, return to the selection or save a new revision to Library. **Turn into video** puts the revision in the first frame. The original stays unchanged.
+
+After building, run `node scripts/check-region.mjs` to test both viewport sizes. The check uses an original 1120 × 630 picture and a simulated solid blue model response. It exercises failed preview recovery, mask coordinates, untouched pixels, the comparison slider, saving and video handoff. See the [selection](region/selection-390.jpg), [saved revision](region/saved-revision-1440.jpg) and [measured result](region/simulated-mask-390.json). This fixture does not verify the visual quality of an actual model.
+
 ## GPU setup and model checks
 
 Open **GPU** at `#/gpu`, **Sources** at `#/sources` or the **Get started** dialog. Select **Pick the best available model** and a task, or **Choose a model** to inspect the supported local options. Opening a verified option selects the model in its composer. This step never submits a render.

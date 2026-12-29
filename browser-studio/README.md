@@ -54,7 +54,9 @@ On a phone, tap the lime button to open Image or use the menu for Video. **Profi
 
 ![Image editing entry screen with the photo chooser](../docs/screens/preview/image-editing-1440.jpg)
 
-Open **Image → Edit image** or select **Edit a region** on a Library image. Paint the area, draw a box or subtract from the selection. **Adjust** changes brightness, contrast and saturation. **Remove** borrows nearby texture. Both run locally. **AI edit** sends the image, selection guide and instruction to your connected ComfyUI server. Compare the preview and save a new copy before continuing to Video or Layers.
+Open **Image → Edit image** or select **Edit a region** on a Library image. Paint the area, draw a box or subtract from the selection. **Adjust** changes brightness, contrast and saturation. **Remove** borrows nearby texture. Both run locally.
+
+For **AI edit**, open **GPU → Pick the best available model → Edit a picture**. With Z-Image Turbo installed on the paired computer, describe what should appear in the selection and set the strength. The studio sends a 512 × 512 copy and matching mask to the local launcher. A manually connected Qwen Image Edit workflow can also accept the image and a visual guide. Compare the preview and save a new copy before continuing to Video or Layers. The [masked editor check](docs/studio-tools.md#edit-a-selection) uses a simulated model response.
 
 ## Create and animate a portrait
 

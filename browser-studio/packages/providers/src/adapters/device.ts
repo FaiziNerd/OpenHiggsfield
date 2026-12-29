@@ -59,6 +59,24 @@ export async function startDesktop(key: string, url: string, signal: AbortSignal
   const next = await request({ key, url, signal }, '/start-comfy', {});
   if (next?.desktop !== 'opening') throw Error('Open ComfyUI Desktop and check again.');
 }
+/** Local-only masked image request. The editor pads both inputs to the same 512 px square. */
+export async function editSelection(context: ProviderContext, source: Blob, mask: Blob, prompt: string, strength: number) {
+  if (!context.key || !context.url) throw new PlainError('Open the paired studio to edit this picture.');
+  if (!prompt.trim() || prompt.length > 2000) throw new PlainError('Describe the edited area in up to 2,000 characters.');
+  if (!Number.isFinite(strength) || strength < .01 || strength > 1) throw new PlainError('Choose a strength from 1 to 100%.');
+  if (![source,mask].every(file=>file.type === 'image/png' && file.size > 0 && file.size <= 4 * 2 ** 20))
+    throw new PlainError('Choose a smaller image and draw a new selection.');
+  context.signal?.throwIfAborted();
+  const [image,selection] = await Promise.all([toDataUrl(source),toDataUrl(mask)]);
+  context.signal?.throwIfAborted();
+  context.onStatus?.('Redrawing the selection on this computer…');
+  const reply = await request(context, '/generate', {
+    provider:'comfyui', model:turbo, prompt:prompt.trim(), width:512, height:512, image, mask:selection, strength
+  });
+  const data = typeof reply?.image === 'string' && /^data:(image\/(?:png|jpeg|webp));base64,([a-zA-Z0-9+/]+=*)$/.exec(reply.image);
+  if (!data) throw new PlainError('No edited picture came back. Check ComfyUI and try again.');
+  return fromBase64(data[2]!,data[1]!);
+}
 export function installModel(key: string, id: string, url = '', mode: 'automatic' | 'manual' | 'legacy' = 'automatic') {
   if (id === 'z-image') return request({ key, url }, '/install', { id });
   if (id === wan.id) return videoRequest({ key, url }, 'install');
