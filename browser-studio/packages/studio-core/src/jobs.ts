@@ -1,6 +1,6 @@
 /** Runs generations and keeps their results. A job that was accepted is written down first, so closing the page does not lose it. */
-import { PlainError, type Creation, type GenerateRequest, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { addCreation, creations, keep, sourceIds } from './library.ts';
+import { PlainError, type Creation, type GenerateRequest, type MediaResult, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
+import { creations, forget, keep, sourceIds } from './library.ts';
 import { newId } from './store.ts';
 
 const running = new Map<string, AbortController>();
@@ -8,6 +8,29 @@ export const isRunning = (id: string) => running.has(id);
 /** Stops waiting. Work that the service already accepted may still be charged there. */
 export const stop = (id: string) => running.get(id)?.abort(new DOMException('Stopped', 'AbortError'));
 const words = (error: unknown) => (error instanceof PlainError ? error.message : error instanceof Error && error.name === 'AbortError' ? 'Stopped. If the service had already started, it may still charge for it.' : error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
+
+/** Finished files this browser could not save yet. Collecting them again needs no second request to the service. */
+const unsaved = new Map<string, MediaResult[]>();
+
+/** Saves every file of a job, or none of them, so collecting the job again never leaves a second copy. */
+async function saveResults(creation: Creation, results: MediaResult[]): Promise<Creation> {
+  const saved: Creation[] = [];
+  try {
+    for (const { kind, blob } of results) {
+      const own = saved.length ? { id: newId('made'), createdAt: Date.now() } : {};
+      const item: Creation = { ...creation, ...own, status: 'done', kind, assetId: await keep(blob) };
+      saved.push(item);
+      if (item.id !== creation.id) await creations.save(item);
+    }
+  } catch (error) {
+    for (const item of saved) {
+      if (item.id !== creation.id) await creations.remove(item.id).catch(() => {});
+      await forget(item.assetId);
+    }
+    throw error;
+  }
+  return saved[0]!;
+}
 
 async function follow(creation: Creation, provider: Provider, context: ProviderContext, work: (c: ProviderContext) => ReturnType<Provider['generate']>): Promise<Creation> {
   const control = new AbortController(); running.set(creation.id, control); let now = creation;
@@ -20,10 +43,16 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
       void update({ status: 'running', note });
     }, onAccepted: (handle) => void update({ handle, status: 'running' }) });
     if (!results.length) throw new PlainError(`${provider.name} finished without a result.`);
-    const [first, ...others] = results; const { handle: _done, note: _note, ...rest } = now; now = rest; await update({ status: 'done', kind: first!.kind, assetId: await keep(first!.blob) });
-    for (const other of others) await addCreation(other.blob, { ...rest, id: newId('made'), kind: other.kind, status: 'done', createdAt: Date.now() });
+    unsaved.set(creation.id, results);
+    // The handle is the only way back to a paid job, so it stays until the files are really here.
+    const { handle: _done, note: _note, ...rest } = now;
+    now = await saveResults(rest, results);
+    unsaved.delete(creation.id);
+    await update({});
   } catch (error) {
-    const again = Boolean(now.handle && error instanceof PlainError && error.name !== 'FinalError'); await update({ status: 'failed', error: words(error), note: again ? 'resume' : '' });
+    const over = error instanceof Error && (error.name === 'FinalError' || error.name === 'AbortError');
+    const again = unsaved.has(creation.id) || Boolean(now.handle && !over);
+    await update({ status: 'failed', error: words(error), note: again ? 'resume' : '' });
   } finally { running.delete(creation.id); }
   return now;
 }
@@ -55,6 +84,15 @@ export async function generate(request: GenerateRequest, provider: Provider, con
 }
 /** Collects a job from an earlier visit. */
 export async function resume(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {
-  if (running.has(creation.id)) return creation; if (!creation.handle || !provider.resume) { const failed: Creation = { ...creation, status: 'failed', error: 'The page was closed before the service accepted this job.' }; await creations.save(failed).catch(() => {}); return failed; }
-  const { error: _error, ...clean } = creation; return follow({ ...clean, status: 'running', note: 'Checking' }, provider, context, (c) => provider.resume!(creation.handle!, c));
+  if (running.has(creation.id)) return creation;
+  const { error: _error, ...clean } = creation;
+  const waiting = unsaved.get(creation.id);
+  if (waiting) return follow({ ...clean, status: 'running', note: 'Saving' }, provider, context, async () => waiting);
+  if (!creation.handle || !provider.resume) {
+    const error = creation.note === 'resume' ? 'The page was closed before this result could be saved.' : 'The page was closed before the service accepted this job.';
+    const failed: Creation = { ...creation, status: 'failed', error, note: '' };
+    await creations.save(failed).catch(() => {});
+    return failed;
+  }
+  return follow({ ...clean, status: 'running', note: 'Checking' }, provider, context, (c) => provider.resume!(creation.handle!, c));
 }
