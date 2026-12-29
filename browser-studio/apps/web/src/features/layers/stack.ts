@@ -2,10 +2,40 @@ import { newId, type Mark, type Point } from '@openhiggsfield/studio-core';
 import { picture } from '../../kit/media.ts';
 import { paint, png, surface } from '../../kit/paint.ts';
 
-export interface Layer { id: string; name: string; image: HTMLCanvasElement; x: number; y: number; scale: number; opacity: number; visible: boolean }
-export type Tool = 'box' | 'brush' | 'move' | 'scale';
+export interface Lettering { words: string; colour: string }
+export interface Layer {
+  id: string; name: string; image: HTMLCanvasElement; x: number; y: number;
+  scale: number; opacity: number; visible: boolean; mask?: Mark[]; type?: Lettering;
+}
+export interface Scene { layers: Layer[]; id: string; back: string }
+export type Tool = 'box' | 'brush' | 'move' | 'scale' | 'mask';
 type Progress = (at: number, words: string) => void;
 export const layer = (image: HTMLCanvasElement, name: string, x = 0, y = 0): Layer => ({ id: newId('layer'), image, name, x, y, scale: 1, opacity: 1, visible: true });
+
+/** Keep type editable even after lettering is rasterized for the standard OpenRaster layer. */
+export function typeset(type: Lettering, width: number, height: number) {
+  const size = Math.max(8, Math.round(Math.min(width, height) / 9));
+  const g = surface(Math.max(1, Math.round(width * 0.94)), Math.ceil(size * 1.6));
+  g.font = `bold ${size}px sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = type.colour;
+  g.fillText(type.words, g.canvas.width / 2, g.canvas.height / 2, g.canvas.width);
+  return { type, image: g.canvas };
+}
+
+/** The mask is stored as reversible brush strokes in this layer's local coordinates. */
+export function masked(l: Layer, matte = false) {
+  if (!matte && !l.mask?.length) return l.image;
+  const { width, height } = l.image;
+  const g = surface(width, height);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, width, height);
+  if (l.mask?.length) paint(g, l.mask);
+  g.globalCompositeOperation = 'source-in'; g.drawImage(l.image, 0, 0);
+  if (matte) {
+    g.globalCompositeOperation = 'source-in'; g.fillRect(0, 0, width, height);
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#000'; g.fillRect(0, 0, width, height);
+  }
+  return g.canvas;
+}
 export async function readImage(blob: Blob, width?: number, height?: number) {
   const b = await picture(blob);
   try {
@@ -30,7 +60,7 @@ export function composite(g: CanvasRenderingContext2D, layers: Layer[]) {
   g.save(); g.imageSmoothingQuality = 'high';
   for (const l of layers.toReversed()) {
     if (!l.visible) continue;
-    const f = frame(l); g.globalAlpha = l.opacity; g.drawImage(l.image, f.x, f.y, f.width, f.height);
+    const f = frame(l); g.globalAlpha = l.opacity; g.drawImage(masked(l), f.x, f.y, f.width, f.height);
   }
   g.restore();
 }
@@ -65,6 +95,10 @@ export async function extract(base: Layer, marks: Mark[], mode: 'lift' | 'erase'
     const f = area(mask);
     object = layer(crop(mask.canvas, f), 'Subject', base.x + (f.x + f.width / 2 - width / 2) * base.scale, base.y + (f.y + f.height / 2 - height / 2) * base.scale);
     object.scale = base.scale; object.opacity = base.opacity;
+    if (base.mask?.length) {
+      // Don't reveal previously hidden pixels when cutting another layer from the base.
+      object.image = crop(masked({ ...base, image: mask.canvas }), f);
+    }
     if (mode === 'subject') return { object, background: { ...base, visible: false }, fallback: false };
   }
   if (mode === 'erase') area(mask);

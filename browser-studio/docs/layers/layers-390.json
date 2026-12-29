@@ -1,0 +1,51 @@
+{
+  "visible": {
+    "width": 1120,
+    "height": 630,
+    "clear": 682393,
+    "opaque": 8967,
+    "translucent": 14240
+  },
+  "before": {
+    "width": 96,
+    "height": 95,
+    "clear": 2017,
+    "opaque": 6893,
+    "translucent": 210
+  },
+  "after": {
+    "width": 134,
+    "height": 133,
+    "clear": 5322,
+    "opaque": 10456,
+    "translucent": 2044
+  },
+  "masked": {
+    "width": 1120,
+    "height": 630,
+    "clear": 693100,
+    "opaque": 0,
+    "translucent": 12500
+  },
+  "restored": {
+    "width": 1120,
+    "height": 630,
+    "clear": 691390,
+    "opaque": 0,
+    "translucent": 14210
+  },
+  "opaque": {
+    "width": 1120,
+    "height": 630,
+    "clear": 0,
+    "opaque": 705600,
+    "translucent": 0
+  },
+  "order": [
+    "Hub & cap",
+    "Text",
+    "Base"
+  ],
+  "identicalPNG": "f90e3e6149eb02478d55b20b12b278b8d96189a80a279e01a52e682baf58a75b",
+  "editableBytes": 1041670
+}
