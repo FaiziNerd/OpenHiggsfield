@@ -7,6 +7,7 @@ import sharp from "sharp";
 import type { GenerationRequest } from "@/lib/catalog/types";
 import { accountTotalBytes, accountUsage } from "./account-files";
 import { exampleStat, isExampleRef } from "./example-files";
+import { ffmpegInput } from "./ffmpeg-input";
 import { storedStat } from "./file-store";
 import { adoptFile, contentTypeFor, filesRel, getAsset, guardRef, readRef, scratchDir } from "./storage";
 import { runAsTenant } from "./tenant";
@@ -73,11 +74,11 @@ const CANT = "We couldn't make a smaller copy of this file. Trim the clip, or pi
 const FILES_FULL = "Your files are full, so a smaller copy can't be kept. Delete a few results, then try again.";
 
 /** A clip re-encoded at 720p at most (ffmpeg), into `out`. */
-function shrinkClip(input: string, out: string): Promise<void> {
+export function shrinkClip(input: string, out: string): Promise<void> {
   return new Promise((resolve, reject) => {
     // A few cores at most (decoding, scaling and encoding), so one copy never takes the whole server.
     const threads = String(SMALLER_COPY_LIMITS.threads);
-    const args = ["-hide_banner", "-loglevel", "error", "-y", "-filter_threads", threads, "-threads", threads, "-i", input, "-vf", "scale=-2:'min(720,ih)'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-threads", threads, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out];
+    const args = ["-hide_banner", "-loglevel", "error", "-y", "-filter_threads", threads, "-threads", threads, ...ffmpegInput(input), "-vf", "scale=-2:'min(720,ih)'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-threads", threads, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out];
     let child;
     try {
       child = spawn(/* turbopackIgnore: true */ process.env.FFMPEG_PATH || "ffmpeg", args, { stdio: ["ignore", "ignore", "ignore"] });
