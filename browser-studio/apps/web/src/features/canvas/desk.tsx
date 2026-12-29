@@ -1,5 +1,5 @@
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
-import { asset, assetLink, BOXES, boxOf, canConnect, connect, flows, keep, live, newId, runFlow, type BoxKind } from '@openhiggsfield/studio-core';
+import { asset, assetLink, BOXES, boxOf, canConnect, connect, saveCanvas, keep, live, newId, runFlow, type BoxKind } from '@openhiggsfield/studio-core';
 import { MOVES } from '@openhiggsfield/catalog';
 import { Button, Dialog, Field, IconButton, MenuItem, Pop, Spinner, toast } from '@openhiggsfield/ui';
 import { ArrowLeft, CircleCheck, ListTree, Maximize2, Minus, Play, Plus, Unplug, Trash2, TriangleAlert, Users } from 'lucide-react';
@@ -85,11 +85,11 @@ export function Desk({ first, sharing }: { first: Flow; sharing?: Sharing }) {
   const [view, setView] = useState({ x: 60, y: 40, k: 1 }); const [states, setStates] = useState<Record<string, State>>(() => lastRun(first)); const [line, setLine] = useState<{ from: string; x: number; y: number }>(); const [busy, setBusy] = useState(false); const desk = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (graph || flow === first) return;
-    const timer = setTimeout(() => void flows.save(flow).catch(() => {}), 250);
+    const timer = setTimeout(() => void saveCanvas(flow).catch(() => {}), 250);
     return () => clearTimeout(timer);
   }, [flow, graph]);
   useEffect(() => () => {
-    if (!graph) void flows.save(mine.get()).catch(() => {});
+    if (!graph) void saveCanvas(mine.get()).catch(() => {});
   }, [graph, mine]);
   const edit = (f: (x: Flow) => Flow) => {
     if (graph) graph.change(f);
@@ -152,7 +152,7 @@ export function Desk({ first, sharing }: { first: Flow; sharing?: Sharing }) {
           return { ...n, data: { ...n.data, ...patch } };
         }) }));
       }, only, { signal: current.signal, retry, hasFile: async id => !!await asset(id) });
-      if (!graph && controller.current === current) await flows.save(mine.get());
+      if (!graph && controller.current === current) await saveCanvas(mine.get());
     } catch (error) {
       toast((error as Error).message, { bad: true });
     } finally {
