@@ -2,7 +2,7 @@ import { clearModels as clear, downloadNote, runJob } from './vendor/massless/im
 import { fitWithin, modnetSize, resizeChannel, upscaleCheck, WORK_MAX } from './vendor/massless/image-tools.js';
 import type { Progress } from './stage.ts';
 
-export type LocalModel = 'depth' | 'modnet' | 'birefnet' | 'esrgan' | 'migan';
+export type LocalModel = 'depth' | 'modnet' | 'birefnet' | 'esrgan';
 /** What the first use of a model will download, in words, before anything is downloaded. */
 export const firstUse = async (model: LocalModel) => downloadNote(model);
 export const clearModels = clear;
@@ -37,7 +37,7 @@ export async function enlarge(blob: Blob, factor: 2 | 4, onProgress?: Progress):
   return fromPixels(result);
 }
 /** Fills the painted area with what is around it. `mask` is a canvas where anything not transparent is painted. */
-export async function eraseArea(blob: Blob, mask: HTMLCanvasElement, onProgress?: Progress, method: 'migan' | 'texture' = 'migan'): Promise<Blob> {
+export async function eraseArea(blob: Blob, mask: HTMLCanvasElement, onProgress?: Progress, method: 'detail' | 'texture' = 'detail'): Promise<Blob> {
   const { context, w, h } = await pixels(blob, 2048); const painted = document.createElement('canvas'); painted.width = w; painted.height = h;
   const c = painted.getContext('2d', { willReadFrequently: true })!; c.drawImage(mask, 0, 0, w, h);
   const strokes = c.getImageData(0, 0, w, h).data; const hole = Uint8Array.from({ length: w * h }, (_, i) => (strokes[i * 4 + 3]! > 20 ? 1 : 0));

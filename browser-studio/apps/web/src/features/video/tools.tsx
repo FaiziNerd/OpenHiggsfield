@@ -20,7 +20,7 @@ export function VideoTools({ clip }: { clip?: Media }) {
     try {
       const { convert } = await import('../../kit/convert.ts');
       const blob = await convert(clip.blob, mode, task.signal, tell);
-      await addCreation(blob, { kind: 'video', from: 'video', modelName: 'FFmpeg', prompt: mode === 'hdr' ? '10-bit PQ · ' + clip.name : mode + ' fps · ' + clip.name });
+      await addCreation(blob, { kind: 'video', from: 'video', modelName: 'Browser export', prompt: mode === 'hdr' ? '10-bit PQ · ' + clip.name : mode + ' fps · ' + clip.name });
       tell('Saved to your video library.');
     } catch (e) { tell(task.signal.aborted ? 'Stopped.' : (e as Error).message); }
     finally { busy(false); }
@@ -32,7 +32,7 @@ export function VideoTools({ clip }: { clip?: Media }) {
         <option value="hdr">SDR to HDR · 10-bit PQ</option>
       </select>
     </Field>
-    <p className="small dim">{mode === 'hdr' ? 'Maps Rec. 709 to BT.2020 PQ with 203 nit white. Use a 10-bit H.264 player. Lost highlights stay clipped.' : 'Motion interpolation estimates the frames between existing frames.'} Runs in this browser. Short clips work best.</p>
+    <p className="small dim">{mode === 'hdr' ? 'Maps Rec. 709 to BT.2020 PQ with 203 nit white. Use a 10-bit VP9 player. Lost highlights stay clipped.' : 'Motion interpolation estimates the frames between existing frames.'} Runs in this browser. Short clips work best.</p>
     {working ? <Button onClick={() => control.current?.abort()}>Stop export</Button> : <Button disabled={!clip} onClick={() => void start()}>Convert locally</Button>}
     <small role="status">{status}</small>
   </div>;

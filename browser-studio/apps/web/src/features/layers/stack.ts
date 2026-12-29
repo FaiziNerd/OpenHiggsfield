@@ -70,8 +70,8 @@ export async function extract(base: Layer, marks: Mark[], mode: 'lift' | 'erase'
   if (mode === 'erase') area(mask);
   const original = await png(base.image); let fallback = false;
   const texture = () => eraseArea(original, mask.canvas, tell, 'texture');
-  const filled = subject === 'exact' ? await texture() : await eraseArea(original, mask.canvas, tell, 'migan').catch(() => {
-    fallback = true; tell(0, 'Erase model unavailable. Filling with nearby texture.');
+  const filled = subject === 'exact' ? await texture() : await eraseArea(original, mask.canvas, tell, 'detail').catch(() => {
+    fallback = true; tell(0, 'Trying a lighter texture fill.');
     return texture();
   });
   // Erase can return a smaller picture. Keep all pixels outside the hole at original resolution.

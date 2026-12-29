@@ -55,7 +55,7 @@ function Editor({ photo, original, reset }: { photo: Media; original: Layer; res
   };
   const separate = (mode: 'lift' | 'erase' | 'subject') => void work(async () => {
     const { object, background, fallback } = await extract(base, marks, mode, what, tell);
-    if (fallback) toast('The erase model failed. Filled the hole with nearby texture.');
+    if (fallback) toast('The high-resolution fill failed. Used a lighter texture fill.');
     const next = replace(background);
     if (object) { object.name = `Object ${layers.length}`; next.unshift(object); }
     update({ layers: next, id: object?.id ?? base.id }); setTool('move'); setMarks([]);
@@ -86,7 +86,7 @@ function Editor({ photo, original, reset }: { photo: Media; original: Layer; res
       <div className="row between"><h1 className="display">Layers</h1><Button size="small" disabled={!past.length} onClick={() => { setScene(past.at(-1)!); setPast(past.slice(0, -1)); setTool('move'); setMarks([]); }}><Undo2 size={15} />Undo</Button></div>
       {selecting ? <>
         <Segments label="Subject" value={what} options={[['any', 'Anything'], ['person', 'Person'], ['exact', 'Exact area']]} onChange={setWhat} />
-        <p className="small dim">{what === 'exact' ? 'Keep the exact shape you draw. Fill with nearby texture. No downloads.' : <>Find edges inside your selection. First use downloads about {what === 'any' ? '100–192' : '7'} MB for cut-out and 28 MB for erase, plus the runtime.</>} Your picture stays here.</p>
+        <p className="small dim">{what === 'exact' ? 'Keep the exact shape you draw. Fill with nearby texture. No downloads.' : <>Find edges inside your selection. First use downloads about {what === 'any' ? '100–192' : '7'} MB for cut-out, plus the runtime. Erasing uses nearby texture without a download.</>} Your picture stays here.</p>
         <Button tone="lime" disabled={!marks.length} onClick={() => separate('lift')}><Scissors size={15} />Lift object and fill hole</Button>
         <Button disabled={!marks.length} onClick={() => separate('erase')}><Eraser size={15} />Erase selection</Button>
         {what !== 'exact' && !marks.length && <><Button tone="line" onClick={() => separate('subject')}>Cut out the whole subject</Button>

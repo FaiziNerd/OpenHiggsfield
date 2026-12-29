@@ -4,7 +4,7 @@
 
 Chrome checked the routes below on the local browser build at 1440 and 390 pixels wide. Each check required visible main content and recorded uncaught errors, failed requests and horizontal page overflow. These checks cover rendering. They cannot verify account privileges, model results or visual identity. The full Next.js server has a separate route tree.
 
-The image and video launchers passed prompt selection, model search and prompt transfer into the editor. App search retained the Soundscape query after opening its form and going back. Studio marketing uses the project's existing preview media. The featured titles, offers and home card art differ from the public reference.
+The image and video launchers passed prompt selection, model search and prompt transfer into the editor. App search retained the Soundscape query after opening its form and going back. The [procedural scene renderer](../browser-studio/scripts/render-previews.mjs) supplies all 64 browser previews. The studio uses original art, example prompts and titles.
 
 ## Navigation and local profile
 
@@ -16,8 +16,9 @@ In production Chrome the mobile bar opened Image, Community, Library and Profile
 
 At 1440 × 900 and 390 × 844, Chrome opened GPU, Sources and the Get started dialog. The initial view hid the connection fields. Tests supplied simulated local metadata to the production build using the same requests as the launcher and a directly accessible ComfyUI server.
 
-- Both **Pick the best available model → Make an image** and **Choose a model** opened Image with Z-Image Turbo selected when the default graph was present. The launcher path also opened SDXL Base after its recommendation matched an installed checkpoint. The browser used the assigned runner address, marked every proxied request and kept the pairing token out of both web storage areas.
-- A missing model showed its licence before the download action. The check stopped there. With the server unavailable, **Use browser tools** opened a storyboard and **Use the cloud → Import a finished file** opened Library. The flow sent no install or render requests. Compatibility with a particular GPU, downloaded model or paid provider requires separate verification.
+- **Pick the best available model → Make an image** and **Choose a model** opened the paired Image composer with Z-Image Turbo selected. SDXL and SD 1.5 remain manual choices. The pairing token stayed out of browser storage.
+- The simulated runner verified free-space warnings, explicit download actions, interrupted installation, retry and progress. A simulated Wan installation opened Video with a three-second duration. The [Desktop sequence](../browser-studio/docs/setup/desktop-start-390.jpg) checked separate installation, manual startup, restart, failed launch and successful polling. No simulation triggered an actual model download or Desktop launch.
+- Real local runs used [Mini Pixel Art](../browser-studio/docs/local-runs/sprite.json) from Image and [Kokoro Q8](../browser-studio/docs/local-runs/speech.json) from Audio. The [Canvas template](../browser-studio/docs/local-runs/canvas.json) used speech generation and normalization. Each reopened in Library and downloaded in Chrome.
 - In **Storyboard → Preview & export**, a four-second film used three test tones to distinguish the continuous soundtrack, a first recording extended with its shot from one to two seconds and a short recording in the final shot. Chrome checked playback, seek, an exported MP4 and the saved Editing Room timeline at both widths. Decoded audio at 0.4, 1.4, 2.4, 3.4 and 3.86 seconds matched the expected mix, including the gap between recordings and the short recording’s silent tail. Automated tests also cover edits to shot timing and cue links after portable timeline transfer.
 
 ## Additional workflow checks

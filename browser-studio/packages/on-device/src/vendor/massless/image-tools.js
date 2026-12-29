@@ -278,33 +278,6 @@ export function contextRect(box, w, h, margin = 0.75, minPad = 32) {
   return { x, y, w: Math.min(w, box.x1 + px + 1) - x, h: Math.min(h, box.y1 + py + 1) - y };
 }
 
-/** MI-GAN pipeline inputs: uint8 planar RGB and a uint8 mask where 255 is kept and 0 is filled. */
-export function miganInputs(rgba, hole, w, h) {
-  const n = w * h;
-  const image = new Uint8Array(3 * n);
-  const mask = new Uint8Array(n);
-  for (let i = 0, p = 0; i < n; i++, p += 4) {
-    image[i] = rgba[p];
-    image[n + i] = rgba[p + 1];
-    image[2 * n + i] = rgba[p + 2];
-    mask[i] = hole[i] ? 0 : 255;
-  }
-  return { image, mask };
-}
-
-/** Planar uint8 RGB result back into RGBA: only hole pixels change, alpha is kept. */
-export function applyFill(rgba, planar, hole, w, h) {
-  const n = w * h;
-  const out = new Uint8ClampedArray(rgba);
-  for (let i = 0, p = 0; i < n; i++, p += 4) {
-    if (!hole[i]) continue;
-    out[p] = planar[i];
-    out[p + 1] = planar[n + i];
-    out[p + 2] = planar[2 * n + i];
-  }
-  return out;
-}
-
 /** Copy a rectangle out of an RGBA image. */
 export function cropRGBA(rgba, w, r) {
   const out = new Uint8ClampedArray(r.w * r.h * 4);

@@ -56,15 +56,6 @@ export const MODELS = {
       wasm: { url: HF('onnx-community/depth-anything-v2-small', '4472b7362082ad9968fee890ca0f1e5aca36b93d', 'onnx/model_quantized.onnx'), sha256: 'fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d', size: 27258801 },
     },
   },
-  migan: {
-    name: 'MI-GAN',
-    task: 'erase',
-    license: 'MIT',
-    source: 'Picsart-AI-Research/MI-GAN, 512 Places2 ONNX pipeline from andraniksargsyan/migan',
-    files: {
-      wasm: { url: HF('andraniksargsyan/migan', '1538c135034b8cfe7a8472f34d09c8a5a45b17a7', 'migan_pipeline_v2.onnx'), sha256: '6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b', size: 28079181 },
-    },
-  },
 };
 
 /** The file a model uses on a backend ('webgpu' or 'wasm'). */

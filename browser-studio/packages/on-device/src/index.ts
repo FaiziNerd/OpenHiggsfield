@@ -17,3 +17,5 @@ export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Prog
   return runJob<SpeechLine[]>('transcribe', { samples }, { transfer: [samples.buffer], onProgress });
 }
 export { levelSpeech } from './voice/kokoro.ts';
+
+export { convert, type Mode } from './convert.ts';

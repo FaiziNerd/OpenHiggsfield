@@ -6,7 +6,7 @@
 import { MODELS } from './image-models.js';
 import { fetchVerified, loadRuntime, releaseModels, withModel as runModel } from './model-runtime.js';
 import {
-  rgbaToCHW, toMatte, upscaleTiled, downsample2x, miganInputs, applyFill, maskBox, contextRect,
+  rgbaToCHW, toMatte, upscaleTiled, downsample2x, maskBox, contextRect,
   cropRGBA, cropChannel, resizeRGBA, resizeChannel, pasteHole, fitWithin, ESRGAN_REACH,
 } from './image-tools.js';
 import { recognize } from '../../speech.ts';
@@ -56,28 +56,14 @@ async function upscale({ rgba, w, h, factor }) {
 async function erase({ rgba, w, h, hole, method }) {
   const box = maskBox(hole, w, h);
   if (!box) throw new Error('Paint over what you want to remove first.');
-  if (method === 'migan') {
-    return withModel('migan', async ({ session: s, ort, backend }) => {
-      progress(1, 'Filling in');
-      const rect = contextRect(box, w, h, 1.5, 128);
-      const crop = cropRGBA(rgba, w, rect);
-      const holeCrop = cropChannel(hole, w, rect);
-      const { image, mask } = miganInputs(crop, holeCrop, rect.w, rect.h);
-      const out = await s.run({
-        image: new ort.Tensor('uint8', image, [1, 3, rect.h, rect.w]),
-        mask: new ort.Tensor('uint8', mask, [1, 1, rect.h, rect.w]),
-      });
-      const filled = applyFill(crop, out.result.data, holeCrop, rect.w, rect.h);
-      const data = pasteHole(rgba, w, filled, rect, holeCrop);
-      return { result: { data, w, h, backend }, transfer: [data.buffer] };
-    });
-  }
+  if (hole.every(value => value)) throw Error('Leave some background outside your selection.');
+  const detailed = method === 'detail';
   // Texture copy (PatchMatch, as in the Video page's clean plate): no download, works anywhere
   progress(0.5, 'Filling in');
-  const rect = contextRect(box, w, h, 0.75, 32);
+  const rect = contextRect(box, w, h, detailed ? 1.5 : 0.75, detailed ? 128 : 32);
   const crop = cropRGBA(rgba, w, rect);
   const holeCrop = cropChannel(hole, w, rect);
-  const small = fitWithin(rect.w, rect.h, 512);
+  const small = fitWithin(rect.w, rect.h, detailed ? 1024 : 512);
   const c = small.scaled ? resizeRGBA(crop, rect.w, rect.h, small.w, small.h) : crop;
   const hs = small.scaled ? resizeChannel(holeCrop.map((v) => v * 255), rect.w, rect.h, small.w, small.h).map((v) => (v > 0 ? 1 : 0)) : holeCrop;
   const n = small.w * small.h;
@@ -86,7 +72,7 @@ async function erase({ rgba, w, h, hole, method }) {
     for (let i = 0; i < n; i++) a[i] = c[i * 4 + k];
     return a;
   });
-  inpaint(chans, small.w, small.h, hs);
+  inpaint(chans, small.w, small.h, hs, { budget: detailed ? 52000 : 26000 });
   const filledSmall = new Uint8ClampedArray(n * 4);
   for (let i = 0; i < n; i++) {
     filledSmall[i * 4] = chans[0][i];

@@ -38,7 +38,7 @@ it('cuts only the selected crop, uses the clipped matte as the erase mask and pr
   expect(contexts[1]!.drawImage).toHaveBeenCalledWith(base.image, 1, 0, 2, 2, 0, 0, 2, 2);
   expect(cutOut).toHaveBeenCalledWith(expect.any(Blob), { fine: true, onProgress: tell });
   expect(contexts[0]!.globalCompositeOperation).toBe('source-in');
-  expect(eraseArea).toHaveBeenCalledWith(expect.any(Blob), contexts[0]!.canvas, tell, 'migan');
+  expect(eraseArea).toHaveBeenCalledWith(expect.any(Blob), contexts[0]!.canvas, tell, 'detail');
   expect(frame(object!)).toEqual({ x: 1, y: 1, width: 1, height: 1 });
   expect(background.image).not.toBe(base.image); expect(frame(background)).toEqual(frame(base));
 });
@@ -52,10 +52,10 @@ it('uses the existing texture fill for exact shapes without a model', async () =
   await extract(base, [box], 'lift', 'exact', vi.fn());
   expect(cutOut).not.toHaveBeenCalled(); expect(vi.mocked(eraseArea).mock.lastCall![3]).toBe('texture');
 });
-it('keeps the same object and mask when the erase model is unavailable', async () => {
-  const { base } = setup(); vi.mocked(eraseArea).mockRejectedValueOnce(new Error('Download failed'));
+it('keeps the same object and mask when the high-resolution fill fails', async () => {
+  const { base } = setup(); vi.mocked(eraseArea).mockRejectedValueOnce(new Error('Out of memory'));
   const result = await extract(base, [box], 'lift', 'person', vi.fn());
   const calls = vi.mocked(eraseArea).mock.calls;
-  expect(calls.map((c) => c[3])).toEqual(['migan', 'texture']); expect(calls[1]![1]).toBe(calls[0]![1]);
+  expect(calls.map((c) => c[3])).toEqual(['detail', 'texture']); expect(calls[1]![1]).toBe(calls[0]![1]); expect(calls[1]![0]).toBe(calls[0]![0]);
   expect(result.fallback).toBe(true); expect(result.object).toBeDefined(); expect(cutOut).toHaveBeenCalledTimes(1);
 });

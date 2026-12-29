@@ -1,0 +1,102 @@
+[
+  {
+    "mode": "dub",
+    "width": 1440,
+    "fps": 24,
+    "codec": "avc1.64001e",
+    "audioCodec": "Opus",
+    "playback": {
+      "width": 640,
+      "height": 360,
+      "duration": 4,
+      "audioSeconds": 3.9335,
+      "rms": 0.066228280155895,
+      "delta": 12.694305555555555,
+      "audioLag": {
+        "score": 0.9999794703532133,
+        "ms": 0
+      }
+    },
+    "sha256": "7cbbea678d9070ebb9df0d6f49b80eb24c384ddb80082e0fede7339aac2c3f75"
+  },
+  {
+    "mode": "hdr",
+    "width": 1440,
+    "fps": 24,
+    "codec": "vp09.02.51.10.01.09.16.09.00",
+    "audioCodec": "Opus",
+    "playback": {
+      "width": 640,
+      "height": 360,
+      "duration": 4,
+      "audioSeconds": 3.9335,
+      "rms": 0.06623508878778785,
+      "delta": 9.418333333333333,
+      "audioLag": {
+        "score": 0.9999682390182713,
+        "ms": 0
+      }
+    },
+    "sha256": "db0d12d6b8fecb8dd83b92fda8657bee786f48c26994cd6bd9415da9ca931d8c"
+  },
+  {
+    "mode": "30",
+    "width": 390,
+    "fps": 30,
+    "codec": "avc1.64001e",
+    "audioCodec": "Opus",
+    "playback": {
+      "width": 640,
+      "height": 360,
+      "duration": 4,
+      "audioSeconds": 3.9335,
+      "rms": 0.06623508878778785,
+      "delta": 12.589930555555556,
+      "audioLag": {
+        "score": 0.9999682390182713,
+        "ms": 0
+      }
+    },
+    "sha256": "436bb5446c076585ba2716abae0f952360326b58f221dc03937e85e94788610e"
+  },
+  {
+    "mode": "48",
+    "width": 1440,
+    "fps": 48,
+    "codec": "avc1.64001f",
+    "audioCodec": "Opus",
+    "playback": {
+      "width": 640,
+      "height": 360,
+      "duration": 4,
+      "audioSeconds": 3.9335,
+      "rms": 0.06623508878778785,
+      "delta": 12.643472222222222,
+      "audioLag": {
+        "score": 0.9999682390182713,
+        "ms": 0
+      }
+    },
+    "sha256": "df780c1fade213528b1f268cea44764cb99a7235833246bfb7891f385f3a94d2"
+  },
+  {
+    "mode": "60",
+    "width": 390,
+    "fps": 60,
+    "codec": "avc1.64001f",
+    "audioCodec": "Opus",
+    "playback": {
+      "width": 640,
+      "height": 360,
+      "duration": 4,
+      "audioSeconds": 3.9335,
+      "rms": 0.06623508878778785,
+      "delta": 12.598680555555555,
+      "audioLag": {
+        "score": 0.9999682390182713,
+        "ms": 0
+      }
+    },
+    "sha256": "c459de53cb7cc0a03b731550f23f6e1c33985950c10cde6a4a25bf78e3bcbc17"
+  }
+]

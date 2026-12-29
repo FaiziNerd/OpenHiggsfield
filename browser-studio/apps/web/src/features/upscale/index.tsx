@@ -16,7 +16,7 @@ import './upscale.css';
 export default function Upscale({ query }: PageProps) {
   const [kind, setKind] = useState<'image' | 'video'>('image'); const [way, setWay] = useState<'here' | 'model'>('here'); const [file, setFile] = useState<Media>(); const [factor, setFactor] = useState<'2' | '4'>('2'); const [busy, setBusy] = useState<{ at: number; words: string }>(); const [out, setOut] = useState<{ blob: Blob; url: string; size: string }>(); const [note, setNote] = useState(''); const made = useMade((c) => c.from === 'upscale');
   const filter = useCallback((m: ModelSpec) => /upscal|enhance|crisp/i.test(`${m.id} ${m.name}`) && (kind === 'video' ? Boolean(m.slots.video) : Boolean(m.slots.references || m.slots.start)), [kind]); const draft = useDraft({ kind, from: 'upscale', filter }); const local = kind === 'image' && way === 'here';
-  useEffect(() => { void fromCreation(query.get('use')).then((m) => { if (m) { setFile(m); if (m.kind === 'video') setKind('video'); } }); void import('@openhiggsfield/on-device').then((k) => k.firstUse('esrgan')).then((w) => setNote(typeof w === 'string' ? w : '')).catch(() => {}); }, []);
+  useEffect(() => { void fromCreation(query.get('use')).then((m) => { if (m) { setFile(m); if (m.kind === 'video') setKind('video'); } }); void import('@openhiggsfield/on-device').then((k) => k.firstUse('esrgan')).then((w) => setNote(w.text)).catch(() => {}); }, []);
   const start = async () => {
     if (!file) { toast('Add a file first.'); return; } if (!local) { void draft.send('Upscale and restore fine detail. Change nothing else.', kind === 'video' ? { video: input(file)! } : { references: [input(file)!] }); return; }
     setBusy({ at: 0, words: 'Starting' }); setOut(undefined);

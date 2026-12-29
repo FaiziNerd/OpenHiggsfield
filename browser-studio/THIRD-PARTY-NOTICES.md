@@ -23,8 +23,6 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 | Package | Licence |
 | --- | --- |
-| @ffmpeg/ffmpeg 0.12.15 | MIT |
-| @ffmpeg/types 0.12.4 | MIT |
 | @fontsource-variable/inter 6.0.1 | OFL-1.1 |
 | @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
 | @protobufjs/aspromise 1.1.2 | BSD-3-Clause |
@@ -47,6 +45,8 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | long 5.3.2 | Apache-2.0 |
 | lucide-react 1.96.0 | ISC |
 | mp4-muxer 5.2.2 | MIT |
+| mp4box 2.6.0 | BSD-3-Clause |
+| oflow 0.4.0 | MIT |
 | onnxruntime-common 1.30.0 | MIT |
 | onnxruntime-web 1.30.0 | MIT |
 | platform 1.3.6 | MIT |
@@ -61,16 +61,15 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 
 ## Loaded only when you use them
 
-These are not stored in this repository. The browser downloads them from their own pages when a tool needs them, and checks them against a fixed fingerprint.
+The optional image and caption workers fetch these files on first use and check their fingerprints. Pixel art and speech use the bundled ONNX Runtime Web package and can load verified model files from the local launcher.
 
 | File | Licence | For |
 | --- | --- | --- |
-| [FFmpeg core 0.12.10](https://github.com/ffmpegwasm/ffmpeg.wasm) | GPL-2.0-or-later | Local video export and dubbing |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT | Runs the models below |
 | [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small) | Apache-2.0 | Measure depth |
-| [BiRefNet lite](https://github.com/ZhengPeng7/BiRefNet) | MIT | Cut out |
-| [MODNet](https://github.com/ZHKKKe/MODNet) | Apache-2.0 | Cut out |
-| [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) | MIT | Erase |
+| [BiRefNet lite](https://huggingface.co/studioludens/birefnet-lite-512) | MIT | Cut out |
+| [MODNet](https://huggingface.co/Xenova/modnet) | Apache-2.0 | Cut out |
+| [Whisper tiny.en](https://huggingface.co/Xenova/whisper-tiny.en) | Apache-2.0 | Caption English speech |
 | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD-3-Clause | Enlarge |
 
 The model files that ComfyUI workflows ask for have their own licences. The app names the file, its size and its page before you download it, and `packages/providers/src/workflows/weights.json` lists all of them.
