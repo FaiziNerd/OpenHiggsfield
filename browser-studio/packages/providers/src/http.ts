@@ -9,7 +9,8 @@ const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, r
 
 /** Pulls the readable part out of the many shapes services use for errors. */
 export function reason(body: unknown, status: number): string {
-  const b = body as Record<string, any> | null;
+  // Google wraps some errors in a list.
+  const b = (Array.isArray(body) ? body[0] : body) as Record<string, any> | null;
   const first = Array.isArray(b?.detail) ? b.detail[0]?.msg : b?.detail;
   const text = b?.error?.message ?? b?.message ?? (typeof first === 'string' ? first : first?.message) ?? (typeof b?.error === 'string' ? b.error : undefined);
   if (typeof text === 'string' && text.trim()) return text.trim().slice(0, 300);
