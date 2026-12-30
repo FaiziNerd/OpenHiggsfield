@@ -3,6 +3,7 @@ import { getAsset, putAsset, useAssetUrl } from "../../core/assets.ts";
 import type { Project, Shot } from "../../core/model.ts";
 import { updateProject, useProject, useSelectedShot } from "../../core/store.ts";
 import type { UiModule } from "../../modules.ts";
+import { saveTake } from "../takes/takes.ts";
 import { api, clipSeconds, defaultPrompt } from "./request.ts";
 
 /** Changes one shot's data without overwriting edits made while a job was running. */
@@ -18,8 +19,11 @@ const starting = new Set<string>();
 
 function Form({ project, shot }: { project: Project; shot: Shot }) {
   const [key, setKey] = useState(rememberedKey);
-  const [prompt, setPrompt] = useState(() => defaultPrompt(project, shot));
-  const [useImage, setUseImage] = useState(!!shot.imageId);
+  // Until they are changed by hand, both follow edits made to the shot while this tab is open.
+  const [ownPrompt, setPrompt] = useState<string>();
+  const [wantsImage, setUseImage] = useState(true);
+  const prompt = ownPrompt ?? defaultPrompt(project, shot);
+  const useImage = wantsImage && !!shot.imageId;
   const [resolution, setResolution] = useState("720p");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,7 +49,11 @@ function Form({ project, shot }: { project: Project; shot: Shot }) {
         setStatus("Downloading the video...");
         const video = await (await api(`video?id=${encodeURIComponent(id)}`, key, { signal })).blob();
         const videoId = await putAsset(video);
-        change(shot.id, (s) => ({ ...s, videoId, extras: { ...s.extras, generate: {} } }));
+        change(shot.id, (s) => {
+          // The clip already on the shot may have been paid for, so it stays as a take.
+          const kept = s.videoId ? saveTake(s) : s;
+          return { ...kept, videoId, extras: { ...kept.extras, generate: {} } };
+        });
         return setStatus("The video is saved on this shot.");
       }
       setStatus("Generating. This can take several minutes.");
