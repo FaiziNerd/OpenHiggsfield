@@ -48,3 +48,26 @@ it('exports all selected sources and settings and omits discarded takes and brow
   expect(JSON.parse(json).refs[0].guide).toBe(true);
   close(draft);
 });
+
+it('persists runtime-fitted shot lengths and keeps attached media and production ZIP intact', async () => {
+  const { fitRuntime } = await import('./runtime.ts');
+  const original = board();
+  const id = original.shots[0]!.id;
+  const fitted = fitRuntime(original.shots.map(s => s.durationSec), 30);
+  expect(fitted.status).toBe('ok');
+  original.shots = original.shots.map((shot, i) => ({ ...shot, durationSec: fitted.lengths[i]! }));
+
+  await saveStory(original);
+  const bytes = unzipSync(new Uint8Array(await (await productionZip(original)).arrayBuffer()));
+  close(original);
+
+  const restored = (await readStory())!;
+  expect(restored.shots.map(s => s.durationSec)).toEqual(fitted.lengths);
+  expect(restored.shots.reduce((sum, s) => sum + s.durationSec, 0)).toBe(30);
+  expect(restored.images[id]).toBeTruthy();
+  expect(restored.previous[id]).toBeTruthy();
+  expect(restored.sounds[id]).toMatchObject({ volume: .54, delay: .3, full: 9 });
+  expect(restored.guideId).toBe(restored.refs[0]?.url);
+  expect(JSON.parse(strFromU8(bytes['storyboard.json']!)).shots.map((s: { durationSec: number }) => s.durationSec)).toEqual(fitted.lengths);
+  close(restored);
+});

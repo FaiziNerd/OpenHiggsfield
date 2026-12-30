@@ -11,6 +11,7 @@ The boat sails across a bathtub.
 ```
 
 - Use **Auto** for a paragraph. It groups sentences into up to eight shots and suggests framing and camera moves.
+- Use **Fit to runtime** to scale every shot proportionally to a 15s, 30s, 60s or custom total length while keeping each shot between 1s and 12s. Undo restores the previous timing.
 - For each shot, set the timing and framing. **New sketch** draws a rough view of a built-in 3D scene using WebGL. Use **Set still** for your own artwork. **Previous still** swaps the last two versions.
 - To generate a picture, [connect Z-Image Turbo](../local-model.md) and choose **Z-Image draft**. You can add up to four cast references and pick one as a composition guide. Faces can vary between shots.
 
