@@ -6,7 +6,7 @@ export { generate, isRunning, resume, stop } from './jobs.ts';
 export * from './project.ts';
 export * from './direction.ts';
 export { buildPrompt, cameraWords, lookWords, toCsv, toMarkdown } from './prompts.ts';
-export { exportBundle, importBundle, readBundle, deleteFilmForever } from './bundle.ts';
+export { canShare, exportBundle, importBundle, readBundle, deleteFilmForever } from './bundle.ts';
 export { mainColours, rate } from './colours.ts';
 export { BOXES, boxOf, canConnect, connect, order, runFlow, type BoxKind, type StepState, type Value } from './flow.ts';
 export { syncAnimatic, setTransition, transitionLimit, clipVolume, addClip, changeClip, clipAt, lengthOf, MIN, moveClip, newEdit, removeItem, splitAt } from './edit.ts';
