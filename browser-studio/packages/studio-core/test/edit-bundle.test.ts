@@ -54,6 +54,17 @@ it('round-trips subject tracking with corrections and rejects unordered or out-o
   await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
 });
 
+it('keeps the export loudness, leaves older files without one and refuses an unknown target', async () => {
+  const edit = await example();
+  const plain = await (await readEditBundle(await exportEditBundle(edit))).importCopy();
+  expect(plain).not.toHaveProperty('loudness');
+  for (const loudness of ['peak', -14] as const) {
+    const copy = await (await readEditBundle(await exportEditBundle({ ...edit, loudness }))).importCopy();
+    expect(copy.loudness).toBe(loudness);
+  }
+  await expect(exportEditBundle({ ...edit, loudness: 3 as never })).rejects.toThrow('incomplete');
+});
+
 it('previews a self-contained timeline without changing the edit shelf or copying duplicate media', async () => {
   const edit = await example();
   const count = edits.items.get().length;

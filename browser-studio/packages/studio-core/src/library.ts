@@ -104,7 +104,11 @@ export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Tran
 export interface Title { id: string; text: string; start: number; length: number }
 export interface Caption { shotId?: string; id: string; text: string; start: number; length: number }
 export type CaptionStyle = 'box' | 'outline' | 'yellow';
+/** How loud an export should be. Left out, the mix is exported exactly as set on the timeline. */
+export type ExportLoudness = 'peak' | -14 | -16 | -23;
+export const exportLoudness: readonly ExportLoudness[] = ['peak', -14, -16, -23];
 export interface Edit {
+  loudness?: ExportLoudness;
   /** Native multitrack projects keep their full scene and media in the browser file system. */
   room?: { id: string; clips: number; duration: number; sourceId?: string };
   moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }

@@ -89,7 +89,7 @@ export async function convert(clip: Blob, mode: Mode|'120'|'resize', signal: Abo
       sound = await soundtrack(await voice!.arrayBuffer(), true);
       if (mix && sound) {
         status('Mixing both tracks');
-        sound = await mixAudio(mix.original ? await original() : null, sound, seconds, mix);
+        sound = await mixAudio(mix.original ? await original() : null, sound, seconds, mix, signal);
       }
     } else sound = await original();
     signal.throwIfAborted();
