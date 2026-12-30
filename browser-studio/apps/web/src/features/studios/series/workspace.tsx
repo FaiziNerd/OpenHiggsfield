@@ -3,6 +3,7 @@ import { Button, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { usePictureHistory, type PictureHistory } from '../../../kit/picture-history.ts';
 import { newerDraft, sharedDraft, type SharedDraft } from '../../../kit/shared-draft.ts';
+import { letter } from '../../../kit/shortcut.ts';
 
 let storage: ReturnType<typeof createStore> | undefined;
 const store = () => storage ??= createStore('openhiggsfield-series','shows');
@@ -110,7 +111,7 @@ export function useWorkspace<T extends {title:string}>(kind:string, initial:()=>
     function key(event:KeyboardEvent) {
       if (event.defaultPrevented || event.altKey || !event.ctrlKey && !event.metaKey) return;
       if (event.target instanceof HTMLElement && event.target.closest('input,textarea,[contenteditable=true],dialog')) return;
-      const key=event.key.toLowerCase();
+      const key=letter(event);
       if (key!=='z' && key!=='y') return;
       event.preventDefault();
       if (event.shiftKey || key==='y') redo(); else undo();

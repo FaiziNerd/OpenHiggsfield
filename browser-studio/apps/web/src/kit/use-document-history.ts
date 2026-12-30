@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Doc, UndoManager } from 'yjs';
+import { letter } from './shortcut.ts';
 
 export function useUndoKeys(undo: () => void, redo: () => void, enabled = true) {
   useEffect(() => {
@@ -9,7 +10,7 @@ export function useUndoKeys(undo: () => void, redo: () => void, enabled = true) 
       if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if (event.target instanceof HTMLElement && (event.target.isContentEditable ||
         event.target.closest('textarea, input:not([type="range"]):not([type="checkbox"])'))) return;
-      const name = event.key.toLowerCase();
+      const name = letter(event);
       if (name !== 'z' && name !== 'y') return;
       event.preventDefault();
       if (event.shiftKey || name === 'y') redo();
