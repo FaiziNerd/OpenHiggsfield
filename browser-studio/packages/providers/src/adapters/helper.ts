@@ -16,6 +16,7 @@ export const computerVoice: Provider = {
 };
 
 const NAME = 'Replicate';
+const fieldsOf = (m: any) => { const schemas = m.latest_version?.openapi_schema?.components?.schemas ?? {}; return readFields(schemas.Input ?? {}, schemas); };
 const auth = (c: ProviderContext): Record<string, string> => (c.key ? { authorization: `Bearer ${c.key}` } : {});
 const PICKS: Record<string, MediaKind> = { 'text-to-image': 'image', 'image-editing': 'image', 'text-to-video': 'video', 'image-to-video': 'video', 'text-to-speech': 'audio' };
 async function collect(h: JobHandle, c: ProviderContext): Promise<MediaResult[]> {
@@ -29,10 +30,10 @@ export const replicate: Provider = {
   id: 'replicate', name: NAME, about: 'Thousands of community models. Its server refuses calls from web pages, so it needs the local helper.', needs: 'key', local: false, inBrowser: false, defaultUrl: 'http://127.0.0.1:4747', keyPage: 'https://replicate.com/account/api-tokens', makes: ['image', 'video', 'audio'],
   async models(c) {
     if (!c.key) throw new PlainError(`Add your ${NAME} key first.`);
-    const lists = await Promise.all(Object.entries(PICKS).map(async ([slug, output]) => ((await callJson(NAME, `${base(c)}/api/replicate/collections/${slug}`, c, { headers: auth(c) }).catch(() => ({ models: [] }))).models as any[]).map((m): ModelSpec => ({ ...specFrom({ id: `${m.owner}/${m.name}`, provider: 'replicate', name: m.name, maker: m.owner, output, about: m.description ?? '' }, readFields(m.latest_version?.openapi_schema?.components?.schemas?.Input ?? {})), ...(m.latest_version ? {} : { partial: true }) }))));
+    const lists = await Promise.all(Object.entries(PICKS).map(async ([slug, output]) => ((await callJson(NAME, `${base(c)}/api/replicate/collections/${slug}`, c, { headers: auth(c) }).catch(() => ({ models: [] }))).models as any[]).map((m): ModelSpec => ({ ...specFrom({ id: `${m.owner}/${m.name}`, provider: 'replicate', name: m.name, maker: m.owner, output, about: m.description ?? '' }, fieldsOf(m)), ...(m.latest_version ? {} : { partial: true }) }))));
     const all = lists.flat(); return all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i);
   },
-  async describe(model, c) { const m = await callJson(NAME, `${base(c)}/api/replicate/models/${model.id}`, c, { headers: auth(c) }); return specFrom(model, readFields(m.latest_version?.openapi_schema?.components?.schemas?.Input ?? {})); },
+  async describe(model, c) { const m = await callJson(NAME, `${base(c)}/api/replicate/models/${model.id}`, c, { headers: auth(c) }); return specFrom(model, fieldsOf(m)); },
   async generate(request, c) {
     const input = await inputFor(request, (m) => toDataUrl(m.blob)); c.onStatus?.('Sending');
     const job = await callJson(NAME, `${base(c)}/api/replicate/models/${request.model.id}/predictions`, c, { headers: auth(c), json: { input }, paid: true });
