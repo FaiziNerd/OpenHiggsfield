@@ -1,6 +1,6 @@
 /** The local helper that comes with this app (apps/runner): speech with this computer's own voices, and Replicate, which pages cannot call directly. */
 import { PlainError, type JobHandle, type MediaKind, type MediaResult, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { call, callJson, download, FinalError, poll, toDataUrl } from '../http.ts';
+import { call, callJson, download, FinalError, NotFoundError, poll, toDataUrl } from '../http.ts';
 import { inputFor, specFrom } from '../spec.ts';
 import { findFiles, readFields } from './fal.ts';
 
@@ -25,6 +25,17 @@ async function collect(h: JobHandle, c: ProviderContext): Promise<MediaResult[]>
   if (!found.length) throw new PlainError(`${NAME} finished but sent no ${kind}.`);
   return Promise.all(found.map(async (u) => ({ kind, blob: await download(NAME, `${base(c)}/api/replicate/file?url=${encodeURIComponent(u)}`, c) })));
 }
+/** Only official models have their own address for new jobs. Every other model answers 404 there and runs by version. */
+async function submit(model: string, input: Record<string, unknown>, c: ProviderContext) {
+  const api = `${base(c)}/api/replicate`; const headers = auth(c);
+  try { return await callJson(NAME, `${api}/models/${model}/predictions`, c, { headers, json: { input }, paid: true }); }
+  catch (error) {
+    if (!(error instanceof NotFoundError)) throw error;
+    const version = (await callJson(NAME, `${api}/models/${model}`, c, { headers })).latest_version?.id;
+    if (!version) throw error;
+    return callJson(NAME, `${api}/predictions`, c, { headers, json: { version, input }, paid: true });
+  }
+}
 export const replicate: Provider = {
   id: 'replicate', name: NAME, about: 'Thousands of community models. Its server refuses calls from web pages, so it needs the local helper.', needs: 'key', local: false, inBrowser: false, defaultUrl: 'http://127.0.0.1:4747', keyPage: 'https://replicate.com/account/api-tokens', makes: ['image', 'video', 'audio'],
   async models(c) {
@@ -35,7 +46,7 @@ export const replicate: Provider = {
   async describe(model, c) { const m = await callJson(NAME, `${base(c)}/api/replicate/models/${model.id}`, c, { headers: auth(c) }); return specFrom(model, readFields(m.latest_version?.openapi_schema?.components?.schemas?.Input ?? {})); },
   async generate(request, c) {
     const input = await inputFor(request, (m) => toDataUrl(m.blob)); c.onStatus?.('Sending');
-    const job = await callJson(NAME, `${base(c)}/api/replicate/models/${request.model.id}/predictions`, c, { headers: auth(c), json: { input }, paid: true });
+    const job = await submit(request.model.id, input, c);
     const handle = { id: String(job.id), kind: request.model.output }; c.onAccepted?.(handle); return collect(handle, c);
   },
   resume: collect,
