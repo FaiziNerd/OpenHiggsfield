@@ -1,5 +1,5 @@
 import type { Creation } from '@openhiggsfield/contracts';
-import { annotateFiles, asset, boards, creations, edits, isRunning, moveToTrash, removeCreation, stop } from '@openhiggsfield/studio-core';
+import { annotateFiles, asset, boards, creations, edits, elsewhere, isRunning, moveToTrash, removeCreation, stop } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Empty, IconButton, MenuItem, Pop, Spinner, toast } from '@openhiggsfield/ui';
 import { AudioLines, Clapperboard, Copy, Download, Ellipsis, Film, Heart, Image as ImageIcon, LayoutGrid, Maximize, Plug, RefreshCw, Trash2, TriangleAlert, Wand } from 'lucide-react';
 import { useState } from 'react';
@@ -64,7 +64,9 @@ export function Viewer({ id, onClose }: { id: string | undefined; onClose: () =>
       .then(() => toast(`Added to ${b.name}.`), report); }}>{b.name}</MenuItem>)}</Pop>}</div><p className="faint small">{new Date(c.createdAt).toLocaleString()} · {c.from === 'upload' ? 'Imported file' : c.provider === 'on-device' ? 'Made on this computer' : c.modelName}</p></aside></div></Dialog>;
 }
 export function CreationCard({ c, onOpen }: { c: Creation; onOpen: () => void }) {
+  const away = useLive(elsewhere).has(c.id) && c.status !== 'failed' && !isRunning(c.id);
   if (c.status === 'done') return <article className="made"><button type="button" className="made-open" aria-label={`Open ${(c.title || c.prompt).slice(0, 60) || c.modelName}`} onClick={onOpen}><Media creation={c} /></button><div className="made-bar"><IconButton label="Favourite" aria-pressed={Boolean(c.favourite)} onClick={() => like(c)}><Heart size={15} fill={c.favourite ? 'currentColor' : 'none'} /></IconButton><IconButton label="Download" onClick={() => void download(c)}><Download size={15} /></IconButton><Pop label="More" className="icon-btn" width={230} face={<Ellipsis size={16} />}>{() => <><NextSteps c={c} /><MenuItem icon={<Trash2 size={15} />} onClick={() => discard(c.id)}>Delete</MenuItem></>}</Pop></div></article>;
+  if (away) return <article className="made made-running"><div className="made-state"><Spinner size={20} /><strong>Working in another tab</strong><p>The result shows up here when it is ready.</p></div></article>;
   const active = c.status !== 'failed' && isRunning(c.id);
   const recover = !active && (c.note === 'resume' || c.handle && c.status !== 'failed');
   return <article className={`made made-${c.status}`}><div className="made-state">
