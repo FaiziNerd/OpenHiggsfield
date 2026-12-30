@@ -1,6 +1,6 @@
 import { PlainError, type ProviderContext } from '@openhiggsfield/contracts';
 
-const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) return reject(signal.reason);
   const stop = () => { clearTimeout(timer); reject(signal!.reason); };
   const timer = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
