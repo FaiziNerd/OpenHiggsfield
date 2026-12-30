@@ -31,3 +31,16 @@ it('casts people in scripts that do not put spaces around names', () => {
 it('does not find a name inside a longer word', () => {
   expect(seen('Marathon runners pass. राम घर जाता है। रामायण मेज़ पर है।', 'Mara', 'राम')).toEqual([[], ['राम'], []]);
 });
+
+it('does not turn a heading without a place into a shot', () => {
+  expect(breakdown('INT. \nAda waits.').map((s) => s.action)).toEqual(['Ada waits.']);
+});
+
+it('reads a line with a huge gap or many titles without freezing the page', () => {
+  const gap = '\t'.repeat(60_000);
+  const started = performance.now();
+  expect(breakdown(`INT. KITCHEN${gap}- NIGHT\nAda waits.`).map((s) => s.action)).toEqual(['Ada waits. Place: kitchen, night.']);
+  breakdown(`INT. ${gap}\u2028`);
+  expect(sentences('Dr. '.repeat(20_000) + 'Ada waits.')).toHaveLength(1);
+  expect(performance.now() - started).toBeLessThan(2000);
+});

@@ -43,9 +43,11 @@ const MOVE_RULES: [RegExp, string][] = [[/\b(walks?|runs?|follows?|chases?|drive
 const TITLE = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sgt|Lt|Capt|Gen|Col|Rev)\.\s*$/;
 export const sentences = (scene: string) => scene.split(/\n+/).flatMap((line) => {
   const found: string[] = [];
+  let open = false;
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(line)) {
-    if (TITLE.test(found.at(-1) ?? '')) found.push(found.pop() + segment);
+    if (open) found.push(found.pop() + segment);
     else found.push(segment);
+    open = TITLE.test(segment);
   }
   return found.map((s) => s.trim());
 }).filter((s) => /[\p{L}\p{N}]/u.test(s));
@@ -63,10 +65,10 @@ const mentioned = (sentence: string, cast: Character[]) => cast.filter(({ name }
   return names(sentence, full) || (last.length > 2 || JOINED.test(last)) && names(sentence, last);
 }).map((c) => c.id);
 /** Script headings such as "INT. KITCHEN - NIGHT" say where the next lines happen. They are not a shot. */
-const HEADING = /^\s*(?:(?:INT|EXT)\.?\s*\/\s*(?:EXT|INT)|I\/E|INT|EXT)\b[.\s]+(.+)$/;
+const HEADING = /^\s*(?:(?:INT|EXT)\.?\s*\/\s*(?:EXT|INT)|I\/E|INT|EXT)\b[.\s]+([^.\s].*)?$/;
 export const breakdown = (scene: string, cast: Character[] = []): Shot[] => {
   let place = '';
-  return scene.split(/\n+/).flatMap((line) => { const heading = HEADING.exec(line)?.[1]; if (heading) { place = heading.trim().toLowerCase().replace(/\s+[-–—]+\s+/g, ', ').replace(/\.$/, ''); return []; } return sentences(line).map((s) => shotFrom(s, place, cast)); });
+  return scene.split(/\n+/).flatMap((line) => { const heading = HEADING.exec(line); if (heading) { place = (heading[1] ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/ [-–—]+ /g, ', ').replace(/\.$/, ''); return []; } return sentences(line).map((s) => shotFrom(s, place, cast)); });
 };
 const shotFrom = (sentence: string, place: string, cast: Character[]): Shot => { const framing = first(sentence, FRAME_RULES, 'medium'); return newShot({ title: framing[0]!.toUpperCase() + framing.slice(1), framing, move: first(sentence, MOVE_RULES, 'static'), durationSec: Math.min(8, Math.max(2, Math.round(sentence.split(/\s+/).length / 3) + 1)), action: place ? `${sentence} Place: ${place}.` : sentence, characterIds: mentioned(sentence, cast) }); };
 
