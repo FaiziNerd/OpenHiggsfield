@@ -102,6 +102,7 @@ it('asking twice for the same result collects it once', async () => {
   const waiting = { id: 'made_1', kind: 'image', status: 'failed', note: 'resume', prompt: 'cat', provider: 'test', model: 'm', modelName: '', from: 'image', createdAt: 1, handle: { id: 'job' } } as const;
   await one.creations.save(waiting);
   const both = [one.resume(waiting, provider, context), one.resume(waiting, provider, context)];
+  await vi.waitFor(() => expect(collected).toHaveBeenCalled());
   finish(new Error('Still busy'));
   await Promise.all(both);
   expect(collected).toHaveBeenCalledOnce();
