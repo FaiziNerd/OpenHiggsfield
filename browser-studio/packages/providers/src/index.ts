@@ -1,7 +1,8 @@
 import { device } from './adapters/device.ts';
 import { launcherImage } from './adapters/launcher-image.ts';
 export { launcherImage, preferredImage } from './adapters/launcher-image.ts';
-export { deviceModels, inspectDevice, installModel, isTurbo, turbo, turboSize, isWan, wan, startDesktop, editSelection, type Device, type DeviceChoice, type VideoChoice } from './adapters/device.ts';
+export { deviceModels, inspectDevice, installModel, isTurbo, turbo, turboSize, isWan, wan, startDesktop, editSelection, type Device, type DeviceChoice, type VideoChoice, type SetupFailure } from './adapters/device.ts';
+export { formatSetupDiagnostics, inferSetupStep, sanitizeDiagnosticText, setupStepLabel, type SetupDiagnosticsInput } from './device-diagnostics.ts';
 /** Every place a picture, clip, voice or answer can come from. To add one: write a module in adapters/ and list it here. */
 import type { Provider } from '@openhiggsfield/contracts';
 import { browserVoice } from './adapters/browser-voice.ts';
