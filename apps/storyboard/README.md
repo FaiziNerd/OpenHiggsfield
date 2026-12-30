@@ -13,6 +13,7 @@ Open `http://127.0.0.1:5173`. It needs Node 22.13 or newer.
 | Tab | What it does |
 | --- | --- |
 | **Scene to shots** | Turn a written scene into a shot list. |
+| **Screenplay** | Open a Fountain or Final Draft script and storyboard the scenes you choose. |
 | **Camera** | Direct each shot and reuse director presets. |
 | **Characters** | Keep people and wardrobe the same across shots. |
 | **Animatic** | Play the board and export it as a video. |
