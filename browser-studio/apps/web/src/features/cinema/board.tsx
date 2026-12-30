@@ -20,6 +20,7 @@ import { shotPictures } from './shot-pictures.ts';
 import { Inspector, useInspectorTab } from './inspector.tsx';
 import { LookBar } from './look.tsx';
 import { ShotView } from './shot-view.tsx';
+import { letter } from '../../kit/shortcut.ts';
 
 export function Board({ project }: { project: Project }) {
   const latest = useRef(project);
@@ -105,7 +106,7 @@ export function Board({ project }: { project: Project }) {
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || !((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') || document.querySelector('dialog[open]')) return;
+      if (e.defaultPrevented || e.altKey || !((e.metaKey || e.ctrlKey) && letter(e) === 's') || document.querySelector('dialog[open]')) return;
       e.preventDefault();
       persist(latest.current, true);
     };

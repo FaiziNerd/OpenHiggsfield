@@ -6,6 +6,7 @@ import { picture, type Media } from './media.ts';
 import { flatten, paint } from './paint.ts';
 import { Surface, surfaceHelp } from './surface.tsx';
 import './draw.css';
+import { letter } from './shortcut.ts';
 
 const tools = [
   ['brush', 'Brush', 'B', Brush], ['arrow', 'Arrow', 'A', ArrowUpRight], ['curve', 'Motion arrow', 'M', CornerRightUp],
@@ -51,7 +52,7 @@ export function DrawDialog({ source, drawing, close, apply }: Props) {
   };
   const key = (e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || busy) return;
-    const k = e.key.toUpperCase();
+    const k = letter(e).toUpperCase();
     if (e.ctrlKey || e.metaKey) {
       if (k !== 'Z' && k !== 'Y') return;
       edit(k === 'Y' || e.shiftKey ? 'redo' : 'undo');
