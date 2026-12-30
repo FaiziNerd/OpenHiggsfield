@@ -13,6 +13,7 @@ import { go } from '../../kit/router.ts';
 import { Art, Drawn } from '../../kit/scene.tsx';
 import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
+import { BeatCuts, seconds } from './beat-cuts.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
 import { copyBoard, renderStill, sketch } from './takes.ts';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
@@ -330,7 +331,8 @@ export default function Storyboard({ query }: PageProps){
           <Button tone="lime" disabled={invalid} onClick={() => void open('preview')}>Preview &amp; export</Button></div>
         {sound('score','Soundtrack',duration)}
       </div>
-      <div className="section-head"><h2>{shots.length} shots · {duration}s</h2>
+      <BeatCuts shots={shots} score={sounds.score} apply={lengths=>update(shots.map((s,i)=>({...s,durationSec:lengths[i]!})))}/>
+      <div className="section-head"><h2>{shots.length} shots · {seconds(duration)}s</h2>
         <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button></div>
       <p className="dim small">Sketch draws a rough camera view from built-in scenes. Cast pictures travel to Cinema.
         {model ? ' Z-Image renders one draft on this computer. Its guide can influence the composition.' : <> For a locally generated picture, <a href="#/gpu">set up Z-Image Turbo</a>.</>}</p>
@@ -357,7 +359,7 @@ export default function Storyboard({ query }: PageProps){
         <div className="row wrap">
           <select aria-label={'Framing '+(i+1)} className="chip" value={shot.framing} onChange={e=>patch(shot.id,{framing:e.target.value as Framing})}>{FRAMINGS.map(s=><option key={s}>{s}</option>)}</select>
           <select aria-label={'Move '+(i+1)} className="chip" value={shot.move} onChange={e=>patch(shot.id,{move:e.target.value})}>{MOVES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
-          <select aria-label={'Seconds '+(i+1)} className="chip" value={shot.durationSec} onChange={e=>patch(shot.id,{durationSec:+e.target.value})}>{Array.from({length:12},(_,j)=><option key={j} value={j+1}>{j+1}s</option>)}</select>
+          <select aria-label={'Seconds '+(i+1)} className="chip" value={shot.durationSec} onChange={e=>patch(shot.id,{durationSec:+e.target.value})}>{!Number.isInteger(shot.durationSec) && <option value={shot.durationSec}>{seconds(shot.durationSec)}s</option>}{Array.from({length:12},(_,j)=><option key={j} value={j+1}>{j+1}s</option>)}</select>
         </div>
         {sound(shot.id, 'Shot audio ' + (i + 1), shot.durationSec)}
       </article>)}</div>
