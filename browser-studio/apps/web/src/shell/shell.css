@@ -16,7 +16,7 @@ main { outline: 0; } .frame-site { background: var(--page); min-height: 80dvh; o
 .drawer {overflow-y:auto;overscroll-behavior:contain}
 .top-logo{display:flex;gap:7px;align-items:center;white-space:nowrap}
 .top-logo strong{font-size:16px;letter-spacing:-.04em}
-@media(max-width:1280px){.top nav>a{padding:0 5px}.top nav{gap:1px}}
+@media(max-width:1400px){.top nav>a{padding:0 5px}.top nav{gap:1px}}
 @media(max-width:1180px){.top nav>a:nth-of-type(10),.top nav>a:nth-of-type(12){display:none}}
 @media(max-width:360px){.top-logo strong{display:none}}
 .hits a[aria-current=true]{background:var(--soft)}
@@ -84,7 +84,7 @@ main { outline: 0; } .frame-site { background: var(--page); min-height: 80dvh; o
 .creation-menu:is(.mega-community,.mega-more) .creator-columns {padding-top:16px}
 .creation-menu.mega-more .creator-links a {margin-inline-end:52px}
 .creation-menu.mega-more .creator-links button {position:absolute;top:0;inset-inline-end:0}
-@media(min-width:1281px) {
+@media(min-width:1401px) {
   .top {padding-right:8px}
   .top nav>a {letter-spacing:0}
   .top nav>a:nth-child(7) {margin-inline:2px}
