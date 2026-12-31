@@ -273,7 +273,7 @@ export default function Transfer({ mode, query }: { mode:Mode; query:URLSearchPa
         <details open={!d.clip}>
           <summary>Try a four-second example</summary>
           <div className="performance-examples">{(Object.keys(examples) as (keyof typeof examples)[]).map(id=>
-            <button type="button" key={id} onClick={()=>example(id)}><img alt="" src={'./reel/'+id+'.jpg'}/>{examples[id]}</button>
+            <button type="button" key={id} onClick={()=>example(id)}><img alt="" src={'./reel/'+id+'.avif'}/>{examples[id]}</button>
           )}</div>
         </details>
         {finished && exportURL && <>
@@ -306,7 +306,7 @@ export default function Transfer({ mode, query }: { mode:Mode; query:URLSearchPa
           <h2>Drawing style</h2>
           <div className="performance-looks">
             {(Object.keys(looks) as (keyof typeof looks)[]).map(id=><button key={id} type="button" aria-pressed={d.look===id} onClick={()=>change({look:id})}>
-              <img alt="" src={'./reel/'+looks[id][2]+'.jpg'}/>{looks[id][0]}
+              <img alt="" src={'./reel/'+looks[id][2]+'.avif'}/>{looks[id][0]}
             </button>)}
           </div>
           <p className="small dim">{looks[d.look][1]} The pictures show the colour palette.</p>

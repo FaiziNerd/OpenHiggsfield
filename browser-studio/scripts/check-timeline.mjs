@@ -7,7 +7,7 @@ import { checkBrowser, root } from './check-browser.mjs';
 import { delta, downloadButton, exportMovie, frame, number, preview } from './editor-output.mjs';
 
 const voice = join(root, 'docs/local-runs/speech.wav');
-const inputs = ['amber-dunes.jpg', 'after-hours.jpg'].map(name => join(root, 'apps/web/public/reel', name));
+const inputs = ['amber-dunes.avif', 'after-hours.avif'].map(name => join(root, 'apps/web/public/reel', name));
 const title = 'Daybreak';
 
 async function soundCheck(video, reference) {

@@ -383,7 +383,16 @@ describe("skills add", () => {
   it("reads a skill's name and the internal flag", () => {
     expect(skillHead(skill("launch-video"))).toEqual({ name: "launch-video", internal: false });
     expect(skillHead(skill("wip", "metadata:\n  title: WIP\n  internal: true\n"))).toEqual({ name: "wip", internal: true });
+    expect(skillHead(skill("spaced", "metadata:\n\n  title: WIP\n\n  internal: true\n"))).toEqual({ name: "spaced", internal: true });
+    expect(skillHead(skill("nested", "metadata:\n  title: WIP\nother:\n  internal: true\n"))).toEqual({ name: "nested", internal: false });
     expect(skillHead("no frontmatter")).toEqual({ name: null, internal: false });
+  });
+
+  it("reads a header with a lot of metadata at once", () => {
+    const lines = Array.from({ length: 13 }, (_, i) => `    key${i}: value\n`).join("");
+    const from = performance.now();
+    expect(skillHead(skill("long", `metadata:\n${lines}license: MIT\n`))).toEqual({ name: "long", internal: false });
+    expect(performance.now() - from).toBeLessThan(1000);
   });
 
   it("finds skills the way the skills CLI does: the root, container folders, categories, shadowing", () => {

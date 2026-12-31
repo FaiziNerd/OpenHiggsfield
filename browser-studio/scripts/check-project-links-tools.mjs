@@ -56,7 +56,7 @@ await checkBrowser(async({page,base,goto,width,mobile,route,capture,write,button
 
   await go(1);
   await page.getByRole('heading',{name:'Lip sync',exact:true}).waitFor();
-  await upload('Add portrait',join(root,'apps/web/public/reel/headshot.jpg'));
+  await upload('Add portrait',join(root,'apps/web/public/reel/headshot.avif'));
   await upload('Recording',voice);
   await page.waitForFunction(()=>document.querySelector('.portrait-grid audio')?.readyState>=1);
   info.recordingSeconds=await page.locator('.portrait-grid audio').evaluate(audio=>audio.duration);

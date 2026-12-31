@@ -1,6 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { Flow, FlowNode, FlowEdge } from '@openhiggsfield/contracts';
-import { asset, boxOf, canConnect, flows, forget, keep, newId } from '@openhiggsfield/studio-core';
+import { asset, boxOf, canConnect, canShare, flows, forget, keep, newId } from '@openhiggsfield/studio-core';
 import { inspectSharedMedia } from './duration.ts';
 import { ending } from './media.ts';
 
@@ -79,8 +79,7 @@ export async function readCanvas(file: Blob, inspect = inspectSharedMedia) {
       const kind = key === 'assetId' ? 'image' : boxOf(type)?.output;
       const bytes = files[path], mime = data.types[path];
       if ((key === 'assetId' && type !== 'upload') || !path.startsWith('media/') || !bytes?.length ||
-        typeof mime !== 'string' || !mime.startsWith(kind + '/') ||
-        !/^(image\/(jpeg|png|gif|avif|webp)|video\/(mp4|webm|quicktime)|audio\/(wav|x-wav|mp4|mpeg|webm|ogg))(;[^\r\n]*)?$/.test(mime)) throw badFile();
+        !canShare(mime) || !mime.startsWith(kind + '/')) throw badFile();
       if (!sources.has(path)) {
         const blob = new Blob([new Uint8Array(bytes)], { type: mime });
         await inspect(blob);

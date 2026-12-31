@@ -81,7 +81,7 @@ await checkBrowser(async({base,page,goto,width,mobile,capture,write,button})=>{
   await page.getByLabel('Product or topic').fill(topic);
   await page.getByLabel('Opening message').fill('Follow the signal lights');
   await click(page.locator('.campaign .slot-ask'));
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/night-crossing.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/night-crossing.avif'));
   await page.getByRole('dialog').waitFor({state:'hidden'});
   await click(button('Shorts Studio'));
   await click(page.locator('.campaign-grid .format').filter({hasText:'Three tips'}));

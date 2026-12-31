@@ -63,7 +63,7 @@ await checkBrowser(async ({page,base,goto,button,capture,write})=>{
   await button('Find cuts again').waitFor({timeout:90000});
   const remove=page.getByRole('button',{name:/^Remove cut at /});
   while (await remove.count()) await remove.first().click();
-  await upload('Add reference pictures','apps/web/public/reel/figurine.jpg');
+  await upload('Add reference pictures','apps/web/public/reel/figurine.avif');
   if (motion) {
     await page.getByLabel('What to change').selectOption('object');
     await button('Mark centre').click();

@@ -53,7 +53,7 @@ try {
   await button('Use browser tools').click();
   await page.getByRole('link',{name:/Remove a background/}).click();
   await page.locator('.slot-ask').click();
-  const input='apps/web/public/reel/product-shot.jpg';
+  const input='docs/local-runs/cutout-source.jpg';
   await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,input));
   const quick=page.getByRole('tab',{name:'Quick',exact:true});
   await quick.waitFor();

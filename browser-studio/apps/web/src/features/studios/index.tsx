@@ -6,7 +6,8 @@ import { lazy, useRef, useState, type CSSProperties } from 'react';
 import type { PageProps } from '../../features.ts';
 import { Card, STUDIO_ART } from '../../kit/fan.tsx';
 import { go } from '../../kit/router.ts';
-import { Art } from '../../kit/scene.tsx';
+import { photosFor } from '../../kit/photos.ts';
+import { Art, Drawn } from '../../kit/scene.tsx';
 import { SeriesShelf } from './series/shelf.tsx';
 import { hasEpisodes, rememberTopic } from './episodes/launch.ts';
 import { Campaign } from './campaign.tsx';
@@ -25,6 +26,7 @@ const SeriesStudio = lazy(() => import('./series/index.tsx'));
 function Studio({ studio: s, initialFormat }: { studio: StudioData; initialFormat?: string }) {
   const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(s.inputs.map((i) => [i.id, i.initial ?? ''])));
   const [format, setFormat] = useState(s.formats.find(item => item.id === initialFormat)?.id ?? s.formats[0]!.id);
+  const photos = photosFor(s.formats.map((x) => ({ name: `${s.id} ${x.id}`, about: x.beats[0]!.action })));
   const f = s.formats.find((x) => x.id === format)!; const beats = f.beats.map((b) => { const action = fillPrompt(b.action, answers); return { ...b, action: action.charAt(0).toUpperCase() + action.slice(1) }; });
   const [building, setBuilding] = useState(false);
   const build = async () => {
@@ -63,7 +65,7 @@ function Studio({ studio: s, initialFormat }: { studio: StudioData; initialForma
   }
   return <div ref={studio} className="studio" style={{ '--accent': s.accent, '--glow': s.glow, '--accent-ink': '#120d12' } as CSSProperties}>
     {drama && <section className="drama-entry">
-      <div className="drama-scene"><Art name={s.name} scene={STUDIO_ART[s.id]!} live seconds={14}/></div>
+      <div className="drama-scene"><Art name={s.name} photo={STUDIO_ART[s.id]!.photo} live seconds={14}/></div>
       <h1>Short Drama</h1>
       <p>Plan a vertical episode, shape the cast and cut a first version in your browser.</p>
       <a className="drama-import" aria-label="Import a script" href="#/studios/series/drama?tab=script">
@@ -77,7 +79,7 @@ function Studio({ studio: s, initialFormat }: { studio: StudioData; initialForma
     </section>}
     {(s.id==='anime'||s.id==='short-drama') && <SeriesShelf vertical={s.id==='short-drama'}/>}
     <section className={drama?'drama-planner':'studio-hero'}>
-      {drama ? <div><h2>Build a shot list</h2><p>{s.about}</p></div> : <><div className="studio-back"><Art name={s.name} scene={STUDIO_ART[s.id]!} live seconds={14} /></div><div className="studio-title"><p className="stub-tag">{s.name}</p><h1 className="display">{s.title[0]}<br /><span>{s.title[1]}</span></h1><p>{s.about}</p>
+      {drama ? <div><h2>Build a shot list</h2><p>{s.about}</p></div> : <><div className="studio-back"><Art name={s.name} photo={STUDIO_ART[s.id]!.photo} live seconds={14} /></div><div className="studio-title"><p className="stub-tag">{s.name}</p><h1 className="display">{s.title[0]}<br /><span>{s.title[1]}</span></h1><p>{s.about}</p>
       {hasEpisodes(s.id) && <div className="stack" style={{marginTop:18}}>
         <div className="row wrap">
           <a className="btn btn-white" href={'#/studios/'+s.id+'/narrate'}
@@ -97,8 +99,8 @@ function Studio({ studio: s, initialFormat }: { studio: StudioData; initialForma
       {s.id==='musical' && <LinkButton href="#/musical-cards">Make a musical card</LinkButton>}
       {(s.id==='anime'||s.id==='short-drama') && <LinkButton href={s.id==='anime'?'#/original-series':'#/studios/series/drama'} tone="lime">Import script or edit episodes <ArrowRight size={14} /></LinkButton>}</div></>}
     <form className="studio-form" onSubmit={(e) => { e.preventDefault(); void build(); }}>{s.inputs.map((i) => i.type === 'choice' ? <div key={i.id} className="field"><span>{i.label}</span><div className="row wrap">{i.options!.map((o) => <button key={o} type="button" className="chip" aria-pressed={answers[i.id] === o} onClick={() => setAnswers({ ...answers, [i.id]: o })}>{o}</button>)}</div></div> : <Field key={i.id} label={i.label}><input className="input" value={answers[i.id]} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} /></Field>)}<button type="submit" disabled={building} className="generate"><span><Sparkles size={15} />Build the shot list</span></button></form></section>
-    <div className="page"><div className="section-head"><div><h2>Pick a format</h2><p>Each one is an order of shots. You can change every shot afterwards.</p></div></div><div className={`grid ${s.formats.length > 2 ? 'grid-3' : 'grid-2'} keep-1`}>{s.formats.map((x) => <button key={x.id} type="button" className="format" aria-pressed={x.id === format} onClick={() => setFormat(x.id)}><Art name={`${s.id} ${x.id}`} about={x.beats[0]!.action} move={x.beats[0]!.move} /><strong>{x.name}</strong><small>{x.about} · {x.beats.length} shots · {x.beats.reduce((n, b) => n + b.seconds, 0)} s</small></button>)}</div>
-      <section className="section"><div className="section-head"><h2>{f.name}</h2><Button tone="lime" disabled={building} onClick={() => void build()}>Open as a film <ArrowRight size={14} /></Button></div><div className={`beats ${s.aspect === '16:9' ? '' : 'beats-tall'}`}>{beats.map((b, i) => <article key={b.title + i} className="hover-play"><Art name={`${s.id} ${b.title}`} about={b.action} move={b.move} /><b>{i + 1}</b><h3>{b.title}<small>{b.seconds} s</small></h3><p>{b.action}</p></article>)}</div></section></div></div>;
+    <div className="page"><div className="section-head"><div><h2>Pick a format</h2><p>Each one is an order of shots. You can change every shot afterwards.</p></div></div><div className={`grid ${s.formats.length > 2 ? 'grid-3' : 'grid-2'} keep-1`}>{s.formats.map((x, i) => <button key={x.id} type="button" className="format" aria-pressed={x.id === format} onClick={() => setFormat(x.id)}><Art name={`${s.id} ${x.id}`} photo={photos[i]} /><strong>{x.name}</strong><small>{x.about} · {x.beats.length} shots · {x.beats.reduce((n, b) => n + b.seconds, 0)} s</small></button>)}</div>
+      <section className="section"><div className="section-head"><h2>{f.name}</h2><Button tone="lime" disabled={building} onClick={() => void build()}>Open as a film <ArrowRight size={14} /></Button></div><div className={`beats ${s.aspect === '16:9' ? '' : 'beats-tall'}`}>{beats.map((b, i) => <article key={b.title + i} className="hover-play"><Drawn name={`${s.id} ${b.title}`} about={b.action} move={b.move} /><b>{i + 1}</b><h3>{b.title}<small>{b.seconds} s</small></h3><p>{b.action}</p></article>)}</div></section></div></div>;
 }
 export default function Studios({ path, query }: PageProps) {
   if(path[0]==='genkai'||path[0]==='genjutsu') return <TransformStudio key={path[0]} anime={path[0]==='genkai'}/>;
@@ -117,7 +119,7 @@ export default function Studios({ path, query }: PageProps) {
   }
   if(path[0]==='marketing')return path[1] ? <AdStudio section={path[1]}/> : <Campaign/>;
   const studio = STUDIOS.find((s) => s.id === path[0]); if (path[0]) return studio ? <Studio key={studio.id + '/' + (path[1] ?? '')} studio={studio} initialFormat={studio.id==='faceless' ? path[1] : undefined} /> : <Empty title="No studio with that name" action={<LinkButton href="#/studios">All studios</LinkButton>} />;
-  return <div className="page"><div className="center" style={{ padding: '24px 0 36px' }}><h1 className="display page-title">Studios</h1><p>Answer a few questions and get a complete shot list. Then generate the shots with any model.</p></div><a className="studio-lead" href="#/cinema"><Art name="Cinema lead" scene={{ world: 'signal', mood: 'dusk', seed: 0.31 }} live move="crane-up" seconds={14} /><div><Badge>Start here</Badge><h2 className="display">Cinema Studio</h2><p>One cast, one look, any number of shots.</p></div></a>{['Film', 'Business', 'Social'].map((g) => <section key={g} className="section" style={{ marginTop: 40 }}><div className="section-head"><h2>{g}</h2></div><div className="grid grid-3">{STUDIOS.filter((s) => s.group === g).map((s) => <Card key={s.id} href={`#/studios/${s.id}`} name={s.name} about={s.about} art={STUDIO_ART[s.id]!} action="Open" />)}</div></section>)}<section className="section" style={{ marginTop: 40 }}><div className="section-head"><h2>Tools</h2></div><div className="grid grid-3"><Card href="#/musical-cards" name="Musical cards" about="Set a personal greeting to your own song." scene="Garden party" action="Make a card" />
+  return <div className="page"><div className="center" style={{ padding: '24px 0 36px' }}><h1 className="display page-title">Studios</h1><p>Answer a few questions and get a complete shot list. Then generate the shots with any model.</p></div><a className="studio-lead" href="#/cinema"><Art name="Cinema lead" photo="../examples/signal-1" live move="crane-up" seconds={14} /><div><Badge>Start here</Badge><h2 className="display">Cinema Studio</h2><p>One cast, one look, any number of shots.</p></div></a>{['Film', 'Business', 'Social'].map((g) => <section key={g} className="section" style={{ marginTop: 40 }}><div className="section-head"><h2>{g}</h2></div><div className="grid grid-3">{STUDIOS.filter((s) => s.group === g).map((s) => <Card key={s.id} href={`#/studios/${s.id}`} name={s.name} about={s.about} art={STUDIO_ART[s.id]!} action="Open" />)}</div></section>)}<section className="section" style={{ marginTop: 40 }}><div className="section-head"><h2>Tools</h2></div><div className="grid grid-3"><Card href="#/musical-cards" name="Musical cards" about="Set a personal greeting to your own song." scene="Garden party" action="Make a card" />
         <Card href="#/url-to-video" name="Product link to video" about="Review a page and turn the details into an ad." scene="Coffee shop" action="Import" />
         <Card href="#/script-to-video" name="Script to video" about="Turn a script into scenes and a movie." scene="Midnight train" action="Import" />
         <Card href="#/genkai" name="Anime video" about="Give your footage an illustrated look." scene="Dawn over painted mountains" action="Style" />

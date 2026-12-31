@@ -5,7 +5,7 @@ import {checkBrowser, root} from './check-browser.mjs';
 import { APPS } from '../packages/catalog/src/apps.ts';
 import { EFFECTS } from '../packages/catalog/src/data/effects.ts';
 
-const files={image:join(root,'apps/web/public/reel/amber-dunes.jpg'),
+const files={image:join(root,'apps/web/public/reel/amber-dunes.avif'),
   video:join(root,'apps/web/public/reel/after-hours.mp4'),audio:join(root,'docs/local-runs/speech.wav')};
 
 await checkBrowser(async({page,goto,width,button,link,capture,write,route})=>{
@@ -110,7 +110,7 @@ await checkBrowser(async({page,goto,width,button,link,capture,write,route})=>{
     }));
     reports.push({app:app.id,slots:slots.map(s=>s.label+' ('+s.type+')'),fields:app.inputs.length,
       controls,output:app.output,aspect:app.aspect,seconds:app.seconds,model,
-      preview:'apps/web/public/reel/'+app.id+'.jpg'});
+      preview:'apps/web/public/reel/'+app.id+'.avif'});
   }
   await write('forms',{apps:reports.length,effects:EFFECTS.length,matched:ids,reopened:['sketch','outfit-switch'],forms:reports});
   console.log(width,'checked',reports.length,'app forms and app/effect retention');

@@ -43,7 +43,7 @@
       "output": "image",
       "aspect": "3:4",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/headshot.jpg"
+      "preview": "apps/web/public/reel/headshot.avif"
     },
     {
       "app": "nine-angles",
@@ -55,7 +55,7 @@
       "output": "image",
       "aspect": "1:1",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/nine-angles.jpg"
+      "preview": "apps/web/public/reel/nine-angles.avif"
     },
     {
       "app": "new-angle",
@@ -81,7 +81,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/new-angle.jpg"
+      "preview": "apps/web/public/reel/new-angle.avif"
     },
     {
       "app": "storyboard-sheet",
@@ -107,7 +107,7 @@
       "output": "image",
       "aspect": "16:9",
       "model": "Model: Mini Pixel Art",
-      "preview": "apps/web/public/reel/storyboard-sheet.jpg"
+      "preview": "apps/web/public/reel/storyboard-sheet.avif"
     },
     {
       "app": "interior",
@@ -131,7 +131,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/interior.jpg"
+      "preview": "apps/web/public/reel/interior.avif"
     },
     {
       "app": "sketch",
@@ -159,7 +159,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/sketch.jpg"
+      "preview": "apps/web/public/reel/sketch.avif"
     },
     {
       "app": "skin",
@@ -170,7 +170,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/skin.jpg"
+      "preview": "apps/web/public/reel/skin.avif"
     },
     {
       "app": "relight",
@@ -208,7 +208,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/relight.jpg"
+      "preview": "apps/web/public/reel/relight.avif"
     },
     {
       "app": "colourise",
@@ -219,7 +219,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/colourise.jpg"
+      "preview": "apps/web/public/reel/colourise.avif"
     },
     {
       "app": "repair",
@@ -230,7 +230,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/repair.jpg"
+      "preview": "apps/web/public/reel/repair.avif"
     },
     {
       "app": "restyle",
@@ -257,7 +257,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/restyle.jpg"
+      "preview": "apps/web/public/reel/restyle.avif"
     },
     {
       "app": "match-style",
@@ -269,7 +269,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/match-style.jpg"
+      "preview": "apps/web/public/reel/match-style.avif"
     },
     {
       "app": "season",
@@ -294,7 +294,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/season.jpg"
+      "preview": "apps/web/public/reel/season.avif"
     },
     {
       "app": "expand",
@@ -316,7 +316,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/expand.jpg"
+      "preview": "apps/web/public/reel/expand.avif"
     },
     {
       "app": "face-swap",
@@ -328,7 +328,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/face-swap.jpg"
+      "preview": "apps/web/public/reel/face-swap.avif"
     },
     {
       "app": "outfit",
@@ -340,7 +340,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/outfit.jpg"
+      "preview": "apps/web/public/reel/outfit.avif"
     },
     {
       "app": "hair",
@@ -357,7 +357,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/hair.jpg"
+      "preview": "apps/web/public/reel/hair.avif"
     },
     {
       "app": "older",
@@ -380,7 +380,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/older.jpg"
+      "preview": "apps/web/public/reel/older.avif"
     },
     {
       "app": "pose",
@@ -392,7 +392,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/pose.jpg"
+      "preview": "apps/web/public/reel/pose.avif"
     },
     {
       "app": "character-sheet",
@@ -404,7 +404,7 @@
       "output": "image",
       "aspect": "16:9",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/character-sheet.jpg"
+      "preview": "apps/web/public/reel/character-sheet.avif"
     },
     {
       "app": "together",
@@ -422,7 +422,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/together.jpg"
+      "preview": "apps/web/public/reel/together.avif"
     },
     {
       "app": "animate",
@@ -440,7 +440,7 @@
       "output": "video",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/animate.jpg"
+      "preview": "apps/web/public/reel/animate.avif"
     },
     {
       "app": "start-end",
@@ -459,7 +459,7 @@
       "output": "video",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/start-end.jpg"
+      "preview": "apps/web/public/reel/start-end.avif"
     },
     {
       "app": "video-face",
@@ -471,7 +471,7 @@
       "controls": [],
       "output": "video",
       "model": "Model: Happy Wan References",
-      "preview": "apps/web/public/reel/video-face.jpg"
+      "preview": "apps/web/public/reel/video-face.avif"
     },
     {
       "app": "video-restyle",
@@ -495,7 +495,7 @@
       ],
       "output": "video",
       "model": "Model: Happy Wan References",
-      "preview": "apps/web/public/reel/video-restyle.jpg"
+      "preview": "apps/web/public/reel/video-restyle.avif"
     },
     {
       "app": "video-scene",
@@ -512,7 +512,7 @@
       ],
       "output": "video",
       "model": "Model: Happy Wan References",
-      "preview": "apps/web/public/reel/video-scene.jpg"
+      "preview": "apps/web/public/reel/video-scene.avif"
     },
     {
       "app": "video-clean",
@@ -529,7 +529,7 @@
       ],
       "output": "video",
       "model": "Model: Happy Wan References",
-      "preview": "apps/web/public/reel/video-clean.jpg"
+      "preview": "apps/web/public/reel/video-clean.avif"
     },
     {
       "app": "talking",
@@ -541,7 +541,7 @@
       "controls": [],
       "output": "video",
       "model": "Model: Happy Wan References",
-      "preview": "apps/web/public/reel/talking.jpg"
+      "preview": "apps/web/public/reel/talking.avif"
     },
     {
       "app": "product-shot",
@@ -566,7 +566,7 @@
       ],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/product-shot.jpg"
+      "preview": "apps/web/public/reel/product-shot.avif"
     },
     {
       "app": "in-hand",
@@ -584,7 +584,7 @@
       "output": "image",
       "aspect": "4:5",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/in-hand.jpg"
+      "preview": "apps/web/public/reel/in-hand.avif"
     },
     {
       "app": "billboard",
@@ -613,7 +613,7 @@
       "output": "image",
       "aspect": "16:9",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/billboard.jpg"
+      "preview": "apps/web/public/reel/billboard.avif"
     },
     {
       "app": "packshots",
@@ -625,7 +625,7 @@
       "output": "image",
       "aspect": "16:9",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/packshots.jpg"
+      "preview": "apps/web/public/reel/packshots.avif"
     },
     {
       "app": "product-spin",
@@ -637,7 +637,7 @@
       "output": "video",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/product-spin.jpg"
+      "preview": "apps/web/public/reel/product-spin.avif"
     },
     {
       "app": "pour",
@@ -662,7 +662,7 @@
       "output": "video",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/pour.jpg"
+      "preview": "apps/web/public/reel/pour.avif"
     },
     {
       "app": "unbox",
@@ -675,7 +675,7 @@
       "aspect": "9:16",
       "seconds": "8",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/unbox.jpg"
+      "preview": "apps/web/public/reel/unbox.avif"
     },
     {
       "app": "ugc",
@@ -694,7 +694,7 @@
       "aspect": "9:16",
       "seconds": "8",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/ugc.jpg"
+      "preview": "apps/web/public/reel/ugc.avif"
     },
     {
       "app": "figurine",
@@ -705,7 +705,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/figurine.jpg"
+      "preview": "apps/web/public/reel/figurine.avif"
     },
     {
       "app": "voxel",
@@ -716,7 +716,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/voxel.jpg"
+      "preview": "apps/web/public/reel/voxel.avif"
     },
     {
       "app": "retro-3d",
@@ -727,7 +727,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/retro-3d.jpg"
+      "preview": "apps/web/public/reel/retro-3d.avif"
     },
     {
       "app": "trading-card",
@@ -757,7 +757,7 @@
       "output": "image",
       "aspect": "3:4",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/trading-card.jpg"
+      "preview": "apps/web/public/reel/trading-card.avif"
     },
     {
       "app": "comic",
@@ -775,7 +775,7 @@
       "output": "image",
       "aspect": "3:4",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/comic.jpg"
+      "preview": "apps/web/public/reel/comic.avif"
     },
     {
       "app": "game-intro",
@@ -788,7 +788,7 @@
       "aspect": "16:9",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/game-intro.jpg"
+      "preview": "apps/web/public/reel/game-intro.avif"
     },
     {
       "app": "sticker",
@@ -800,7 +800,7 @@
       "output": "image",
       "aspect": "1:1",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/sticker.jpg"
+      "preview": "apps/web/public/reel/sticker.avif"
     },
     {
       "app": "poster",
@@ -830,7 +830,7 @@
       "output": "image",
       "aspect": "3:4",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/poster.jpg"
+      "preview": "apps/web/public/reel/poster.avif"
     },
     {
       "app": "cover",
@@ -848,7 +848,7 @@
       "output": "image",
       "aspect": "16:9",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/cover.jpg"
+      "preview": "apps/web/public/reel/cover.avif"
     },
     {
       "app": "emoji",
@@ -860,7 +860,7 @@
       "output": "image",
       "aspect": "1:1",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/emoji.jpg"
+      "preview": "apps/web/public/reel/emoji.avif"
     },
     {
       "app": "miniature",
@@ -871,7 +871,7 @@
       "controls": [],
       "output": "image",
       "model": "Model: GPT Image 2 Edit",
-      "preview": "apps/web/public/reel/miniature.jpg"
+      "preview": "apps/web/public/reel/miniature.avif"
     },
     {
       "app": "seamless",
@@ -889,7 +889,7 @@
       "output": "video",
       "seconds": "5",
       "model": "Model: Happy Wan Frames",
-      "preview": "apps/web/public/reel/seamless.jpg"
+      "preview": "apps/web/public/reel/seamless.avif"
     },
     {
       "app": "soundscape",
@@ -904,7 +904,7 @@
       ],
       "output": "audio",
       "model": null,
-      "preview": "apps/web/public/reel/soundscape.jpg"
+      "preview": "apps/web/public/reel/soundscape.avif"
     }
   ]
 }

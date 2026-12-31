@@ -8,7 +8,7 @@ import { delta, downloadButton, exportMovie, frame } from './editor-output.mjs';
 
 const path = join(root, 'docs/animatic/last-bend.mp4');
 const original = await readFile(path);
-const inputs = ['after-hours.jpg', 'amber-dunes.jpg'].map(file => join(root, 'apps/web/public/reel', file));
+const inputs = ['after-hours.avif', 'amber-dunes.avif'].map(file => join(root, 'apps/web/public/reel', file));
 async function correlation(video, expected) {
   const ctx = new OfflineAudioContext(2, 1, 48000);
   const decoded = await ctx.decodeAudioData(await (await fetch(video.src)).arrayBuffer());

@@ -9,7 +9,7 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   });
   const prompt=page.getByRole('textbox',{name:'Prompt',exact:true});
   const model=page.locator('main button[aria-label^="Model:"]');
-  const upload=async()=>page.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/studio-arc.jpg'));
+  const upload=async()=>page.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/studio-arc.avif'));
   for(const kind of ['image','video']) {
     const video=kind==='video';
     const load=async path=>{
@@ -91,7 +91,7 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       assert.equal((await rect(track))[0],x);
     }
     if(!video) {
-      const choice=button('Small gold watch resting across a red glove');
+      const choice=button('Hand holding a glass perfume bottle against the low sun');
       await choice.click();
       assert.equal(await choice.getAttribute('aria-pressed'),'true');
     }

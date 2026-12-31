@@ -9,7 +9,7 @@ const words = {
   ar: { file: 'اختيار صورة', clip: 'اختيار فيديو', example: 'تجربة مثال', shape: 'الشكل', extend: 'توسيع الحواف', generate: 'توليد الحواف', follow: 'تتبّع العنصر', mark: 'تحديد العنصر' },
 };
 // File titles and the names of formats, models and services stay as they are.
-const names = /\b(Extended · Street at dusk|Street at dusk|after-hours\.\w+|PNG|MP4|MB|px|Z-Image Turbo|Qwen Image Edit( Plus)?|LTX Reframe|Wan VACE|fal|zoom|ComfyUI)\b/gi;
+const names = /\b(ImagineArt|Extended · Petrol station at night|Petrol station at night|after-hours\.\w+|PNG|MP4|MB|px|Z-Image Turbo|Qwen Image Edit( Plus)?|LTX Reframe|Wan VACE|fal|zoom|ComfyUI)\b/gi;
 const english = (page, scope) => page.locator(scope).evaluate((element, source) => {
   const found = [];
   const add = text => { const rest = text.replace(new RegExp(source, 'gi'), '').trim(); if (/[A-Za-z]{2}/.test(rest)) found.push(text.trim()); };

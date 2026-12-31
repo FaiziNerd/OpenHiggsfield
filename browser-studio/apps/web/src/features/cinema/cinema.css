@@ -26,15 +26,15 @@
   .cine-main:has(> .cine-home) { margin-inline-end:5px; }
 }
 @media (max-width:740px) {
-  .cine-home { padding:80px 13px 72px clamp(13px,100vw - 321px,69px); }
+  .cine-home { padding:72px 14px; }
   .cine-home > h1 { width:min(100%,308px); font-size:23px; line-height:27px; }
-  .posters { height:119px; gap:6px; padding:0; }
-  .posters button { flex-basis:90px; height:50px; border-radius:8px; }
-  .posters button:nth-child(4) { flex-basis:124px; height:70px; margin-inline:-33px; }
-  .posters span { font-size:10px; line-height:12px; padding:12px 4px 4px; }
-  .posters button:nth-child(3) span { padding-inline-end:30px; }
-  .posters button:nth-child(5) span { padding-inline-start:30px; }
-  .posters small { font-size:9px; line-height:11px; }
+  .posters { height:132px; gap:8px; padding:0; }
+  .posters button { flex-basis:118px; height:68px; border-radius:10px; }
+  .posters button:nth-child(4) { flex-basis:162px; height:94px; margin-inline:-40px; }
+  .posters span { font-size:12px; line-height:14px; padding:16px 8px 7px; }
+  .posters button:nth-child(3) span { padding-inline-end:38px; }
+  .posters button:nth-child(5) span { padding-inline-start:38px; }
+  .posters small { font-size:11px; line-height:13px; }
   .cine-dock { margin-top:19px; }
   .cine-dock .dock { padding:8px; }
   .cine-dock .dock-chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }

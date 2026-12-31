@@ -77,11 +77,11 @@ await checkBrowser(async ({page, width, mobile, goto, route, capture, write, but
   }
   await start.click();
   const picker=page.getByRole('dialog',{name:'Choose a picture'});
-  await picker.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.jpg'));
+  await picker.locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.avif'));
   await page.locator('canvas.paint-surface').waitFor();
   await button('Use another image').click();
   await button('Edit it now').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/relight.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/relight.avif'));
   await page.locator('canvas.paint-surface').waitFor();
   assert.ok(await button('Download mask').isDisabled());
   await button('Select all').click();

@@ -53,7 +53,7 @@ function Tile({app,group,search,withAction}:{app:AppData;group:string;search:str
   const badge=withAction?heroLabels[app.id]:group!=='All'&&group!=='Studio picks'&&gridLabels[app.id];
   return <a href={href} className="tool-card" aria-label={app.name} title={app.about}>
     <div className="tool-image">
-      <img alt="" loading="lazy" src={'./reel/'+app.id+'.jpg'} />
+      <img alt="" loading="lazy" src={'./reel/'+app.id+'.avif'} />
       {badge&&<b className={['Photo','2 photos','Colour'].includes(badge)?'violet':''}>{badge}</b>}
     </div>
     <h3>{app.name}</h3><p>{app.about}</p>

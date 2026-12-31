@@ -1,15 +1,16 @@
 /** The example film from the project's own README, with its three stills. */
+import { examplePicture } from './example-picture.ts';
 import { forget, keep, projects, sampleProject } from '@openhiggsfield/studio-core';
 import type { Project } from '@openhiggsfield/contracts';
-export const SIGNAL = ['./examples/signal-1.jpg', './examples/signal-2.jpg', './examples/signal-3.jpg'];
+export const SIGNAL = ['./examples/signal-1.avif', './examples/signal-2.avif', './examples/signal-3.avif'];
 export async function openSignal(): Promise<Project> {
   const project = sampleProject();
   const media = await Promise.all(SIGNAL.map(async address => {
-    const answer = await fetch(address);
-    if (!answer.ok || !answer.headers.get('content-type')?.startsWith('image/')) {
+    const picture = await examplePicture(address);
+    if (!picture.type.startsWith('image/')) {
       throw Error('An example picture is missing. Reload the studio or start with your own pictures.');
     }
-    return answer.blob();
+    return picture;
   }));
   const created:string[] = [];
   try {

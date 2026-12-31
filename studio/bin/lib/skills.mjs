@@ -46,7 +46,8 @@ export function skillHead(markdown) {
   const fm = /^﻿?---\r?\n([\s\S]*?)\r?\n---/.exec(markdown)?.[1] ?? "";
   const name = /^name:\s*["']?([^"'\r\n#]+?)["']?\s*(?:#.*)?$/m.exec(fm)?.[1]?.trim() ?? null;
   // metadata.internal: true (the skills CLI hides these unless asked for by name).
-  const internal = /^metadata:\s*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+internal:\s*true\s*$/m.test(fm);
+  // A line is either blank or starts with a word after its indent: one way to read each, so a long header stays quick.
+  const internal = /^metadata:[ \t]*\r?\n(?:[ \t]*\r?\n|[ \t]+\S.*\r?\n)*?[ \t]+internal:\s*true\s*$/m.test(fm);
   return { name, internal };
 }
 

@@ -116,7 +116,7 @@ await checkBrowser(async context => {
     if (index < prompts.length) await page.locator('.section-work textarea').fill(prompts[index]);
     if (mode === 'replace') {
       await button('Replacement picture').click();
-      await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/violet-gate.jpg'));
+      await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/violet-gate.avif'));
       await button('Replacement picture').locator('img').waitFor();
       assert.ok(await button('Render section').isDisabled());
       await page.getByLabel('I have permission to use these subjects.').check();

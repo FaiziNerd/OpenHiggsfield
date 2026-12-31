@@ -7,7 +7,7 @@ import {downloadButton} from './editor-output.mjs';
 await checkBrowser(async ({page,goto,button,capture})=>{
   await goto('#/image-editing');
   await button('Edit it now').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/after-hours.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/after-hours.avif'));
   await button('Select all').click();
   await button('Undo selection').click();
   assert.equal(await button('Preview edit').isDisabled(),true);

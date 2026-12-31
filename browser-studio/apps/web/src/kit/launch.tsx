@@ -12,7 +12,7 @@ export function Launch({ draft, video = false, expand }: { draft: Draft; video?:
   const textOnly = video && draft.model?.provider === 'device' && !draft.model.slots.start && !draft.model.slots.references;
   const send = async () => { if ((await draft.send()).length) expand(); };
   return <><section className={video ? 'create-launch launch-video' : 'create-launch'}>
-    <video key={src} src={src+'.mp4'} poster={src+'.jpg'} muted playsInline loop autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} aria-hidden="true" />
+    <video key={src} src={src+'.mp4'} poster={src+'.avif'} muted playsInline loop autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} aria-hidden="true" />
     <div className="create-copy">
       <h1>{video ? <>Direct your next shot<br /> with an AI video model</> : <>Make images from<br />a few words or a<br />reference photo</>}</h1>
       <p>{video ? <>Turn a description or a picture into a short video, choose the length and use the editor to set the last frame or add sound. {!draft.model || !isOn(draft.model.provider)

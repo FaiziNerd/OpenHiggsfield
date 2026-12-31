@@ -699,8 +699,9 @@ describe("releasing color grading's media", () => {
 describe("color grading for everyone", () => {
   const view = fs.readFileSync(path.resolve(__dirname, "../src/components/color-grade-view.tsx"), "utf8");
 
-  it("previews its looks on a full-size photo that stays light enough for a phone", async () => {
-    const file = path.resolve(__dirname, "../public/samples/grade-sample.jpg");
+  const file = path.resolve(__dirname, "../public/samples/grade-sample.jpg");
+  // The source edition leaves the sample pictures out (docs/source-edition.md).
+  it.skipIf(!fs.existsSync(file))("previews its looks on a full-size photo that stays light enough for a phone", async () => {
     const meta = await sharp(file).metadata();
     expect(meta.format).toBe("jpeg");
     expect(meta.width).toBeGreaterThanOrEqual(1280);

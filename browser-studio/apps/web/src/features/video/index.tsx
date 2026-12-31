@@ -51,7 +51,7 @@ export default function VideoPage({ path, query }: PageProps) {
 function Composer({ path, query }: PageProps) {
   const tab = path[0] === 'edit' || path[0] === 'recreate' ? path[0] : 'create'; const [job, setJob] = useState('change'); const [camera, setCamera] = useState(() => cameraFrom(query)); const [mode, setMode] = useState<'frames' | 'references'>('frames');
   const [source, setSource] = useState<DraftSource>();
-  const draft = useDraft({ kind: 'video', from: 'video', initial: linkedSettings(query), mode: tab === 'create' ? mode : undefined, prompt: query.get('prompt') ?? '', ...(query.get('model') ? { model: query.get('model')! } : {}), filter: tab === 'create' ? creates : tab === 'edit' ? takesVideo : recreates });
+  const draft = useDraft({ kind: 'video', from: 'video', keep: 'video/' + tab, initial: linkedSettings(query), mode: tab === 'create' ? mode : undefined, prompt: query.get('prompt') ?? '', ...(query.get('model') ? { model: query.get('model')! } : {}), filter: tab === 'create' ? creates : tab === 'edit' ? takesVideo : recreates });
   useLinkedInput(query, draft, tab === 'create' ? ['start', 'end', 'ref', 'video'] : ['ref', 'video']);
   useShotFileLifetime(draft);
   const made = useMade((c) => c.kind === 'video'); const m = draft.model; const edit = EDITS.find((e) => e.id === job)!;
@@ -114,7 +114,7 @@ function Composer({ path, query }: PageProps) {
         ['Direct the shot', 'Pair camera moves and choose how the scene unfolds.', 'after-hours', '#/motion', 'Try camera moves'],
         ['Review and export', 'Trim the best take, add a soundtrack and export the cut.', 'amber-dunes', '#/editing-room', 'Open Editing Room']
       ].map(([title, about, cover, href, action], i) =>
-        <a key={cover} href={href} className="how-card"><img alt="" src={`./reel/${cover}.jpg`} /><b>{i + 1}</b>
+        <a key={cover} href={href} className="how-card"><img alt="" src={`./reel/${cover}.avif`} /><b>{i + 1}</b>
           <h3>{title}</h3><p>{about}</p><span>{action} ↗</span></a>)}
       </div>
     </div>}</div>

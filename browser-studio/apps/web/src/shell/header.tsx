@@ -10,6 +10,7 @@ import { Logo } from './logo.tsx';
 import { CreationMenu } from './creation-menu.tsx';
 import { menus } from './menus.ts';
 import { SearchPanel } from './search.tsx';
+import { letter } from '../kit/shortcut.ts';
 
 const NAV: { id: string; name: string; href: string; menu?: string; isNew?: boolean }[] = [
   { id: 'home', name: 'Home', href: '#/' }, { id: 'image', name: 'Image', href: '#/ai/image', menu: 'image' }, { id: 'video', name: 'Video', href: '#/ai/video', menu: 'video' }, { id: 'audio', name: 'Audio', href: '#/audio' }, { id: 'mcp', name: 'MCP', href: '#/mcp' }, { id: 'agent', name: 'Agentic', href: '#/supercomputer' },
@@ -31,7 +32,7 @@ export function Header({ current }: { current: string }) {
     return () => window.removeEventListener('resize',position);
   },[open]);
   useEffect(() => { clearTimeout(timer.current); setOpen(undefined); setMobile(false); }, [route]);
-  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true); } if (e.key === 'Escape') {
+  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && letter(e) === 'k') { e.preventDefault(); setSearch(true); } if (e.key === 'Escape') {
       clearTimeout(timer.current);
       if (box.current?.querySelector('.mega')?.contains(document.activeElement)) box.current.querySelector<HTMLElement>('nav a[aria-expanded=true]')?.focus();
       box.current?.querySelector<HTMLButtonElement>('button[aria-label="Close menu"]')?.focus();
@@ -53,7 +54,7 @@ export function Header({ current }: { current: string }) {
       {mobile && <nav className="drawer" aria-label="Menu" onClick={e => { if ((e.target as HTMLElement).closest('a')) setMobile(false); }}>
         <button className="btn btn-soft" onClick={() => { setMobile(false); setSearch(true); }}><Search size={16}/>Search all tools</button>
         <div className="drawer-tools">{[['Image','ai/image','headshot'],['Video','ai/video','after-hours'],['Edit image','image-editing','relight'],['AI Influencer','influencer','older']].map(([name,href,cover]) =>
-          <a href={'#/' + href} key={name}><img src={'./reel/'+cover+'.jpg'} alt=""/><span>{name}</span></a>)}</div>
+          <a href={'#/' + href} key={name}><img src={'./reel/'+cover+'.avif'} alt=""/><span>{name}</span></a>)}</div>
         {[...NAV.filter(n=>!['more','image','video'].includes(n.id)), { id:'studio-list',name:'All studios',href:'#/studios' },
           ...FEATURES.filter(f=>!f.hidden && !['image-editing','influencer','cinema'].includes(f.id) && !NAV.some(n=>n.id===f.id)).map(f=>({id:f.id,name:f.name,href:'#/'+f.id}))]
           .map(n => <a key={n.id} href={n.href} aria-current={current === n.id ? 'page' : undefined} onClick={() => setMobile(false)}>{n.name}</a>)}

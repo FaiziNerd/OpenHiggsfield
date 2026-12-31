@@ -7,8 +7,8 @@ import './subject.css';
 const cutout = './example-cutout.png';
 
 const steps = [
-  ['Select a picture','Pick a product shot or portrait from Library, or drop a file on the button.','./reel/product-shot.jpg'],
-  ['Find the edges','Choose Quick and cut out the whole subject. The first run uses up to 5 MB.','./reel/character-sheet.jpg'],
+  ['Select a picture','Pick a product shot or portrait from Library, or drop a file on the button.','./reel/product-shot.avif'],
+  ['Find the edges','Choose Quick and cut out the whole subject. The first run uses up to 5 MB.','./reel/character-sheet.avif'],
   ['Save a transparent PNG','Check the edges, refine the mask and save the visible layers. The original stays on its own layer.',cutout],
 ];
 
@@ -33,7 +33,7 @@ export function SubjectLanding({pick,opening}:{pick:(file?:Media)=>void;opening:
         <h1>Transparent<br/>backgrounds</h1>
         <p>Keep the subject and clear the space around it. Your picture stays on this device.</p>
       </div>
-      <Compare before={<img src="./reel/product-shot.jpg" alt="Orange bottle in the studio"/>}
+      <Compare before={<img src="./reel/product-shot.avif" alt="Blue steel flask on a limestone table"/>}
         after={<div className="checker"><img src={cutout} alt="Bottle cut out with U²-NetP"/></div>}/>
       {opening ? <p>Opening picture…</p> :
         <MediaSlot label="Remove the background" accept="image" value={undefined} onChange={pick} title="Choose a picture"/>}
@@ -57,7 +57,7 @@ export function SubjectLanding({pick,opening}:{pick:(file?:Media)=>void;opening:
       <h2>Take the finished product into a still or moving campaign</h2>
       <p>Save your transparent PNG first, then pick it from Library in the next tool. Some models require a connected source.</p>
       <div>{nextTools.map(([id,title,description])=><a href={'#/apps/'+id} key={id}>
-        <img src={'./reel/'+id+'.jpg'} loading="lazy" alt=""/><h3>{title}</h3><p>{description}</p>
+        <img src={'./reel/'+id+'.avif'} loading="lazy" alt=""/><h3>{title}</h3><p>{description}</p>
       </a>)}</div>
     </section>
     <section className="subject-faq">

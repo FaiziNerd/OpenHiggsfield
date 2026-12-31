@@ -113,7 +113,7 @@ const runs = 'docs/local-runs/';
 const cutout = await json(runs + 'cutout.json');
 assert.equal(cutout.model, 'U²-NetP');
 assert.equal(cutout.licence, 'Apache-2.0');
-assert.equal(cutout.input, publicDir + 'reel/product-shot.jpg');
+assert.equal(cutout.input, runs + 'cutout-source.jpg');
 assert.equal(cutout.file, publicDir + 'example-cutout.png');
 assert((await text('packages/on-device/src/subject-worker.js')).includes(cutout.weights));
 verify(cutout.file, cutout.sha256);

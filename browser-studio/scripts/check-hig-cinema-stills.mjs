@@ -21,7 +21,7 @@ await checkBrowser(async ({ page, width, button, goto, capture, link }) => {
   assert.equal(await shape.inputValue(), '21:9');
   assert.equal(await shape.locator('option').count(), 8);
   await button('Choose a photo').click();
-  await page.locator('dialog[open] input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/amber-dunes.jpg'));
+  await page.locator('dialog[open] input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/amber-dunes.avif'));
   await page.getByAltText('Framing preview').waitFor();
   await shape.selectOption('9:16');
   await button('Undo').click();

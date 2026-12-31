@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { root } from './check-browser.mjs';
 
-export const photos = ['headshot', 'older'].map(name => join(root, 'apps/web/public/reel', name + '.jpg'));
+export const photos = ['headshot', 'older'].map(name => join(root, 'apps/web/public/reel', name + '.avif'));
 export async function checkSheet(page, button, originals) {
   const [download] = await Promise.all([page.waitForEvent('download'), button('Export sheet').click()]);
   const archive = unzipSync(await readFile(await download.path()));

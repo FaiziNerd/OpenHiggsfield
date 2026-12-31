@@ -59,7 +59,7 @@ export async function importBundle(json: string): Promise<Project> {
   for (const id of assetIds(project)) {
     const asset = file.assets?.[id];
     if (!asset) continue;
-    if (!/^(image\/(png|jpeg|webp)|video\/(mp4|webm|quicktime))(;|$)/.test(asset.type)) throw new Error(`Unsupported media type in file: ${asset.type}`);
+    if (!/^(image\/(png|jpeg|webp|gif|avif|bmp)|video\/(mp4|webm|quicktime))(;|$)/.test(asset.type)) throw new Error(`Unsupported media type in file: ${asset.type}`);
     const next = newId("asset");
     renamed.set(id, next);
     blobs.push([next, new Blob([Uint8Array.from(atob(asset.data), (c) => c.charCodeAt(0))], { type: asset.type })]);

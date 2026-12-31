@@ -1,3 +1,4 @@
+import { examplePicture } from '../../../kit/example-picture.ts';
 import { Button, LinkButton, Spinner, toast } from '@openhiggsfield/ui';
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -125,9 +126,7 @@ function Editor({section,data}:{section:string;data:Loaded}) {
     job.current=task;
     load(true);
     try {
-      const res=await fetch('./reel/product-shot.jpg',{signal:task.signal});
-      if (!res.ok) throw Error();
-      const photo={blob:await res.blob(),name:'Example product.jpg'};
+      const photo={blob:await examplePicture('./reel/product-shot.avif',task.signal),name:'Example product.jpg'};
       task.signal.throwIfAborted();
       const draft=fresh(d.format==='video');
       const next={...draft,products:d.products,kits:d.kits,

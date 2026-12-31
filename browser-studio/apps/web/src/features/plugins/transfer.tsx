@@ -20,7 +20,7 @@ import './plugins.css';
 
 type Link = typeof pluginLinks[number];
 type Operation = { what: string; at: number };
-const picture = (link: Link) => './reel/' + link.cover + '.jpg';
+const picture = (link: Link) => './reel/' + link.cover + '.avif';
 const report = (error: unknown) => toast(error instanceof Error ? error.message : 'Could not open this file. Choose another one.', { bad: true });
 
 export default function Transfer({ path, query }: PageProps) {

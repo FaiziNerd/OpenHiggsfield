@@ -332,6 +332,18 @@ describe('Editing Room export-format compatibility', () => {
     expect(check).toHaveBeenCalledWith('aac', { bitrate: 320_000, numberOfChannels: 2, sampleRate: 48_000 });
   });
 
+  test('leaves out a codec whose check fails, and says why', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const broken = new Error('encoder crashed');
+    const codecs = await probeSupportedAudioCodecs(async (codec) => {
+      if (codec === 'aac') throw broken;
+      return true;
+    });
+    expect(codecs).toEqual(['opus', 'pcm-s16']);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('aac'), broken);
+    warn.mockRestore();
+  });
+
   test('keeps Export and Add to queue disabled through pending probes/fallbacks while preserving video smart copy', () => {
     const readyVideo = {
       exportMode: 'video' as const,

@@ -44,7 +44,7 @@ try {
     await button('Redo').click();
     assert.equal(await range('Height').inputValue(), '140');
     await button('Choose texture').click();
-    await page.locator('dialog input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/product-shot.jpg'));
+    await page.locator('dialog input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/product-shot.avif'));
     await desk.locator('.mesh-hud').getByText(/1 texture/).waitFor();
     await tab('Animate').click();
     await desk.getByRole('combobox', { name: 'Motion' }).selectOption('bend');
@@ -64,7 +64,7 @@ try {
     checks.push(path);
     await tab('Create').click();
     await button('Choose a picture').click();
-    await page.locator('dialog input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/packshots.jpg'));
+    await page.locator('dialog input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/packshots.avif'));
     await button('Make relief').click();
     await range('Relief depth').fill('45');
     await desk.getByLabel('Workspace name').fill('Photo relief');

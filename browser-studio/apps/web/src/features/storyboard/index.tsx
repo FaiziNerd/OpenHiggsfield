@@ -10,7 +10,7 @@ import { MediaButton, MediaSlot } from '../../kit/media-pick.tsx';
 import { picture, save, toMedia, type Media } from '../../kit/media.ts';
 import { modelLists } from '../../kit/studio.ts';
 import { go } from '../../kit/router.ts';
-import { Art } from '../../kit/scene.tsx';
+import { Art, Drawn } from '../../kit/scene.tsx';
 import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
@@ -270,7 +270,7 @@ export default function Storyboard({ query }: PageProps){
         script.current?.scrollIntoView({block:'center'});
       }}>Start a storyboard</button>
       <figure className="hover-play">
-        <Art name="First light on the water" scene={{world:'ocean',mood:'golden'}} move="dolly-in" seconds={6} />
+        <Art name="First light on the water" photo="ember-tide" move="dolly-in" seconds={6} />
         <figcaption>
           <span>Camera<strong>Dolly in</strong></span>
           <span>Lighting<strong>Sunrise</strong></span>
@@ -345,7 +345,7 @@ export default function Storyboard({ query }: PageProps){
             <Button size="small" disabled={shots.length===1} onClick={()=>removeShot(shot.id)}>Remove</Button></div>
         </div>
         <div className="story-stage" style={{aspectRatio:String(ratioOf(aspect))}}>
-          {!images[shot.id] && <Art name={shot.action} about={look} move={shot.move}/>}
+          {!images[shot.id] && <Drawn name={shot.action} about={look} move={shot.move}/>}
           <MediaSlot accept="image" label={'Set still '+(i+1)} value={images[shot.id]} onChange={m=>void pickImage(shot.id,m)}/>
         </div>
         <textarea className="input" rows={3} aria-label={'Action '+(i+1)} value={shot.action} onChange={e=>patch(shot.id,{action:e.target.value})}/>

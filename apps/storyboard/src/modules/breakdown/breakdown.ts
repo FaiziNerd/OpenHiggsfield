@@ -15,11 +15,24 @@ const MOVE: [RegExp, Move][] = [
   [/\b(shakes?|crash(es)?|panics?|flickers?|trembles?)\b/i, "handheld"],
 ];
 
+// "INT. KITCHEN - NIGHT" says where a scene is. It is not a shot.
+const HEADING = /^\s*(?:INT|EXT|I\/E)\b[.\s/]+\S/;
+// A title belongs to the name after it, so its full stop does not end a sentence.
+const TITLE = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sgt|Lt|Capt|Gen|Col|Rev)\.\s*$/;
+
 export function splitSentences(scene: string): string[] {
   const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
   return scene
     .split(/\n+/)
-    .flatMap((line) => Array.from(segmenter.segment(line), (s) => s.segment.trim()))
+    .filter((line) => !HEADING.test(line))
+    .flatMap((line) => {
+      const sentences: string[] = [];
+      for (const { segment } of segmenter.segment(line)) {
+        if (TITLE.test(sentences.at(-1) ?? "")) sentences.push(sentences.pop() + segment);
+        else sentences.push(segment);
+      }
+      return sentences.map((s) => s.trim());
+    })
     .filter((s) => /[\p{L}\p{N}]/u.test(s));
 }
 

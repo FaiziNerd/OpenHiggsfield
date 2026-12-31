@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addClip, addCreation, newEdit, previewAsset, saveAnimatic } from '@openhiggsfield/studio-core';
 import { MediaButton } from '../../kit/media-pick.tsx';
@@ -9,6 +10,7 @@ import { exportTimeline } from '../../kit/edit-renderer/transport.ts';
 import { EffectPass } from '../../kit/edit-renderer/effects.ts';
 import { applyLook, looks, type Look } from './looks.ts';
 import './look-studio.css';
+import { letter } from '../../kit/shortcut.ts';
 
 function LookPreview({look}:{look:Look}) {
   const example=useRef<HTMLImageElement>(null);
@@ -41,7 +43,7 @@ function LookPreview({look}:{look:Look}) {
     <p>Preview this look on a still or video.</p>
     <a href={to('effects/looks/'+look.id,{view:'edit'})}>Use look</a>
     <div className="look-samples">
-      <figure><img src="./reel/amber-dunes.jpg" ref={example} alt="Original desert illustration"/><figcaption>Original</figcaption></figure>
+      <figure><img src="./reel/amber-dunes.avif" ref={example} alt="Original desert illustration"/><figcaption>Original</figcaption></figure>
       <figure>
         <canvas ref={result} hidden={state!=='ready'} aria-label="Styled illustration"/>
         {state==='ready'?<figcaption>Strength 85%</figcaption>:state==='drawing'?<p role="status">Drawing preview…</p>:<p role="alert">Preview unavailable. Check that WebGL is enabled and reload.</p>}
@@ -86,7 +88,7 @@ export function LookStudio({id,editing,source,direct}:{id?:string;editing?:boole
   useEffect(()=>{
     function shortcut(e:KeyboardEvent) {
       if (!started.current || busy || !(e.metaKey||e.ctrlKey) || document.querySelector('dialog[open]'))return;
-      const key=e.key.toLowerCase();
+      const key=letter(e);
       if(key!=='z'&&key!=='y')return;
       e.preventDefault();
       syncAddress(key==='y'||e.shiftKey?draft.redo():draft.undo());
@@ -171,9 +173,7 @@ export function LookStudio({id,editing,source,direct}:{id?:string;editing?:boole
   async function example() {
     wait('Opening example…');report('');
     try {
-      const response=await fetch('./reel/amber-dunes.jpg');
-      if (!response.ok) throw Error();
-      draft.change({},undefined,{blob:await response.blob(),name:'Desert example'});
+      draft.change({},undefined,{blob:await examplePicture('./reel/amber-dunes.avif'),name:'Desert example'});
     } catch {report('The example could not open. Add your own picture or reload the page.');}
     finally { wait(''); }
   }

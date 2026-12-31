@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import type { EffectData } from '@openhiggsfield/catalog';
 import type { ModelSpec } from '@openhiggsfield/contracts';
 import { missing, providerById } from '@openhiggsfield/providers';
@@ -57,13 +58,11 @@ export function EffectForm({effect,standalone}: {effect:EffectData;standalone?:b
     finally {submit(false);}
   };
   const example=effect.input==='product'?'product-shot':effect.input==='photo'?'headshot':'amber-dunes';
-  const exampleUrl='./reel/'+example+'.jpg';
+  const exampleUrl='./reel/'+example+'.avif';
   const tryExample=async()=>{
     wait(true);report('');
     try {
-      const response=await fetch(exampleUrl);
-      if (!response.ok)throw Error();
-      setFile('photo',toMedia(await response.blob(),'Example '+example+'.jpg'));
+      setFile('photo',toMedia(await examplePicture(exampleUrl),'Example '+example+'.jpg'));
     } catch {report('The example could not open. Reload this page or add your own picture.');}
     finally {wait(false);}
   };

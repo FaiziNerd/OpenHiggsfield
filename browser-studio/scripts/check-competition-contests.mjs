@@ -25,7 +25,7 @@ await checkBrowser(async ({page,goto,route,button,link,capture}) => {
   await page.getByLabel('Voting closes').fill(deadline(3));
   await button('Create contest').click();
   await page.getByLabel('Creator name').fill('River Studio');
-  await page.getByLabel('Submit one picture or video').setInputFiles(join(root,'apps/web/public/reel/after-hours.jpg'));
+  await page.getByLabel('Submit one picture or video').setInputFiles(join(root,'apps/web/public/reel/after-hours.avif'));
   await page.waitForFunction(() => document.querySelector('.contest-entry img')?.naturalWidth > 0);
   const download = page.waitForEvent('download');
   await button('Download judge codes').click();

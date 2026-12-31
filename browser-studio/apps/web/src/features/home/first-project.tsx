@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { Button, Dialog, Field } from '@openhiggsfield/ui';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -8,18 +9,13 @@ import { usePictureHistory } from '../../kit/picture-history.ts';
 import { firstEdit, type Still } from './first-edit.ts';
 
 const examples = [
-  { url: './reel/after-hours.jpg', name: 'Example · After hours' },
-  { url: './reel/amber-dunes.jpg', name: 'Example · Morning dunes' },
+  { url: './reel/after-hours.avif', name: 'Example · After hours' },
+  { url: './reel/amber-dunes.avif', name: 'Example · Morning dunes' },
 ];
 
 async function readStill(index: number, photo: Media | undefined, signal: AbortSignal): Promise<Still> {
   const sample = examples[index]!;
-  let blob = photo?.blob;
-  if (!blob) {
-    const response = await fetch(sample.url, { signal });
-    if (!response.ok) throw Error('The example could not load. Pick a picture from your device instead.');
-    blob = await response.blob();
-  }
+  const blob = photo?.blob ?? await examplePicture(sample.url, signal);
   const decoded = await picture(blob).catch(() => {
     throw Error('Picture ' + (index + 1) + ' could not open. Try a JPEG or PNG file.');
   });

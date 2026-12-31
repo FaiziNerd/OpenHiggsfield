@@ -8,6 +8,7 @@ import { openSignal, SIGNAL } from '../../kit/example.ts';
 import { FILMS } from '../../kit/films.ts';
 import { useAsset, useKept } from '../../kit/live.ts';
 import { go } from '../../kit/router.ts';
+import { photosFor } from '../../kit/photos.ts';
 import { Art } from '../../kit/scene.tsx';
 import { useWork, type Work } from '../../kit/work.ts';
 import { useMade, Results } from '../../kit/results.tsx';
@@ -64,6 +65,7 @@ export default function Community({ path, query }: PageProps) {
   const work = useWork().filter(item => match(item.name, item.kind, item.about));
   const made = useMade(c => c.status === 'done' && c.kind !== 'audio' && match(c.prompt, c.modelName));
   const examples = EXAMPLES.filter(({ s, f }) => match(s.name, f.name));
+  const photos = photosFor(examples.map(({ s, f }) => ({ name: s.id + ' ' + f.id, about: f.beats[0]!.action })));
   const incoming = query.get('remix');
   const sharing = incoming !== null || (tab === 'projects' && ['links', 'invite', 'edit'].some(name => query.has(name)));
   const showcase = !tab || tab === 'examples' || tab === 'originals' || tab === 'saved';
@@ -119,9 +121,9 @@ export default function Community({ path, query }: PageProps) {
           <span className="com-strip">{SIGNAL.map(s => <img key={s} src={s} alt=""/>)}</span>
           <span className="com-text"><Badge>Example film</Badge><strong className="display">The Signal</strong><span>Three shots, one engineer, one radio. Open it and change anything.</span></span>
         </button>}
-        {!!examples.length && <section className="section"><div className="section-head"><div><h2>Example shot lists</h2><p>Remix a storyboard in Cinema Studio. The pictures are drawn stand-ins.</p></div></div>
-          <div className="grid grid-3">{examples.map(x => <button key={x.s.id} type="button" className="card" disabled={busy} onClick={() => void start(x)}>
-            <span className="card-art"><Art name={x.s.id + ' ' + x.f.id} about={x.f.beats[0]!.action} move={x.f.beats[0]!.move}/><span className="btn btn-lime btn-small try">Open</span></span>
+        {!!examples.length && <section className="section"><div className="section-head"><div><h2>Example shot lists</h2><p>Remix a storyboard in Cinema Studio. The covers are illustrations.</p></div></div>
+          <div className="grid grid-3">{examples.map((x, i) => <button key={x.s.id} type="button" className="card" disabled={busy} onClick={() => void start(x)}>
+            <span className="card-art"><Art name={x.s.id + ' ' + x.f.id} photo={photos[i]}/><span className="btn btn-lime btn-small try">Open</span></span>
             <strong>{x.f.name}</strong><small>{x.s.name} · {x.f.beats.length} shots</small>
           </button>)}</div>
         </section>}

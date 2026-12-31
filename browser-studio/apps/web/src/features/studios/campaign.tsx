@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useKept, useLive } from '../../kit/live.ts';
 import { MediaSlot } from '../../kit/media-pick.tsx';
 import { go } from '../../kit/router.ts';
-import { Art } from '../../kit/scene.tsx';
+import { Drawn } from '../../kit/scene.tsx';
 import { useCampaignMedia } from './campaign-media.ts';
 import type { AdRatio } from './ads/fuobe/layout.ts';
 import { openCampaignAd } from './ads/handoff.ts';
@@ -99,7 +99,7 @@ export function Campaign(){
             const liked=favs.includes(t.id);
             return <article key={t.id}>
               <button className="format" aria-pressed={chosen.id===t.id} onClick={()=>pick(t.id)}>
-                <img alt="" src={'./reel/'+cards[catalog.indexOf(t)%cards.length]+'.jpg'}/>
+                <img alt="" src={'./reel/'+cards[catalog.indexOf(t)%cards.length]+'.avif'}/>
                 <strong>{t.format.name}</strong><small>{t.format.beats.length} shots · {t.format.beats.reduce((sum,b)=>sum+b.seconds,0)}s</small>
               </button>
               <button aria-label={'Favourite '+t.format.name} aria-pressed={liked} className="icon-btn" onClick={()=>favourite(liked?favs.filter(id=>id!==t.id):[...favs,t.id])}><Heart size={16} fill={liked?'#ff3799':'none'}/></button>
@@ -118,7 +118,7 @@ export function Campaign(){
             <small className="dim">One Cinema project per format. A supplied photo becomes the guide for each shot. Review claims and permissions before generating. No model runs here.</small>
           </fieldset>
         </div>
-        <div className="beats">{shots.map((s,i)=><article key={i}><Art name={s.title} about={s.action} move={s.move}/><b>{i+1}</b><h3>{s.title}<small>{s.seconds}s</small></h3><p>{s.action}</p></article>)}</div>
+        <div className="beats">{shots.map((s,i)=><article key={i}><Drawn name={s.title} about={s.action} move={s.move}/><b>{i+1}</b><h3>{s.title}<small>{s.seconds}s</small></h3><p>{s.action}</p></article>)}</div>
       </>}
     </div>
   </div>;

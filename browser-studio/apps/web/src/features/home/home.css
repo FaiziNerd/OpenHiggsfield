@@ -15,7 +15,7 @@
 .launch-card video,.model-feature video{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
 .launch-card h2{font:600 14px/20px var(--display);letter-spacing:0}
 .home .model-wall{margin-top:48px;grid-template-columns:min(47%,640px) repeat(3,minmax(0,1fr));grid-auto-rows:124px}
-.home .wall-promo{grid-row:span 2;background:radial-gradient(ellipse at bottom,#da0a58,transparent 61%),linear-gradient(#19000bce,#44001ac9),url(/reel/ember-tide.jpg) center/cover;box-shadow:inset 0 0 30px #ff3198aa}
+.home .wall-promo{grid-row:span 2;background:radial-gradient(ellipse at bottom,#da0a58,transparent 61%),linear-gradient(#19000bce,#44001ac9),url(/reel/ember-tide.avif) center/cover;box-shadow:inset 0 0 30px #ff3198aa}
 .home .wall-promo:after{background:linear-gradient(0deg,#ff358b38,transparent)}
 .home .wall-promo div{inset:0;align-content:center;justify-items:center;text-align:center;padding:12px}
 .home .wall-promo h2{font-size:clamp(22px,2vw,34px);line-height:1.14}
@@ -24,11 +24,12 @@
 .home .wall-tile{background:#121212;position:relative;padding:16px}
 .home .wall-tile:hover{background:#202020}
 .wall-tile>.badge{position:absolute;right:12px;top:12px}
-.wall-tile strong{overflow:hidden;white-space:nowrap;font-size:15px}
+.wall-tile strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:15px;line-height:19px}
 .home .section{margin-top:48px}
 .model-feature{display:grid;grid-template-columns:54% 1fr;gap:32px}
 .model-feature h3{font-size:28px}.model-feature p{margin:18px 0}
-@media(max-width:1000px){.home .model-wall{grid-template-columns:repeat(3,minmax(0,1fr))}.model-feature{grid-template-columns:1fr}}
+@media(max-width:1100px){.home .model-wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.model-feature{grid-template-columns:1fr}}
 @media(max-width:680px){.home .model-wall{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:46px}.home .wall-tile{padding:12px}.wall-tile strong{font-size:13px}.home .launch{gap:12px}}
 .launch-wrap{position:relative}
 .launch-wrap>button{position:absolute;top:calc(50% - 36px);display:grid;place-items:center;border-radius:50%;width:42px;height:42px;opacity:0;transition:opacity .15s;background:#111d;border:1px solid #fff3}
@@ -66,7 +67,7 @@
 .launch-intro span { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; color:var(--lime) }
 .home-setup { position:relative }
 .home-setup .gpu-banner { padding-inline-end:54px }
-.hide-setup { position:absolute; inset-block-start:8px; inset-inline-end:8px; font-size:22px; width:36px; height:36px; color:var(--dim); border-radius:50% }
+.hide-setup { position:absolute; inset-block:0; inset-inline-end:10px; display:grid; place-items:center; margin-block:auto; width:36px; height:36px; color:var(--dim); border-radius:50% }
 .hide-setup:hover { background:var(--raised-2); color:white }
 .home-setup-links { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:16px; color:var(--dim); font-size:13px }
 .home-setup-links a { color:var(--lime) }
@@ -89,7 +90,8 @@
 .first-project strong { color:var(--text) }
 .first-project [role=alert] { color:#ffb7af }
 @media(max-width:680px) {
-  .home-setup .gpu-banner { padding-inline-end:36px }
+  .home-setup .gpu-banner { padding-inline-end:48px }
+  .hide-setup { inset-block:8px auto; margin-block:0 }
   .home-setup .gpu-banner em { white-space:normal }
   .home-reel .guide-track { gap:12px }
   .home-reel .guide-track a { flex-basis:76% }

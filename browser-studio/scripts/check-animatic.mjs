@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { checkBrowser, root } from './check-browser.mjs';
 import { delta, downloadButton, frame, verifyMovie } from './editor-output.mjs';
 
-const paths = ['apps/web/public/reel/amber-dunes.jpg', 'apps/web/public/reel/after-hours.jpg',
+const paths = ['apps/web/public/reel/amber-dunes.avif', 'apps/web/public/reel/after-hours.avif',
   'docs/local-runs/speech.wav', 'docs/local-runs/canvas.wav'].map(path => join(root, path));
 const sources = await Promise.all(paths.map(path => readFile(path)));
 const words = ['Crossing the dunes.', 'A car takes the last bend.'];

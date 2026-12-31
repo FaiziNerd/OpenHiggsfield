@@ -46,7 +46,7 @@ await checkBrowser(async ({page,goto,button,capture,write})=>{
   await button('Redo').click();
   assert.equal(await title.inputValue(),'Track line');
   await button('Choose Token').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/packshots.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/packshots.avif'));
   await button('Remove Token').waitFor();
   await button('Save version').click();
   await page.getByText('Version saved.',{exact:true}).waitFor();

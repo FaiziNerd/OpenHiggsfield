@@ -243,7 +243,7 @@ export default function MotionDesign() {
   if (!ready) return <p className="page">Opening motion designs…</p>;
   return <div className="page md-page" data-intro={intro || undefined}>
     {intro ? <section className={designer ? 'md-intro md-designer' : 'md-intro md-design'}>
-      {designer && <Art name="Folded light" scene={{world:'silk', mood:'teal'}} />}
+      {designer && <Art name="Folded light" photo="world-silk" />}
       <h1>{designer ? 'Motion in layers' : 'Motion Design'}</h1>
       <p>{designer ? 'Shape a title, chart or logo with layers and timing curves. Preview each frame before you export.' :
         'Animate your titles, charts and logos. Adjust the timing of each layer and save editable versions of your project in this browser.'}</p>

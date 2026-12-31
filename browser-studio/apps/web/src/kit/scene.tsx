@@ -1,7 +1,8 @@
-/** Pictures for cards. They are drawn on the graphics card from a name, so the app ships no photos and invents no results. */
+/** Art shows one of our own photos on a card. Drawn builds a small 3D scene, for places that preview a real camera move or drawing. */
 import { poseAt, REST } from '@openhiggsfield/catalog';
 import { canDraw, drawScene, MOODS, sceneFor, type Scene } from '@openhiggsfield/scenes';
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { photoFor } from './photos.ts';
 
 const waiting: (() => boolean)[] = []; let running = false;
 /** Draws a few cards per frame, so scrolling stays smooth. */
@@ -10,7 +11,12 @@ function queue(job: () => boolean) { waiting.push(job); if (!running) { running 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export interface ArtProps { name: string; about?: string; scene?: Partial<Scene>; /** Camera move played on hover. */ move?: string; /** Always moving while on screen. */ live?: boolean; seconds?: number; className?: string; style?: CSSProperties }
-export function Art({ name, about, scene: part, move = 'dolly-in', live, seconds = 6, className = '', style }: ArtProps) {
+/** A cover. It illustrates the card and is never shown as somebody's result. */
+export function Art({ name, about, scene, photo, live, seconds = 6, className = '', style }: ArtProps & { /** A file in public/reel, without its ending. */ photo?: string | undefined }) {
+  const file = photo ?? photoFor({ name, about, world: scene?.world });
+  return <img alt="" aria-hidden loading="lazy" decoding="async" src={`./reel/${file}.avif`} className={`art photo ${live ? 'photo-live' : ''} ${className}`} style={{ '--seconds': `${seconds * 2}s`, ...style } as CSSProperties} />;
+}
+export function Drawn({ name, about, scene: part, move = 'dolly-in', live, seconds = 6, className = '', style }: ArtProps) {
   const ref = useRef<HTMLCanvasElement>(null); const { world, mood, seed } = part ?? {}; const scene = useMemo(() => { const base = sceneFor(name, about); return { world: world ?? base.world, mood: mood ?? base.mood, seed: seed ?? base.seed }; }, [name, about, world, mood, seed]);
   const colours = MOODS.find((m) => m.id === scene.mood);
   useEffect(() => {

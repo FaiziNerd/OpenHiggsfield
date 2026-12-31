@@ -46,6 +46,12 @@ describe('captions', () => {
     expect(out).toContain(format === 'srt' ? '1\n00:00:01,007' : 'WEBVTT\n\n00:00:01.007');
     expect(parseCaptions(out).map(({ start, length, text }) => [start, length, text])).toEqual([[1.007, 2.493, 'Hi & bye\nLine two'], [3723.1, 1.899, 'Café']]);
   });
+  it('writes SRT text as it is and escapes it only for WebVTT', () => {
+    const [cue] = parseCaptions(source); const cues = [{ ...cue!, text: 'Q&A <3' }];
+    expect(writeCaptions(cues, 'srt')).toContain('\nQ&A <3\n');
+    expect(writeCaptions(cues, 'vtt')).toContain('\nQ&amp;A &lt;3\n');
+    for (const format of ['srt', 'vtt'] as const) expect(parseCaptions(writeCaptions(cues, format))[0]!.text).toBe('Q&A <3');
+  });
   it('counts captions independently from titles and removes just the chosen line', () => {
     const captions = parseCaptions(source); const titles = [{ ...captions[0]!, id: 'title' }];
     const e = { ...newEdit(), captions, titles }; expect(lengthOf(e)).toBeCloseTo(3724.999);

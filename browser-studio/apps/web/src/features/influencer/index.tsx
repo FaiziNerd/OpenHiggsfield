@@ -197,7 +197,7 @@ function Builder({ initial, store, remember, restore }: {
         <p className="dim">Choose an example to set the unlocked details. Lock any feature to keep it while you shuffle.</p>
         <div className="grid grid-3">{looks.map(item => <button key={item.id} type="button" className="persona-style"
           onClick={() => set(preset(item.id, state))}>
-          <img src={'./reel/' + item.cover + '.jpg'} alt=""/><strong>{item.title}</strong>
+          <img src={'./reel/' + item.cover + '.avif'} alt=""/><strong>{item.title}</strong>
         </button>)}</div>
       </> : <>
       {chosen && <section className="stack">

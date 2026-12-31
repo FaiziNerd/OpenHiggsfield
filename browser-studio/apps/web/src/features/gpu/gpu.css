@@ -43,8 +43,8 @@
   background:repeating-linear-gradient(45deg,#ffffff12 0 2px,transparent 2px 7px),radial-gradient(circle at 10% 0%,#e5fc9e,#589865 28%,#242f23 74%,#121910);
   border:6px solid #232e1c;box-shadow:0 0 0 2px #bff480,0 0 0 14px #172112,0 0 0 15px #7a9f69,0 0 80px #befe5566,inset -8px -6px 20px #091b10
 }
-.gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,750px);min-height:96px;font-size:40px;line-height:48px;display:grid;align-items:center}
+.gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,750px);font-size:40px;line-height:48px}
 @media(max-width:760px){
   .gpu-page .starter:has(.starter-decision){--board:min(252px,30vh)}
-  .gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,344px);min-height:50px;font-size:20px;line-height:25px}
+  .gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,344px);font-size:26px;line-height:31px}
 }
