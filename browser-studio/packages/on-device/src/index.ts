@@ -26,3 +26,4 @@ export { dialogueRenderer, type DialogueLine } from './voice/dialogue.ts';
 export { enlargeClip, enlargedSize, inspectClip, processClip, type ClipInfo, type PixelSize } from './frames.ts';
 export { dubMux } from './dub-mux.ts';
 export { movieSource, audioForMix } from './movie-source.ts';
+export { pauseLevel, quietRanges, soundLevels } from './pauses.ts';
