@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Batches wait for busy providers
+
+When a provider answers that it gets too many requests, the studio waits and sends the refused job again instead of losing it. Refused jobs wait in one line per account, show how long they wait and can be stopped. This covers paid pictures, video and sound from ImagineArt, fal, Replicate, OpenRouter and ElevenLabs.
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.

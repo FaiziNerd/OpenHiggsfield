@@ -82,7 +82,7 @@ export const fal: Provider = {
   async generate(request, c) {
     const input = await inputFor(request, (m) => upload(m, c));
     c.onStatus?.('Sending');
-    const job = await callJson(NAME, `https://queue.fal.run/${request.model.id}`, c, { headers: auth(c), json: input, paid: true });
+    const job = await callJson(NAME, `https://queue.fal.run/${request.model.id}`, c, { headers: auth(c), json: input, paid: true, patient: true });
     const handle = { status: String(job.status_url), response: String(job.response_url), kind: request.model.output };
     c.onAccepted?.(handle);
     return collect(handle, c);

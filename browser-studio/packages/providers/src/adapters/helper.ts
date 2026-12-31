@@ -35,7 +35,7 @@ export const replicate: Provider = {
   async describe(model, c) { const m = await callJson(NAME, `${base(c)}/api/replicate/models/${model.id}`, c, { headers: auth(c) }); return specFrom(model, readFields(m.latest_version?.openapi_schema?.components?.schemas?.Input ?? {})); },
   async generate(request, c) {
     const input = await inputFor(request, (m) => toDataUrl(m.blob)); c.onStatus?.('Sending');
-    const job = await callJson(NAME, `${base(c)}/api/replicate/models/${request.model.id}/predictions`, c, { headers: auth(c), json: { input }, paid: true });
+    const job = await callJson(NAME, `${base(c)}/api/replicate/models/${request.model.id}/predictions`, c, { headers: auth(c), json: { input }, paid: true, patient: true });
     const handle = { id: String(job.id), kind: request.model.output }; c.onAccepted?.(handle); return collect(handle, c);
   },
   resume: collect,

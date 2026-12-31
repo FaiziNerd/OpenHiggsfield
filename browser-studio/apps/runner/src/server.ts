@@ -47,7 +47,7 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
   const mcp = bridge();
   const jobs = moduleJobs();
   const imagine = createImagineArt(get);
-  async function pass(from: Response, res: ServerResponse) { const type = from.headers.get('content-type') ?? 'application/octet-stream'; const length = from.headers.get('content-length'); res.writeHead(from.status, { 'content-type': type, 'cache-control': 'no-store', ...(length && !from.headers.get('content-encoding') ? { 'content-length': length } : {}) }); if (from.body) await pipeline(Readable.fromWeb(from.body as WebStream), res); else res.end(); }
+  async function pass(from: Response, res: ServerResponse) { const type = from.headers.get('content-type') ?? 'application/octet-stream'; const length = from.headers.get('content-length'); const retry = from.headers.get('retry-after'); if (retry) { res.setHeader('retry-after', retry); res.setHeader('access-control-expose-headers', 'retry-after'); } res.writeHead(from.status, { 'content-type': type, 'cache-control': 'no-store', ...(length && !from.headers.get('content-encoding') ? { 'content-length': length } : {}) }); if (from.body) await pipeline(Readable.fromWeb(from.body as WebStream), res); else res.end(); }
   async function replicate(req: IncomingMessage, res: ServerResponse, url: URL) {
     const parts = url.pathname.slice('/api/replicate/'.length).split('/').map(decodeURIComponent);
     if (parts[0] === 'file' && parts.length === 1 && req.method === 'GET') { const address = resultAddress(url.searchParams.get('url')); if (!address) throw new Refuse(400, 'Only Replicate result files can be fetched.'); return pass(await get(address, { redirect: 'error' }), res); }
@@ -94,8 +94,6 @@ export function createHelper({ folder, dev, speech, origins = [], comfy = 'http:
         const data = await body(req, limit);
         const response = await imagine(action, data, type, abort.signal);
         if (abort.signal.aborted) return;
-        const retry = response.headers.get('retry-after');
-        if (retry) res.setHeader('retry-after', retry);
         res.setHeader('content-security-policy', "default-src 'none'");
         await pass(response, res);
       } catch (error) {

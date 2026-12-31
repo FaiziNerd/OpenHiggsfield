@@ -33,7 +33,7 @@ export async function dub(c:ProviderContext, media:Blob, target:string, options:
     body.append('file', media, 'clip.' + (media.type.includes('webm') ? 'webm' : media.type.includes('quicktime') ? 'mov' : 'mp4'));
     body.append('target_language', target);
     body.append('model_id', 'dubbing_v2.5');
-    const project = await callJson('ElevenLabs', root, c, { body, headers, paid: true });
+    const project = await callJson('ElevenLabs', root, c, { body, headers, paid: true, patient: true });
     job = {id:project.project_id,language:project.language_ids?.[0]};
   }
   const {id,language}=job;

@@ -1,4 +1,5 @@
 import { PlainError, type ProviderContext } from '@openhiggsfield/contracts';
+import { inLine } from './line.ts';
 
 const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) return reject(signal.reason);
@@ -19,20 +20,21 @@ export function reason(body: unknown, status: number): string {
   return `it answered with code ${status}`;
 }
 
-export interface Call { method?: string; headers?: Record<string, string>; json?: unknown; body?: BodyInit; /** The request may cost money, so an unclear answer says so. */ paid?: boolean }
+export interface Call { method?: string; headers?: Record<string, string>; json?: unknown; body?: BodyInit; /** The request may cost money, so an unclear answer says so. */ paid?: boolean; /** Wait and send again while the service answers that it gets too many requests. */ patient?: boolean }
 
 export async function call(service: string, url: string, context: ProviderContext, options: Call = {}): Promise<Response> {
   const run = context.fetch ?? fetch;
   let response: Response;
   try {
-    response = await run(url, {
+    const send = () => run(url, {
       method: options.method ?? (options.json !== undefined || options.body ? 'POST' : 'GET'),
       headers: { ...(options.json !== undefined ? { 'content-type': 'application/json' } : {}), ...options.headers },
       ...(options.json !== undefined ? { body: JSON.stringify(options.json) } : options.body ? { body: options.body } : {}),
       ...(context.signal ? { signal: context.signal } : {}),
     });
+    response = await (options.patient ? inLine(service, context, send) : send());
   } catch (error) {
-    if (context.signal?.aborted) throw error;
+    if (context.signal?.aborted || error instanceof PlainError) throw error;
     throw new PlainError(`Could not reach ${service}.${options.paid ? ' It may still have started the job, so check your history there before you try again.' : ''}`, options.paid);
   }
   if (!response.ok) {
@@ -41,7 +43,7 @@ export async function call(service: string, url: string, context: ProviderContex
       throw new FinalError(reason(body, response.status));
     }
     const unclear = Boolean(options.paid && response.status >= 500);
-    throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}`.replace('..', '.'), unclear);
+    throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}${options.patient && response.status === 429 ? ' This request was refused, so it is not charged.' : ''}`.replace('..', '.'), unclear);
   }
   return response;
 }
