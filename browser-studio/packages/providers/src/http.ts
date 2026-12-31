@@ -71,8 +71,21 @@ export async function poll<T>(service: string, context: ProviderContext, seconds
 /** The service said the job is over and there is nothing to collect. */
 export class FinalError extends PlainError { constructor(message: string) { super(message); this.name = 'FinalError'; } }
 
+function isAllowedDownloadUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'data:') return true;
+    if (parsed.username || parsed.password || !parsed.hostname) return false;
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '[::1]');
+  } catch {
+    return false;
+  }
+}
+
 export async function download(service: string, url: string, context: ProviderContext, headers: Record<string, string> = {}): Promise<Blob> {
-  if (!/^(https:\/\/|data:|http:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/])/.test(url)) throw new PlainError(`${service} sent a link this app will not open.`);
+  if (!isAllowedDownloadUrl(url)) throw new PlainError(`${service} sent a link this app will not open.`);
   const response = await call(service, url, context, { headers });
   const blob = await response.blob().catch((error: unknown) => {
     if (context.signal?.aborted) throw error;
