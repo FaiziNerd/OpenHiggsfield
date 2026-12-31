@@ -62,3 +62,44 @@ test("follows edits to the shot until the prompt is changed by hand", async () =
   act(() => updateShot(id, { action: "Something else." }));
   expect((screen.getByLabelText("Prompt") as HTMLTextAreaElement).value).toBe("My own words");
 });
+
+const button = (name: string) => screen.getByText(name) as HTMLButtonElement;
+
+test("stays blocked after a reload when the answer to a start is lost", async () => {
+  const fetch = vi.fn(async () => {
+    throw new TypeError("Failed to fetch");
+  });
+  vi.stubGlobal("fetch", fetch);
+  const confirm = vi.fn(() => true);
+  vi.stubGlobal("confirm", confirm);
+  render(<module.Component />);
+  type();
+  fireEvent.click(button("Generate video (uses credits)"));
+  await waitFor(() => expect(button("Allow another try").disabled).toBe(false));
+  cleanup();
+  resetStore();
+  render(<module.Component />);
+  type();
+  expect(button("Generate video (uses credits)").disabled).toBe(true);
+  confirm.mockReturnValue(false);
+  fireEvent.click(button("Allow another try"));
+  expect(button("Generate video (uses credits)").disabled).toBe(true);
+  confirm.mockReturnValue(true);
+  fireEvent.click(button("Allow another try"));
+  expect(button("Generate video (uses credits)").disabled).toBe(false);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [402, false],
+  [502, true],
+])("after a start answered with HTTP %i, blocked is %s", async (status, blocked) => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":"ImagineArt: no"}', { status })));
+  vi.stubGlobal("confirm", () => true);
+  render(<module.Component />);
+  type();
+  fireEvent.click(button("Generate video (uses credits)"));
+  await screen.findByText("ImagineArt: no");
+  await waitFor(() => expect(button("Generate video (uses credits)").disabled).toBe(blocked));
+  expect(!!screen.queryByText("Allow another try")).toBe(blocked);
+});
