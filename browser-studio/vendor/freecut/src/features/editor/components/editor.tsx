@@ -34,10 +34,12 @@ import {
 import { initTransitionChainSubscription } from '@/features/editor/deps/timeline-subscriptions'
 import {
   loadTimeline,
+  buildTimelineFromStores,
   saveTimeline,
   toggleSnap,
   useTimelineSettingsStore,
 } from '@/features/editor/deps/timeline-store'
+import { ProjectConflictError } from '@/infrastructure/storage'
 import { importBundleExportDialog } from '@/features/editor/deps/project-bundle'
 import { useMediaLibraryStore } from '@/features/editor/deps/media-library'
 import { useSettingsStore } from '@/features/editor/deps/settings'
@@ -70,6 +72,7 @@ import {
   useSubtitleScanProgressStore,
 } from '@/features/editor/deps/media-library'
 import { IoDragReadout } from '@/shared/timeline/io-range'
+import type { Project } from '@/types/project'
 const logger = createLogger('Editor')
 const LazyTimeline = lazy(() => importTimeline().then(({ Timeline }) => ({ default: Timeline })))
 const LazyColorGradingDock = lazy(() =>
@@ -374,7 +377,8 @@ const AutoSaveController = memo(function AutoSaveController({
   onSave: () => Promise<void>
 }) {
   const isDirty = useTimelineSettingsStore((s) => s.isDirty)
-  useAutoSave({ isDirty, onSave })
+  const hasSaveConflict = useTimelineSettingsStore((s) => s.hasSaveConflict)
+  useAutoSave({ isDirty: isDirty && !hasSaveConflict, onSave })
   return null
 })
 
@@ -397,6 +401,11 @@ export const LoadedEditor = memo(function LoadedEditor({
     (s) => s.jobs.filter((j) => j.status === 'queued' || j.status === 'rendering').length,
   )
   const [bundleFileHandle, setBundleFileHandle] = useState<FileSystemFileHandle | undefined>()
+  const [bundleProjectSnapshot, setBundleProjectSnapshot] = useState<Project>(project)
+  const [bundleSnapshotGeneration, setBundleSnapshotGeneration] = useState(0)
+  const hasSaveConflict = useTimelineSettingsStore((s) => s.hasSaveConflict)
+  const generation = useTimelineSettingsStore((s) => s.generation)
+  const recoveredGeneration = useTimelineSettingsStore((s) => s.recoveredGeneration)
   const editorDensity = useSettingsStore((s) => s.editorDensity)
   const snapEnabledPreference = useSettingsStore((s) => s.snapEnabled)
   const editorLayout = getEditorLayout(editorDensity)
@@ -602,7 +611,9 @@ export const LoadedEditor = memo(function LoadedEditor({
       toast.success(i18n.t('editor.editor.projectSaved'))
     } catch (error) {
       logger.error('Failed to save project:', error)
-      toast.error(i18n.t('editor.editor.projectSaveFailed'))
+      toast.error(error instanceof ProjectConflictError
+        ? i18n.t('editor.editor.projectSaveConflict')
+        : i18n.t('editor.editor.projectSaveFailed'))
       throw error // Re-throw so callers know save failed
     } finally {
       isSavingRef.current = false
@@ -650,8 +661,15 @@ export const LoadedEditor = memo(function LoadedEditor({
       setBundleFileHandle(undefined)
     }
 
+    const timeline = buildTimelineFromStores()
+    setBundleSnapshotGeneration(useTimelineSettingsStore.getState().generation)
+    setBundleProjectSnapshot({ ...project, timeline })
     setBundleExportDialogOpen(true)
   }, [project.name])
+
+  const handleRecoveryExported = useCallback(() => {
+    useTimelineSettingsStore.getState().markRecovered(bundleSnapshotGeneration)
+  }, [bundleSnapshotGeneration])
 
   // Enable keyboard shortcuts
   useEditorHotkeys({
@@ -678,6 +696,25 @@ export const LoadedEditor = memo(function LoadedEditor({
     >
       <AutoSaveController onSave={handleSave} />
       <TimelineShortcutsController />
+      {hasSaveConflict && (
+        <section className="flex items-center justify-between gap-4 border-b border-destructive/40 bg-destructive/10 px-4 py-3" role="alert">
+          <div>
+            <p className="font-medium">{t('editor.editor.projectSaveConflict')}</p>
+            <p className="text-sm text-muted-foreground">
+              {recoveredGeneration === generation
+                ? t('editor.editor.projectConflictRecovered')
+                : t('editor.editor.projectConflictRecoveryRequired')}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="shrink-0 rounded-md border px-3 py-2 text-sm font-medium hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => void handleExportBundle()}
+          >
+            {t('editor.editor.downloadRecoveryArchive')}
+          </button>
+        </section>
+      )}
 
       {/* Top Toolbar */}
       <InteractionLockRegion locked={isMaskEditingActive}>
@@ -837,8 +874,9 @@ export const LoadedEditor = memo(function LoadedEditor({
               setBundleFileHandle(undefined)
             }}
             projectId={projectId}
-            onBeforeExport={handleSave}
+            projectSnapshot={bundleProjectSnapshot}
             fileHandle={bundleFileHandle}
+            onRecoveryExported={handleRecoveryExported}
           />
         )}
       </Suspense>

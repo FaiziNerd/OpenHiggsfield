@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
 import { addClip, asset, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition } from '../src/index.ts';
+import { readOne } from '../src/database.ts';
 
 it('keeps each temporary animatic source once and reuses an existing timeline after export', async () => {
   const picture = previewAsset(new Blob(['pixels'], { type: 'image/png' }));
@@ -78,6 +79,10 @@ it('restores the source bytes, trims, audio, crop, transitions, titles and capti
   expect(copy).toMatchObject({ captionStyle: 'yellow', aspect: '9:16', titles: [{ text: 'Intro' }], captions: [{ text: 'Caption' }] });
   const media = [copy.clips[0]!, copy.clips[2]!, copy.sounds[0]!];
   expect(await Promise.all(media.map(async clip => (await asset(clip.assetId))?.text()))).toEqual(['pixels', 'video', 'quiet']);
+  expect(await readOne<{ _revision: number }>('edits', copy.id)).toMatchObject({ _revision: 0 });
+  await edits.save({ ...copy, name: 'Imported update' });
+  expect(await readOne<{ name: string; _revision: number }>('edits', copy.id))
+    .toMatchObject({ name: 'Imported update', _revision: 1 });
 });
 it('rejects missing source files instead of sharing dead references', async () => {
   const edit = await example();

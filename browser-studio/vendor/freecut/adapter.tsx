@@ -14,7 +14,7 @@ import { Editor } from './src/features/editor/components/editor';
 import { useMediaLibraryStore } from './src/features/editor/deps/media-library';
 import { useProjectStore } from './src/features/editor/deps/projects';
 import { mediaLibraryService } from './src/features/media-library/services/media-library-service';
-import { saveTimeline, useTimelineSettingsStore } from './src/features/editor/deps/timeline-store';
+import { buildTimelineFromStores, saveTimeline, useTimelineSettingsStore } from './src/features/editor/deps/timeline-store';
 import { createClassicTrack } from './src/features/timeline/utils/classic-tracks';
 import { createProjectObject } from './src/features/projects/utils/project-helpers';
 import { createProject, getProject, updateProject, getAllProjects } from './src/infrastructure/storage';
@@ -130,7 +130,10 @@ function show(project: Project) {
       if (blob?.size) void host.rendered(blob).catch(report);
     });
     window.addEventListener('beforeunload', e => {
-      if (useTimelineSettingsStore.getState().isDirty) { e.preventDefault(); e.returnValue = true; }
+      if (useTimelineSettingsStore.getState().shouldWarnBeforeUnload()) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
     });
     createRoot(document.getElementById('root')!, { onUncaughtError(error) { report(error); reject(error); } })
       .render(<TooltipProvider><RouterProvider router={router} /><GlobalTooltip /><Toaster /></TooltipProvider>);
@@ -163,9 +166,11 @@ const adapter: Room = {
     await sync();
   },
   async archive() {
-    await adapter.save();
+    const persisted = await getProject(active);
+    if (!persisted) throw Error('The project files are missing on this device. Open a saved project archive to restore them.');
+    const localSnapshot = { ...persisted, timeline: buildTimelineFromStores() };
     const { exportProjectBundle } = await import('./src/features/project-bundle/services/bundle-export-service');
-    const { blob } = await exportProjectBundle(active, p => host.status('Packing project · ' + Math.round(p.percent) + '%'));
+    const { blob } = await exportProjectBundle(active, p => host.status('Packing project · ' + Math.round(p.percent) + '%'), localSnapshot);
     if (!blob?.size) throw Error('This project is too large to download here. Use the editor’s project export menu.');
     return blob;
   },

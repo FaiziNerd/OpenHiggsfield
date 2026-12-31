@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Archive, FolderOpen, Film, ImagePlus, Music, Plus, Save, Video } from 'lucide-react';
-import { addClip, addCreation, asset, creations, edits, lengthOf, newEdit, type Edit } from '@openhiggsfield/studio-core';
+import { addClip, addCreation, asset, creations, editDraftUpdates, edits, getEditDrafts, lengthOf, newEdit, type Edit } from '@openhiggsfield/studio-core';
 import { Button, Empty, toast } from '@openhiggsfield/ui';
 import type { PageProps } from '../../features.ts';
 import { lengthOfMedia } from '../../kit/duration.ts';
@@ -30,6 +30,7 @@ function named(blob: Blob, title: string) {
 }
 
 function Projects({ list }: {list: Edit[]}) {
+  useLive(editDraftUpdates);
   const [shape, setShape] = useState('16:9');
   const [restore, setRestore] = useState<File | 'recover'>();
   const [busy, setBusy] = useState(false);
@@ -80,7 +81,7 @@ function Projects({ list }: {list: Edit[]}) {
     {!list.length && <p>Projects stay in this browser. Download a project archive to keep a copy with its media.</p>}
     {list.map(edit => <article className="room-item" key={edit.id}>
       <a className="grow" href={to(pathFor(edit.id))}><Film size={18}/><div><strong>{edit.name || 'Untitled edit'}</strong>
-        <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}</small></div></a>
+        <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}{getEditDrafts(edit.id).length ? ' · Local recovery needed' : ''}</small></div></a>
       {!edit.room && <a className="chip" href={to('editor/new', {copy: edit.id})}>{flatten(edit) ? 'Copy as one clip' : 'Copy tracks'}</a>}
     </article>)}
   </section>;
