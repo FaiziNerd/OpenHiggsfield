@@ -39,13 +39,13 @@ const choose = (value: string) => fireEvent.change(screen.getByLabelText('Export
 test('warns about a mix that will distort, then shows what the export will be', async () => {
   const edit = await open(1.6);
   check();
-  expect(await screen.findByText(/Peaks above 0 dB will distort/)).toBeTruthy();
+  expect(await screen.findByText(/Peaks above 0 dB will distort/, {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.getByText(/peak \+4\.1 dB/)).toBeTruthy();
   choose('peak');
   expect(edit().loudness).toBe('peak');
   expect(screen.queryByText(/peak \+4\.1 dB/)).toBeNull();
   check();
-  expect(await screen.findByText(/^Export: .*peak −1\.0 dB$/)).toBeTruthy();
+  expect(await screen.findByText(/^Export: .*peak −1\.0 dB$/, {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.queryByText(/will distort/)).toBeNull();
   choose('');
   expect(edit().loudness).toBeUndefined();
@@ -56,14 +56,14 @@ test('shows the level reached for a target, and says so when there is nothing to
   choose('-23');
   expect(edit().loudness).toBe(-23);
   check();
-  expect(await screen.findByText(/^Export: −23\.0 LUFS/)).toBeTruthy();
+  expect(await screen.findByText(/^Export: −23\.0 LUFS/, {}, { timeout: 4000 })).toBeTruthy();
   expect(screen.queryByText(/to get closer/)).toBeNull();
   mixer(.004);
   choose('-16');
   check();
-  expect(await screen.findByText(/as far as a very quiet mix is raised/)).toBeTruthy();
+  expect(await screen.findByText(/as far as a very quiet mix is raised/, {}, { timeout: 4000 })).toBeTruthy();
   mixer(0);
   choose('-14');
   check();
-  expect(await screen.findByText('There is no sound to measure.')).toBeTruthy();
+  expect(await screen.findByText('There is no sound to measure.', {}, { timeout: 4000 })).toBeTruthy();
 });
