@@ -1,7 +1,7 @@
 import { PlainError, type ProviderContext } from '@openhiggsfield/contracts';
 import { inLine } from './line.ts';
 
-const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) return reject(signal.reason);
   const stop = () => { clearTimeout(timer); reject(signal!.reason); };
   const timer = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
@@ -42,6 +42,7 @@ export async function call(service: string, url: string, context: ProviderContex
     if (url.startsWith('/api/imagineart/') && response.status === 429) {
       throw new FinalError(reason(body, response.status));
     }
+    if (response.status === 404) throw new NotFoundError(`${service}: ${reason(body, 404)}.`.replace('..', '.'));
     const unclear = Boolean(options.paid && response.status >= 500);
     throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}${options.patient && response.status === 429 ? ' This request was refused, so it is not charged.' : ''}`.replace('..', '.'), unclear);
   }
@@ -73,8 +74,24 @@ export async function poll<T>(service: string, context: ProviderContext, seconds
 /** The service said the job is over and there is nothing to collect. */
 export class FinalError extends PlainError { constructor(message: string) { super(message); this.name = 'FinalError'; } }
 
+function isAllowedDownloadUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'data:') return true;
+    if (parsed.username || parsed.password || !parsed.hostname) return false;
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '[::1]');
+  } catch {
+    return false;
+  }
+}
+
+/** The address is unknown, so nothing was started or charged there. */
+export class NotFoundError extends PlainError { constructor(message: string) { super(message); this.name = 'NotFoundError'; } }
+
 export async function download(service: string, url: string, context: ProviderContext, headers: Record<string, string> = {}): Promise<Blob> {
-  if (!/^(https:\/\/|data:|http:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/])/.test(url)) throw new PlainError(`${service} sent a link this app will not open.`);
+  if (!isAllowedDownloadUrl(url)) throw new PlainError(`${service} sent a link this app will not open.`);
   const response = await call(service, url, context, { headers });
   const blob = await response.blob().catch((error: unknown) => {
     if (context.signal?.aborted) throw error;

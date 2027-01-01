@@ -161,3 +161,42 @@ test("the movie writer muxes both encoded tracks into MP4", async () => {
   const data = await movie.text();
   for (const atom of ["ftyp", "moov", "vide", "soun", "mdat"]) expect(data).toContain(atom);
 });
+
+test("stops a clip that was removed or moved away while the film plays", async () => {
+  const players: { paused: boolean; src?: string }[] = [];
+  const player = (src?: string) => {
+    const el = {
+      src,
+      paused: true,
+      currentTime: 0,
+      volume: 1,
+      play() {
+        el.paused = false;
+        return Promise.resolve();
+      },
+      pause() {
+        el.paused = true;
+      },
+      set onloadeddata(ready: () => void) {
+        queueMicrotask(ready);
+      },
+    };
+    players.push(el);
+    return el;
+  };
+  vi.stubGlobal("document", { createElement: () => player() });
+  vi.stubGlobal("Audio", function (url: string) {
+    return player(url);
+  });
+  let e = addClip(newEdit(), { name: "Music", assetId: "/music", kind: "audio", full: 9, length: 9 });
+  e = addClip(e, { name: "Shot", assetId: "/shot", kind: "video", full: 9, length: 9 });
+  const film = new Pictures();
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
+  film.play(e, 1);
+  await settle();
+  expect(players.map((p) => p.paused)).toEqual([false, false]);
+  // The shot now starts far ahead of the playhead, and the music is gone.
+  film.play({ ...e, sounds: [], clips: [{ ...e.clips[0]!, start: 20 }] }, 1.1);
+  await settle();
+  expect(players.map((p) => p.paused)).toEqual([true, true]);
+});

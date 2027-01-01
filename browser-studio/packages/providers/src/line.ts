@@ -5,7 +5,7 @@
  */
 import { PlainError, type ProviderContext } from '@openhiggsfield/contracts';
 
-interface Line { waiting: number; tail: Promise<void>; /** Nobody sends before this time. */ next: number; /** When the service last took a job. */ moved: number }
+interface Line { active: number; waiting: number; tail: Promise<void>; /** Nobody sends before this time. */ next: number; /** When the service last took a job. */ moved: number }
 const lines = new Map<string, Line>();
 /** A longer wait means a used-up daily limit, so say so instead of keeping the job open. */
 const LONGEST = 5 * 60_000;
@@ -41,10 +41,20 @@ const span = (ms: number) => ms < 90_000 ? `${Math.ceil(ms / 1000)} seconds` : `
 
 /** Returns the first answer that is not a refusal, or the refusal when waiting longer makes no sense. */
 export async function inLine(service: string, context: ProviderContext, send: () => Promise<Response>): Promise<Response> {
-  const { signal } = context;
   const account = service + '\n' + context.key;
-  const line = lines.get(account) ?? { waiting: 0, tail: Promise.resolve(), next: 0, moved: 0 };
+  const line = lines.get(account) ?? { active: 0, waiting: 0, tail: Promise.resolve(), next: 0, moved: 0 };
   lines.set(account, line);
+  line.active++;
+  try {
+    return await sendInOrder(line, service, context, send);
+  } finally {
+    // Count in-flight requests too. Release the account key after the last caller exits.
+    if (--line.active === 0) lines.delete(account);
+  }
+}
+
+async function sendInOrder(line: Line, service: string, context: ProviderContext, send: () => Promise<Response>): Promise<Response> {
+  const { signal } = context;
   let refused: Response | undefined;
   let tries = 0;
   const joined = Date.now();

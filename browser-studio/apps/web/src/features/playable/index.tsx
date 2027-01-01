@@ -6,6 +6,7 @@ import { go, to } from '../../kit/router.ts';
 import { save } from '../../kit/media.ts';
 import { Artwork } from './artwork.tsx';
 import { Brief } from './brief.tsx';
+import { useSameField } from '../../kit/picture-draft.tsx';
 import { Preview } from './preview.tsx';
 import { Share, Shared } from './share.tsx';
 import { Rooms } from './rooms.tsx';
@@ -31,7 +32,11 @@ function Studio({mode}: {mode:Mode}) {
   const [tab, show] = useState<'edit'|'versions'>('edit');
   const input = useRef<HTMLInputElement>(null);
   const pack = useMemo(()=>packageDesign(p),[p]);
-  const patch = (settings: Partial<Project>) => act({...p,...settings});
+  const same = useSameField();
+  const patch = (settings: Partial<Project>) => {
+    const next = {...p,...settings};
+    act(same(Object.keys(settings).join()) ? {again:next} : next);
+  };
   useEffect(()=>{
     let current = true;
     Promise.all([openDraft(mode),versions(mode)]).then(([draft, rows])=>{
@@ -59,6 +64,7 @@ function Studio({mode}: {mode:Mode}) {
     finally { writing(false); }
   }
   function replace(next: Project) {
+    same();
     act(next);
     show('edit');
   }
@@ -92,8 +98,8 @@ function Studio({mode}: {mode:Mode}) {
         <p className="dim">{mode==='apps'?'Turn a list into a pocket tool you can send to friends.':mode==='games'?'Build a game to play solo or pass between two players.':'Make a short game that ends with a button for your app.'}</p>
       </div>
       <div className="row wrap">
-        <Button disabled={!before.length||busy} onClick={()=>act('undo')}><Undo2 size={15}/> Undo</Button>
-        <Button disabled={!after.length||busy} onClick={()=>act('redo')}><Redo2 size={15}/> Redo</Button>
+        <Button disabled={!before.length||busy} onClick={()=>{same();act('undo');}}><Undo2 size={15}/> Undo</Button>
+        <Button disabled={!after.length||busy} onClick={()=>{same();act('redo');}}><Redo2 size={15}/> Redo</Button>
         <Button tone="lime" busy={saving} onClick={snapshot}>Save version</Button>
       </div>
     </header>

@@ -11,6 +11,6 @@
     }
   },
   "peerDependencies": {
-    "playcanvas": "2.24.4"
+    "playcanvas": "2.25.0"
   }
 }

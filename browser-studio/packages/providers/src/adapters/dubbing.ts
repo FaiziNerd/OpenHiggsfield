@@ -7,8 +7,11 @@ const root = 'https://api.elevenlabs.io/v1/dubbing/project';
 interface Job { id:string; language:string }
 
 async function collect(c:ProviderContext,url:string) {
-  const address = new URL(url);
-  if (address.protocol !== 'https:' || !/(^|\.)(storage\.googleapis\.com|elevenlabs\.io)$/.test(address.hostname))
+  let address: URL;
+  try { address = new URL(url); }
+  catch { throw Error('Unrecognized file host. Collect your dub at ElevenLabs.'); }
+  if (address.protocol !== 'https:' || address.port || address.username || address.password ||
+      !/(^|\.)(storage\.googleapis\.com|elevenlabs\.io)$/.test(address.hostname))
     throw Error('Unrecognized file host. Collect your dub at ElevenLabs.');
   const response = await (c.fetch ?? fetch)(address, { signal: c.signal, redirect: 'error', credentials: 'omit' });
   if (!response.ok) throw Error('The download link expired. Collect your dub again.');

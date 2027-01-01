@@ -30,3 +30,20 @@ it('rejects a denied upload and invalid saved project paths before network acces
   await expect(dub(context,new Blob(),'es',{resume:{id:'../bad',language:'es'}})).rejects.toThrow('No dubbing target');
   expect(request).not.toHaveBeenCalled();
 });
+it('rejects malformed, credentialed, or non-standard port dub download URLs',async()=>{
+  const badUrls=[
+    'not a url',
+    'https://storage.googleapis.com:8443/result.flac',
+    'https://user:pass@storage.googleapis.com/result.flac',
+    'https://:pass@elevenlabs.io/result.flac',
+    'https://evil-elevenlabs.io/result.flac',
+  ];
+  for (const bad of badUrls) {
+    const get=vi.fn<typeof fetch>(async ()=>Response.json({
+      status:'completed',target_language:'es',outputs:{lossless_audio:bad}
+    }));
+    await expect(dub({key:'fixture',url:'',fetch:get},new Blob(),'es',{resume:{id:'film1',language:'es'}}),bad)
+      .rejects.toThrow('Unrecognized file host. Collect your dub at ElevenLabs.');
+    expect(get).toHaveBeenCalledTimes(1);
+  }
+});

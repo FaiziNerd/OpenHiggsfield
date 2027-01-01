@@ -3,7 +3,7 @@ import type { Board, Element } from '@openhiggsfield/contracts';
 import { boards, elements, keep } from '@openhiggsfield/studio-core';
 import { Badge, Button, Dialog, Field, LinkButton, SearchBox, Segments, toast } from '@openhiggsfield/ui';
 import { Download, MapPin, Package, Plus, Trash2, User } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { PageProps } from '../../features.ts';
 import { Fan } from '../../kit/fan.tsx';
 import { useLive } from '../../kit/live.ts';
@@ -22,8 +22,12 @@ import './character.css';
 
 const KINDS = { character: ['Person', User], location: ['Place', MapPin], prop: ['Thing', Package] } as const;
 
-function Editor({ first, onClose }: { first: Book<Cast>; onClose: () => void }) {
+function Editor({ first, unsaved, onClose }: { first: Book<Cast>; unsaved: RefObject<boolean>; onClose: () => void }) {
   const { value:e, set, controls } = useReferenceHistory(snapshot<Cast>(first));
+  useEffect(() => {
+    unsaved.current = JSON.stringify(e) !== JSON.stringify(snapshot<Cast>(first));
+    return () => { unsaved.current = false; };
+  }, [e, first, unsaved]);
   const [busy, wait] = useState(false);
   const [approved, approve] = useState('');
   const [error, tell] = useState('');
@@ -129,6 +133,8 @@ export default function Character({ path }: PageProps) {
   }
   const open = (path[0] ? list.find(e => e.id === path[0]) : fresh) as Book<Cast>|undefined;
   const close = () => { start(undefined); if (path[0]) go('character'); };
+  const unsaved = useRef(false);
+  const leave = () => { if (!unsaved.current || confirm('Close without saving your changes?')) close(); };
   const shots = path[1] === 'shots' && Boolean(open?.imageIds.length);
   return <div className="page">
     <div className="center">
@@ -169,8 +175,8 @@ export default function Character({ path }: PageProps) {
       <div className="panel"><b className="el-step">2</b><h3>Say what matters</h3><p className="dim">Describe the face, outfit or setting you want to preserve.</p></div>
       <div className="panel"><b className="el-step">3</b><h3>Write @name</h3><p className="dim">We add your description and any pictures the model accepts. New angles need an image model. <a href="#/sources"><u>Set up a model</u></a></p></div>
     </section>
-    <Dialog open={Boolean(open)} onClose={close} width={700} title={open?.name || 'New element'}>
-      {open && (shots ? <Shots key={open.id} cast={open}/> : <Editor key={open.id} first={open} onClose={close}/>)}
+    <Dialog open={Boolean(open)} onClose={leave} width={700} title={open?.name || 'New element'}>
+      {open && (shots ? <Shots key={open.id} cast={open}/> : <Editor key={open.id} first={open} unsaved={unsaved} onClose={close}/>)}
     </Dialog>
   </div>;
 }
