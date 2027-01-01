@@ -1,8 +1,12 @@
 // Adapted from the studio’s Editing Room mixer. Both sources stay on their
 // original sample clocks and only the output gains are automated.
+import { channelsOf, matchLoudness, type LoudnessGoal } from './loudness.ts';
+
 export interface MixSettings {
   start:number; skip:number; fade:number; original:number; overlay:number;
   lower:'none'|'original'|'overlay'; depth:number;
+  /** Left out, the mix keeps its level and is only turned down when it would clip. */
+  loudness?:LoudnessGoal;
 }
 
 /** Envelope follower, with fast attack and slower release. Use every channel
@@ -26,7 +30,7 @@ export function gainCurve(channels:Float32Array[],rate:number,duration:number,of
   return curve;
 }
 
-export async function mixAudio(original:AudioBuffer|null,added:AudioBuffer,seconds:number,settings:MixSettings){
+export async function mixAudio(original:AudioBuffer|null,added:AudioBuffer,seconds:number,settings:MixSettings,signal?:AbortSignal){
   const {start,skip,fade,lower,depth}=settings;
   if(![start,skip,fade,settings.original,settings.overlay,depth].every(n=>Number.isFinite(n)&&n>=0)||
     settings.original>1.5||settings.overlay>1.5||depth>1)throw Error('Check your audio levels and timing.');
@@ -71,7 +75,8 @@ export async function mixAudio(original:AudioBuffer|null,added:AudioBuffer,secon
     for(const sample of samples)peak=Math.max(peak,Math.abs(sample));
   }
   if(!Number.isFinite(peak)||peak===0)throw Error('The mix is silent. Check the track levels and start time.');
-  if(peak>.98)for(let c=0;c<mix.numberOfChannels;c++){
+  if(settings.loudness!==undefined)await matchLoudness(channelsOf(mix),mix.sampleRate,settings.loudness,signal);
+  else if(peak>.98)for(let c=0;c<mix.numberOfChannels;c++){
     const samples=mix.getChannelData(c);
     for(let i=0;i<samples.length;i++)samples[i]=samples[i]!*.98/peak;
   }

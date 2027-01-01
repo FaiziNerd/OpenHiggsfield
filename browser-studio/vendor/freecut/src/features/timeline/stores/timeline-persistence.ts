@@ -43,7 +43,13 @@ import {
   useCompositionNavigationStore,
 } from './composition-navigation-store'
 import { useSequencesStore } from './sequences-store'
-import { getProject, updateProject, saveProjectThumbnail } from '@/infrastructure/storage'
+import {
+  getProject,
+  getProjectTimelineRevision,
+  ProjectConflictError,
+  updateProject,
+  saveProjectThumbnail,
+} from '@/infrastructure/storage'
 import {
   importCanvasRenderOrchestrator,
   convertTimelineToComposition,
@@ -74,6 +80,8 @@ import {
 } from './actions/shared'
 
 const logger = createLogger('TimelineStore')
+const timelineRevisionByProject = new Map<string, number>()
+const timelineSaveTails = new Map<string, Promise<void>>()
 
 /**
  * Progressive downscale a canvas to a JPEG blob.
@@ -913,7 +921,17 @@ export function buildTimelineFromStores(): ProjectTimeline {
   return buildTimelineFromPersistenceSnapshot(captureTimelinePersistenceSnapshot())
 }
 
-export async function saveTimeline(projectId: string): Promise<void> {
+export function saveTimeline(projectId: string): Promise<void> {
+  const previous = timelineSaveTails.get(projectId) ?? Promise.resolve()
+  const operation = previous.then(() => saveTimelineOnce(projectId))
+  const tail = operation.then(() => {}, () => {})
+  timelineSaveTails.set(projectId, tail)
+  return operation.finally(() => {
+    if (timelineSaveTails.get(projectId) === tail) timelineSaveTails.delete(projectId)
+  })
+}
+
+async function saveTimelineOnce(projectId: string): Promise<void> {
   const opId = createOperationId()
   const event = logger.startEvent('saveTimeline', opId)
   event.set('projectId', projectId)
@@ -921,6 +939,7 @@ export async function saveTimeline(projectId: string): Promise<void> {
   // Saving must not navigate the live editor. A temporary Main swap is still
   // observable by Motion's store subscribers and asynchronous preview renderer.
   const persistenceSnapshot = captureTimelinePersistenceSnapshot()
+  const timelineGeneration = useTimelineSettingsStore.getState().generation
   const rootTimeline = persistenceSnapshot.rootTimeline
 
   // Keep the existing thumbnail/event code rooted in Main's captured data.
@@ -943,6 +962,7 @@ export async function saveTimeline(projectId: string): Promise<void> {
     currentFrame,
   })
 
+  useTimelineSettingsStore.getState().beginSave()
   try {
     const project = await getProject(projectId)
     if (!project) {
@@ -1045,20 +1065,30 @@ export async function saveTimeline(projectId: string): Promise<void> {
     // thumbnail work above is preserved. Writing a full record from the
     // pre-await `project` snapshot would clobber those newer fields.
     // Clear the deprecated inline thumbnail field when using thumbnailId.
+    const expectedTimelineRevision = timelineRevisionByProject.get(projectId)
+    if (expectedTimelineRevision === undefined) {
+      throw new Error('This project has not finished loading. Reopen it before saving.')
+    }
     const updatedAt = Date.now()
-    await updateProject(projectId, {
+    const savedProject = await updateProject(projectId, {
       timeline: sanitizedTimeline,
       ...(thumbnailId && { thumbnailId, thumbnail: undefined }),
       updatedAt,
-    })
+    }, { expectedTimelineRevision })
+    timelineRevisionByProject.set(projectId, getProjectTimelineRevision(savedProject))
 
-    // Mark as clean after successful save
-    useTimelineSettingsStore.getState().markClean()
+    // A newer edit may have landed while thumbnail generation was in progress.
+    const markedClean = useTimelineSettingsStore.getState().markCleanIfGeneration(timelineGeneration)
 
-    event.success({ updatedAt, thumbnailId })
+    event.success({ updatedAt, thumbnailId, markedClean })
   } catch (error) {
+    if (error instanceof ProjectConflictError) {
+      useTimelineSettingsStore.getState().markSaveConflict()
+    }
     event.failure(error)
     throw error
+  } finally {
+    useTimelineSettingsStore.getState().endSave()
   }
 }
 
@@ -1272,6 +1302,7 @@ async function loadTimelineOnce(
     if (!rawProject) {
       throw new Error(`Project not found: ${projectId}`)
     }
+    timelineRevisionByProject.set(projectId, getProjectTimelineRevision(rawProject))
 
     const storedSchemaVersion = rawProject.schemaVersion ?? 1
     const requiresUpgrade = storedSchemaVersion < CURRENT_SCHEMA_VERSION
@@ -1310,10 +1341,11 @@ async function loadTimelineOnce(
       }
 
       // Persist migrated project back to storage
-      await updateProject(projectId, {
+      const savedProject = await updateProject(projectId, {
         ...project,
         schemaVersion: CURRENT_SCHEMA_VERSION,
-      })
+      }, { expectedTimelineRevision: getProjectTimelineRevision(rawProject) })
+      timelineRevisionByProject.set(projectId, getProjectTimelineRevision(savedProject))
       logger.debug('Saved migrated project to storage')
     }
 
