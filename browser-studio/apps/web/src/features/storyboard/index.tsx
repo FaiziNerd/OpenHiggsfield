@@ -196,6 +196,16 @@ export default function Storyboard({ query }: PageProps){
     } catch { warn('The files could not be packed. Free some space or use smaller source files.'); }
     finally { lock(false); }
   }
+  async function exportSheet() {
+    if (busy || !shots.length) return;
+    lock(true); warn('');
+    try {
+      const { contactSheet } = await import('./contact-sheet.ts');
+      const png = await contactSheet(board);
+      if (activePage.current) save(png, 'storyboard-contact-sheet.png');
+    } catch { if (activePage.current) warn('Could not export the contact sheet. Check the source pictures and try again.'); }
+    finally { if (activePage.current) lock(false); }
+  }
   async function openProduction(file: File) {
     if (busy) return;
     lock(true); warn('');
@@ -385,6 +395,7 @@ export default function Storyboard({ query }: PageProps){
         <Button tone="lime" disabled={invalid} onClick={()=>void open('cinema')}>Open in Cinema Studio</Button>
         <Button disabled={invalid} onClick={()=>void open('editor')}>Create animatic</Button>
         <Button onClick={()=>save(new Blob([toCsv(storyProject(title,aspect,look,shots,[]))],{type:'text/csv'}),'shot-list.csv')}>Export shot list</Button>
+        <Button disabled={!shots.length} onClick={()=>void exportSheet()}>Export contact sheet (PNG)</Button>
         <Button onClick={()=>void exportProduction()}>Export production files</Button>
         <Button onClick={()=>{if(confirm('Clear the draft? Pictures and sounds stay in Undo history on this device.'))edit({
           images:{}, previous:{}, refs:[], shots:[], sounds:{}, guideId:'', text:'', title:'', look:''
