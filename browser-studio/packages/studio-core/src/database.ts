@@ -1,5 +1,5 @@
 /** Everything the user makes stays in this browser, in IndexedDB. */
-export const TABLES = ['assets', 'creations', 'elements', 'boards', 'projects', 'flows', 'edits', 'agentJobs', 'trash', 'projectTrash'] as const;
+export const TABLES = ['assets', 'creations', 'elements', 'boards', 'projects', 'flows', 'edits', 'editDrafts', 'agentJobs', 'trash', 'projectTrash'] as const;
 export type Table = (typeof TABLES)[number];
 let opening: Promise<IDBDatabase> | undefined;
 const NAME = 'openhiggsfield';
@@ -7,7 +7,7 @@ const NAME = 'openhiggsfield';
 function open() {
   opening ??= new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('This browser blocks storage, so nothing can be saved here.'));
-    const request = indexedDB.open(NAME, 4);
+    const request = indexedDB.open(NAME, 5);
     request.onupgradeneeded = () => { for (const table of TABLES) if (!request.result.objectStoreNames.contains(table)) request.result.createObjectStore(table, { keyPath: 'id' }); };
     request.onsuccess = () => { request.result.onversionchange = () => { request.result.close(); opening = undefined; }; resolve(request.result); };
     request.onerror = () => reject(new Error('This browser blocks storage, so nothing can be saved here.')); request.onblocked = () => reject(new Error('Close the other OpenHiggsfield tabs and try again.'));
@@ -23,7 +23,57 @@ async function run<T>(table: Table, mode: IDBTransactionMode, work: (store: IDBO
 }
 export const readAll = <T>(table: Table) => run<T[]>(table, 'readonly', (s) => s.getAll() as IDBRequest<T[]>);
 export const readOne = <T>(table: Table, id: string) => run<T | undefined>(table, 'readonly', (s) => s.get(id) as IDBRequest<T | undefined>);
+export class EditConflictError extends Error {
+  readonly code = 'EDIT_CONFLICT';
+  readonly editId: string;
+  constructor(editId: string) {
+    super('Another tab saved a newer version of this edit. This save was not applied. Keep this editor open and download a project archive before reloading.');
+    this.name = 'EditConflictError';
+    this.editId = editId;
+  }
+}
+
+export const editRevision = (record: { _revision?: unknown }) =>
+  Number.isSafeInteger(record._revision) && (record._revision as number) >= 0 ? record._revision as number : 0;
+
+/** Create or compare-and-write an edit without exposing its persistence revision to callers. */
+export async function writeEdit(value: { id: string }, expectedRevision: number | undefined) {
+  const db = await open();
+  return new Promise<number>((resolve, reject) => {
+    const tx = db.transaction('edits', 'readwrite');
+    const store = tx.objectStore('edits');
+    const request = store.get(value.id);
+    let revision = 0;
+    let conflict = false;
+    const fail = () => {
+      const full = (tx.error ?? request.error)?.name === 'QuotaExceededError';
+      reject(new Error(full
+        ? 'This browser has no space left. Permanently delete unused files from Library Trash and try again.'
+        : 'Could not save in this browser.'));
+    };
+    tx.oncomplete = () => conflict ? reject(new EditConflictError(value.id)) : resolve(revision);
+    tx.onerror = fail;
+    tx.onabort = fail;
+    request.onsuccess = () => {
+      const current = request.result as ({ _revision?: unknown } & { id: string }) | undefined;
+      if (expectedRevision === undefined) {
+        if (current) { conflict = true; return; }
+        revision = 0;
+        store.add({ ...value, _revision: revision });
+        return;
+      }
+      if (!current || editRevision(current) !== expectedRevision) {
+        conflict = true;
+        return;
+      }
+      revision = expectedRevision + 1;
+      store.put({ ...value, _revision: revision });
+    };
+  });
+}
+
 export async function write(table: Table, value: { id: string }) {
+  if (table === 'edits') return writeEdit(value, undefined).then(() => undefined);
   if (table !== 'projects') return run(table, 'readwrite', (s) => s.put(value)).then(() => undefined);
   // The board may still be open in a different tab. Never write over a film in Trash.
   const db = await open();
@@ -39,7 +89,17 @@ export async function write(table: Table, value: { id: string }) {
     };
   });
 }
+export interface EditDraftRecord {
+  id: string;
+  editId: string;
+  ownerId: string;
+  savedAt: number;
+  edit: unknown;
+}
+export const readEditDraftRows = () => readAll<EditDraftRecord>('editDrafts');
+export const writeEditDraftRow = (record: EditDraftRecord) => write('editDrafts', record);
 export const erase = (table: Table, id: string) => run(table, 'readwrite', (s) => s.delete(id)).then(() => undefined);
+export const eraseEditDraftRow = (id: string) => erase('editDrafts', id);
 
 /** Read current copies and commit the whole selection in one transaction.
  * In particular a stale tab must not recreate an already moved record. */
@@ -178,7 +238,7 @@ export async function writeBundle(table: 'edits' | 'projects' | 'creations', ite
       for (const record of Array.isArray(item) ? item : [item]) {
         // Only a generation replaces an existing record (its waiting job).
         if (table === 'creations') store.put(record);
-        else store.add(record);
+        else store.add(table === 'edits' ? { ...record, _revision: 0 } : record);
       }
     } catch { tx.abort(); }
   });

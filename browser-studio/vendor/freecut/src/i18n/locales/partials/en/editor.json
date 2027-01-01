@@ -647,6 +647,10 @@
       "tryAgain": "Please try again.",
       "projectSaved": "Project saved",
       "projectSaveFailed": "Failed to save project",
+      "projectSaveConflict": "This project changed in another tab. Your local timeline has not been saved.",
+      "projectConflictRecoveryRequired": "Download a recovery archive before reloading or closing this editor.",
+      "projectConflictRecovered": "A recovery archive was created for this timeline. Further edits need another archive or a successful save.",
+      "downloadRecoveryArchive": "Download recovery archive",
       "projectBundle": "FreeCut Project Bundle"
     },
     "audioMeters": {

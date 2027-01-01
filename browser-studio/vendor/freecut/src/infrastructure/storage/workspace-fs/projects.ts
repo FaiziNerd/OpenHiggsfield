@@ -32,6 +32,14 @@ import {
   type WorkspaceIndexEntry,
 } from './workspace-index'
 import { withKeyLock } from './with-key-lock'
+import {
+  compareAndWriteProjectTimeline,
+  withOptionalProjectLock,
+  withProjectLock,
+  withProjectReadLock,
+} from './project-concurrency'
+
+export { ProjectConflictError } from './project-concurrency'
 
 /**
  * Single key for every `index.json` mutation.
@@ -47,8 +55,24 @@ const INDEX_LOCK_KEY = 'projects:index'
 
 const logger = createLogger('WorkspaceFS:Projects')
 
+const TIMELINE_REVISION_FIELD = '_timelineRevision'
+
 /** Shape stored in project.json — no FileSystem*Handle fields. */
-type SerializedProject = Omit<Project, 'rootFolderHandle'>
+type SerializedProject = Omit<Project, 'rootFolderHandle'> & {
+  _timelineRevision?: unknown
+}
+
+const projectRevisions = new WeakMap<Project, number>()
+
+function serializedRevision(project: SerializedProject): number {
+  const revision = project[TIMELINE_REVISION_FIELD]
+  return Number.isSafeInteger(revision) && (revision as number) >= 0 ? revision as number : 0
+}
+
+/** The persistence revision is intentionally kept off the public Project shape. */
+export function getProjectTimelineRevision(project: Project): number {
+  return projectRevisions.get(project) ?? 0
+}
 
 async function stashRootFolderHandle(project: Project): Promise<SerializedProject> {
   const { rootFolderHandle, ...rest } = project
@@ -70,15 +94,21 @@ async function stashRootFolderHandle(project: Project): Promise<SerializedProjec
 }
 
 async function restoreRootFolderHandle(serialized: SerializedProject): Promise<Project> {
+  const { _timelineRevision: _revision, ...projectData } = serialized
+  const revision = serializedRevision(serialized)
   const record = await getHandle('project-folder', serialized.id)
+  let project: Project
   if (record) {
-    return {
-      ...serialized,
+    project = {
+      ...projectData,
       rootFolderHandle: record.handle as FileSystemDirectoryHandle,
       rootFolderName: record.name,
     }
+  } else {
+    project = projectData as Project
   }
-  return serialized as Project
+  projectRevisions.set(project, revision)
+  return project
 }
 
 async function isTrashed(root: FileSystemDirectoryHandle, id: string): Promise<boolean> {
@@ -128,7 +158,7 @@ async function refreshIndex(
   root: FileSystemDirectoryHandle,
   persist: 'required' | 'best-effort' = 'required',
 ): Promise<WorkspaceIndexEntry[]> {
-  return withKeyLock(INDEX_LOCK_KEY, async () => {
+  const mutateIndex = () => withKeyLock(INDEX_LOCK_KEY, async () => {
     const entries = sortIndexEntries(await rebuildIndex(root))
     try {
       await writeWorkspaceIndex(root, entries)
@@ -138,6 +168,9 @@ async function refreshIndex(
     }
     return entries
   })
+  return persist === 'best-effort'
+    ? withOptionalProjectLock(INDEX_LOCK_KEY, mutateIndex)
+    : withProjectLock(INDEX_LOCK_KEY, mutateIndex)
 }
 
 /**
@@ -161,14 +194,28 @@ async function upsertIndexEntry(
   root: FileSystemDirectoryHandle,
   entry: WorkspaceIndexEntry,
 ): Promise<void> {
-  await withKeyLock(INDEX_LOCK_KEY, async () => {
+  await withProjectLock(INDEX_LOCK_KEY, () => withKeyLock(INDEX_LOCK_KEY, async () => {
     const index = await readWorkspaceIndex(root)
     const baseEntries = index.projects.length > 0 ? index.projects : await rebuildIndex(root)
     const next = baseEntries.some((existing) => existing.id === entry.id)
       ? baseEntries.map((existing) => (existing.id === entry.id ? entry : existing))
       : [...baseEntries, entry]
     await writeWorkspaceIndex(root, next)
-  })
+  }))
+}
+
+async function updateIndexAfterProjectWrite(
+  root: FileSystemDirectoryHandle,
+  entry: WorkspaceIndexEntry,
+): Promise<void> {
+  try {
+    await upsertIndexEntry(root, entry)
+  } catch (error) {
+    logger.warn(
+      `Project ${entry.id} was saved, but its derived workspace index entry could not be updated`,
+      error,
+    )
+  }
 }
 
 /* ────────────────────────────── Public API ───────────────────────────── */
@@ -176,7 +223,7 @@ async function upsertIndexEntry(
 export async function getAllProjects(): Promise<Project[]> {
   const root = requireWorkspaceRoot()
   try {
-    let entries = (await readWorkspaceIndex(root)).projects
+    let entries = (await withProjectReadLock(INDEX_LOCK_KEY, () => readWorkspaceIndex(root))).projects
     // If the index is empty (missing or was corrupt), rebuild it from a
     // directory scan so healthy projects are not hidden. This is a no-op for
     // genuinely empty workspaces (scan of an absent/empty projects/ dir
@@ -193,7 +240,7 @@ export async function getAllProjects(): Promise<Project[]> {
       if (await isTrashed(root, entry.id)) continue
       let serialized: SerializedProject | null = null
       try {
-        serialized = await readJson<SerializedProject>(root, projectJsonPath(entry.id))
+        serialized = await withProjectReadLock(entry.id, () => readJson<SerializedProject>(root, projectJsonPath(entry.id)))
       } catch (error) {
         if (!(error instanceof WorkspaceFileCorruptError)) throw error
         logger.warn(`getAllProjects: skipping corrupt project.json for ${entry.id}`, error)
@@ -216,12 +263,14 @@ export async function getAllProjects(): Promise<Project[]> {
 export async function getProject(id: string): Promise<Project | undefined> {
   const root = requireWorkspaceRoot()
   try {
-    // Trashed projects are invisible to normal consumers. The trash UI
-    // uses `listTrashedProjects` from `./trash.ts` to see them.
-    if (await isTrashed(root, id)) return undefined
-    const serialized = await readJson<SerializedProject>(root, projectJsonPath(id))
-    if (!serialized) return undefined
-    return restoreRootFolderHandle(serialized)
+    return await withProjectReadLock(id, async () => {
+      // Trashed projects are invisible to normal consumers. The trash UI
+      // uses `listTrashedProjects` from `./trash.ts` to see them.
+      if (await isTrashed(root, id)) return undefined
+      const serialized = await readJson<SerializedProject>(root, projectJsonPath(id))
+      if (!serialized) return undefined
+      return restoreRootFolderHandle(serialized)
+    })
   } catch (error) {
     logger.error(`getProject(${id}) failed`, error)
     throw new Error(`Failed to load project: ${id}`, { cause: error })
@@ -231,65 +280,103 @@ export async function getProject(id: string): Promise<Project | undefined> {
 export async function createProject(project: Project): Promise<Project> {
   const root = requireWorkspaceRoot()
   try {
-    const existing = await readJson<SerializedProject>(root, projectJsonPath(project.id))
-    if (existing) {
-      throw new Error(`Project already exists: ${project.id}`)
-    }
-    const serialized = await stashRootFolderHandle(project)
-    await writeJsonAtomic(root, projectJsonPath(project.id), serialized)
-    await upsertIndexEntry(root, {
-      id: project.id,
-      name: project.name,
-      updatedAt: project.updatedAt,
+    return await withProjectLock(project.id, async () => {
+      const existing = await readJson<SerializedProject>(root, projectJsonPath(project.id))
+      if (existing) {
+        throw new Error(`Project already exists: ${project.id}`)
+      }
+      const serialized = await stashRootFolderHandle(project)
+      const stored = { ...serialized, [TIMELINE_REVISION_FIELD]: 0 }
+      await writeJsonAtomic(root, projectJsonPath(project.id), stored)
+      await upsertIndexEntry(root, {
+        id: project.id,
+        name: project.name,
+        updatedAt: project.updatedAt,
+      })
+      projectRevisions.set(project, 0)
+      return project
     })
-    return project
   } catch (error) {
     logger.error('createProject failed', error)
     throw error
   }
 }
 
-export async function updateProject(id: string, updates: Partial<Project>): Promise<Project> {
+export async function updateProject(
+  id: string,
+  updates: Partial<Project>,
+  options: { expectedTimelineRevision?: number } = {},
+): Promise<Project> {
   const root = requireWorkspaceRoot()
   try {
-    const existingSerialized = await readJson<SerializedProject>(root, projectJsonPath(id))
-    if (!existingSerialized) {
-      throw new Error(`Project not found: ${id}`)
-    }
-
-    // Merge at the serialized layer — `rootFolderHandle` never lives in
-    // project.json. Only touch the handle registry when the caller actually
-    // changes the handle; a normal timeline autosave leaves it untouched, so
-    // this avoids one IndexedDB write (or delete) on every save.
-    const handleChanging = 'rootFolderHandle' in updates
-    const { rootFolderHandle, ...serializableUpdates } = updates
-    const updatedAt = Date.now()
-    const nextSerialized: SerializedProject = {
-      ...existingSerialized,
-      ...serializableUpdates,
-      id,
-      updatedAt,
-    }
-
-    if (handleChanging) {
-      if (rootFolderHandle) {
-        await saveHandle({
-          kind: 'project-folder',
-          id,
-          handle: rootFolderHandle,
-          name: rootFolderHandle.name,
-          pickedAt: Date.now(),
-        })
-      } else {
-        await deleteHandle('project-folder', id).catch((error) => {
-          logger.warn(`Failed to clean project-folder handle for ${id}`, error)
-        })
+    const changesTimeline = Object.prototype.hasOwnProperty.call(updates, 'timeline')
+    const prepareUpdate = async (
+      existingSerialized: SerializedProject,
+      revision: number,
+    ): Promise<SerializedProject> => {
+      // Merge at the serialized layer — `rootFolderHandle` never lives in
+      // project.json. Only touch the handle registry when the caller actually
+      // changes the handle; a normal timeline autosave leaves it untouched.
+      const handleChanging = 'rootFolderHandle' in updates
+      const { rootFolderHandle, ...serializableUpdates } = updates
+      const updatedAt = Date.now()
+      const nextSerialized: SerializedProject = {
+        ...existingSerialized,
+        ...serializableUpdates,
+        id,
+        updatedAt,
+        [TIMELINE_REVISION_FIELD]: revision,
       }
+
+      if (handleChanging) {
+        if (rootFolderHandle) {
+          await saveHandle({
+            kind: 'project-folder',
+            id,
+            handle: rootFolderHandle,
+            name: rootFolderHandle.name,
+            pickedAt: Date.now(),
+          })
+        } else {
+          await deleteHandle('project-folder', id).catch((error) => {
+            logger.warn(`Failed to clean project-folder handle for ${id}`, error)
+          })
+        }
+      }
+
+      return nextSerialized
     }
 
-    await writeJsonAtomic(root, projectJsonPath(id), nextSerialized)
-    await upsertIndexEntry(root, { id, name: nextSerialized.name, updatedAt })
-    return restoreRootFolderHandle(nextSerialized)
+    if (changesTimeline) {
+      const expectedRevision = options.expectedTimelineRevision
+      if (expectedRevision === undefined) {
+        throw new Error('A timeline revision is required to save this project.')
+      }
+      const { value } = await compareAndWriteProjectTimeline(
+        id,
+        expectedRevision,
+        async () => {
+          const current = await readJson<SerializedProject>(root, projectJsonPath(id))
+          return current ? { value: current, revision: serializedRevision(current) } : undefined
+        },
+        async (current, revision) => {
+          const next = await prepareUpdate(current, revision)
+          await writeJsonAtomic(root, projectJsonPath(id), next)
+          await updateIndexAfterProjectWrite(root, { id, name: next.name, updatedAt: next.updatedAt })
+          return next
+        },
+      )
+      return restoreRootFolderHandle(value)
+    }
+
+    return await withProjectLock(id, async () => {
+      const existingSerialized = await readJson<SerializedProject>(root, projectJsonPath(id))
+      if (!existingSerialized) throw new Error(`Project not found: ${id}`)
+      const next = await prepareUpdate(existingSerialized, serializedRevision(existingSerialized))
+      await writeJsonAtomic(root, projectJsonPath(id), next)
+      await updateIndexAfterProjectWrite(root, { id, name: next.name, updatedAt: next.updatedAt })
+      return restoreRootFolderHandle(next)
+    })
   } catch (error) {
     logger.error(`updateProject(${id}) failed`, error)
     throw error
@@ -299,11 +386,13 @@ export async function updateProject(id: string, updates: Partial<Project>): Prom
 export async function deleteProject(id: string): Promise<void> {
   const root = requireWorkspaceRoot()
   try {
-    await removeEntry(root, projectDir(id), { recursive: true })
-    await deleteHandle('project-folder', id).catch((error) => {
-      logger.warn(`Failed to clean project-folder handle for ${id}`, error)
+    await withProjectLock(id, async () => {
+      await removeEntry(root, projectDir(id), { recursive: true })
+      await deleteHandle('project-folder', id).catch((error) => {
+        logger.warn(`Failed to clean project-folder handle for ${id}`, error)
+      })
+      await refreshIndex(root)
     })
-    await refreshIndex(root)
   } catch (error) {
     logger.error(`deleteProject(${id}) failed`, error)
     throw new Error(`Failed to delete project: ${id}`, { cause: error })
@@ -317,7 +406,7 @@ export async function getDBStats(): Promise<{
 }> {
   try {
     const root = requireWorkspaceRoot()
-    const index = await readWorkspaceIndex(root)
+    const index = await withProjectReadLock(INDEX_LOCK_KEY, () => readWorkspaceIndex(root))
     let usage = 0
     let quota = 0
     if (navigator.storage?.estimate) {
