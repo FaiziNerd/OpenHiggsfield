@@ -40,6 +40,7 @@ export async function call(service: string, url: string, context: ProviderContex
     if (url.startsWith('/api/imagineart/') && response.status === 429) {
       throw new FinalError(reason(body, response.status));
     }
+    if (response.status === 404) throw new NotFoundError(`${service}: ${reason(body, 404)}.`.replace('..', '.'));
     const unclear = Boolean(options.paid && response.status >= 500);
     throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}`.replace('..', '.'), unclear);
   }
@@ -83,6 +84,9 @@ function isAllowedDownloadUrl(url: string): boolean {
     return false;
   }
 }
+
+/** The address is unknown, so nothing was started or charged there. */
+export class NotFoundError extends PlainError { constructor(message: string) { super(message); this.name = 'NotFoundError'; } }
 
 export async function download(service: string, url: string, context: ProviderContext, headers: Record<string, string> = {}): Promise<Blob> {
   if (!isAllowedDownloadUrl(url)) throw new PlainError(`${service} sent a link this app will not open.`);

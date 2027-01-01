@@ -409,6 +409,9 @@ describe("Settings → Accounts: what accounts make", () => {
   });
 
   it("writes space as the account limits do", () => {
+    // Just under the next unit must not read as "1024 KB" or "1024 MB".
+    expect(storageSize(2 ** 20 - 1)).toBe("1 MB");
+    expect(storageSize(2 ** 30 - 1)).toBe("1 GB");
     expect(storageSize(0)).toBe("0 MB");
     expect(storageSize(512 * 1024)).toBe("512 KB");
     expect(storageSize(340 * 2 ** 20)).toBe("340 MB");

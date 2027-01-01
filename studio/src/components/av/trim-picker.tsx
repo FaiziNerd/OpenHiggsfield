@@ -47,7 +47,8 @@ const ZOOM = 4;
 
 /** "75.3" -> "1:15" (or "1:15.3" when tenths matter). */
 export function stamp(t: number, tenths = false): string {
-  const s = Math.max(0, t);
+  // Tenths are rounded before the split, so 59.96 s reads 1:00.0, not 0:60.0.
+  const s = tenths ? Math.round(Math.max(0, t) * 10) / 10 : Math.max(0, t);
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
   const sec = tenths ? rest.toFixed(1).padStart(4, "0") : String(Math.floor(rest + 1e-6)).padStart(2, "0");
@@ -57,8 +58,9 @@ export function stamp(t: number, tenths = false): string {
 /** "30 s", "2 min 05 s". */
 function lengthWords(t: number, tenths: boolean): string {
   if (t < 60) return `${tenths ? t.toFixed(1) : Math.round(t)} s`;
-  const m = Math.floor(t / 60);
-  const s = Math.round(t - m * 60);
+  const whole = Math.round(t);
+  const m = Math.floor(whole / 60);
+  const s = whole % 60;
   return s ? `${m} min ${String(s).padStart(2, "0")} s` : `${m} min`;
 }
 
