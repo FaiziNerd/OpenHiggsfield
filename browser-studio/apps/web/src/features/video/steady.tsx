@@ -35,10 +35,13 @@ export function Steady({ query }: { query: URLSearchParams }) {
   useEffect(() => {
     if (!linked) return;
     let active = true;
-    void fromCreation(linked).catch(() => undefined).then(found => {
+    fail('');
+    void fromCreation(linked).then(found => {
       if (active && found?.kind === 'video') return setClip(found);
       if (found) URL.revokeObjectURL(found.url);
       if (active) fail('That clip is not in this browser’s Library. Choose another.');
+    }).catch(() => {
+      if (active) fail('Could not read this clip from Library. Check browser storage or choose a local file.');
     });
     return () => { active = false; };
   }, [linked]);
