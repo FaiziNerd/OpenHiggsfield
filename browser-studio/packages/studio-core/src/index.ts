@@ -4,6 +4,7 @@ export * from './library.ts';
 export { saveSource, sources, type Source } from './keys.ts';
 export { elsewhere, generate, isBusy, isRunning, resume, stop } from './jobs.ts';
 export * from './project.ts';
+export { countWords, wrapLine } from './words.ts';
 export * from './direction.ts';
 export { buildPrompt, cameraWords, lookWords, toCsv, toMarkdown } from './prompts.ts';
 export { canShare, exportBundle, importBundle, readBundle, deleteFilmForever } from './bundle.ts';

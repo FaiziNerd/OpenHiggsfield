@@ -1,7 +1,7 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
 import { EffectPass } from './effects.ts';
 import { paintFramed } from '../framing.tsx';
-import { asset, clipAt, clipVolume, momentAt, momentClip, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
+import { asset, clipAt, clipVolume, momentAt, momentClip, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
 const playerKey = (clip: Clip) => clip.id + '/' + clip.assetId;
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
@@ -233,15 +233,8 @@ function drawCaptions(g: Context, e: Edit, t: number) {
   const { width: w, height: h } = g.canvas; const style = e.captionStyle ?? 'box';
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const size = Math.min(w, h) * 0.06; g.font = `700 ${size}px sans-serif`;
-  const lines: string[] = [];
-  for (const cue of active) for (const line of cue.text.split('\n')) {
-    let row = '';
-    for (const word of line.trim().split(/\s+/)) {
-      const next = row ? row + ' ' + word : word;
-      if (row && g.measureText(next).width > w * 0.86) { lines.push(row); row = word; } else row = next;
-    }
-    lines.push(row);
-  }
+  const lines = active.flatMap((cue) => cue.text.split('\n')).flatMap((line) =>
+    wrapLine(line.trim().replace(/\s+/g, ' '), w * 0.86, (row) => g.measureText(row).width));
   const lineHeight = size * 1.32; const block = lines.length * lineHeight;
   const scale = Math.min(1, h * 0.8 / block); g.translate(w / 2, h * 0.93); g.scale(scale, scale);
   lines.forEach((line, i) => {
@@ -275,7 +268,7 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
     }
   }
   const captions = drawCaptions(g, e, t);
-  for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => { const out: string[] = []; let now = ''; for (const word of line.split(' ')) { const next = now ? `${now} ${word}` : word; if (now && g.measureText(next).width > W * 0.86) { out.push(now); now = word; } else now = next; } return [...out, now]; }); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
+  for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => wrapLine(line, W * 0.86, (row) => g.measureText(row).width)); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }
 /** Puts the sound of clips and the sound track into one recording. */
 export async function mixSound(e: Edit, seconds: number, speech = false, signal?: AbortSignal): Promise<AudioBuffer | null> {

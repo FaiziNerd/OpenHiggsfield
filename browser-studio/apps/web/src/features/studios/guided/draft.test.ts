@@ -17,6 +17,11 @@ describe('guided movies',()=>{
     expect(secondsOf(fitVoice(scenes,4.345))).toBe(4.345);
     expect(()=>fitVoice([{...scene('A',1),file:{kind:'video',blob:new Blob(),name:'A',seconds:1}}],3)).toThrow(/clips/);
   });
+  it('times lines without spaces by their words',()=>{
+    const [long,short]=scriptScenes('最后一班列车在日出之前缓缓驶过那座古老的石桥，车上的每一位乘客都转过头去。\n火车来了。');
+    expect(long!.seconds).toBeGreaterThan(5);
+    expect(short!.seconds).toBe(2);
+  });
   it('reads product details as plain text and leaves scripts, images and navigation inert',async()=>{
     const page=extractPage('<meta property="og:title" content="A &amp; B"><meta name="description" content="Tea for two"><nav><p>Ignore</p></nav><main><p>Green tea <b>from the hills.</b></p></main><script>throw 123</script>');
     expect(page).toEqual({topic:'A & B',promise:'Tea for two',script:'A & B\nGreen tea from the hills.'});

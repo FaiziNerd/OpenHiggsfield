@@ -20,7 +20,7 @@ export const elevenlabs: Provider = {
     ];
   },
   async generate({ model, prompt, voice, duration, audio }, c) {
-    c.onStatus?.('Generating'); const [job, id] = model.id.split('/'); const speaker = encodeURIComponent(voice ?? model.voice?.values[0] ?? ''); const send = { headers: { ...auth(c), accept: 'audio/mpeg' }, paid: true };
+    c.onStatus?.('Generating'); const [job, id] = model.id.split('/'); const speaker = encodeURIComponent(voice ?? model.voice?.values[0] ?? ''); const send = { headers: { ...auth(c), accept: 'audio/mpeg' }, paid: true, patient: true };
     let response: Response;
     if (job === 'tts') response = await call(NAME, `${API}/text-to-speech/${speaker}`, c, { ...send, json: { text: prompt.trim(), model_id: id } });
     else if (job === 'sts') { if (!audio) throw new PlainError('Add a recording first.'); const form = new FormData(); form.append('audio', audio.blob, audio.name ?? 'voice.mp3'); form.append('model_id', id!); response = await call(NAME, `${API}/speech-to-speech/${speaker}`, c, { ...send, body: form }); }
