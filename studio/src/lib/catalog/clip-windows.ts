@@ -334,7 +334,7 @@ export function billedClipSeconds(modelId: string, seconds: number, fps?: number
 }
 
 const secs = (n: number) => `${Math.round(n * 10) / 10} s`;
-const minutes = (n: number) => `${Math.floor(n / 60)} min ${Math.round(n % 60)} s`;
+const minutes = (n: number) => `${Math.floor(Math.round(n) / 60)} min ${Math.round(n) % 60} s`;
 
 /**
  * Why a clip `seconds` long is outside the model's window, in Generate's words ("Happy Horse Video Edit takes 3–15 s

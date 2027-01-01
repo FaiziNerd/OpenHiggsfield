@@ -1,4 +1,4 @@
-import { Fountain } from 'fountain-js';
+import { Fountain, rules } from 'fountain-js';
 import type { WorldId } from '@openhiggsfield/scenes';
 import type { SceneBrief } from './create-scene.tsx';
 
@@ -55,6 +55,12 @@ A warm glimmer at the end of the pier.
 MIRA
 Welcome home.`;
 
+const emphasis = [rules.bold_italic_underline,rules.bold_underline,rules.italic_underline,
+  rules.bold_italic,rules.bold,rules.italic,rules.underline,rules.escape] as RegExp[];
+/** Notes such as "[[check this]]" and marks such as "**loud**" are for the writer, not the screen. */
+const plain = (text: string) => emphasis.reduce((words,mark) => words.replace(mark,'$1'),
+  text.replace(rules.note_inline!,'')).replace(/[^\S\n]{2,}/g,' ').replace(/ +$/gm,'').trim();
+
 /** Only consume Fountain tokens. User input is always shown as text, never HTML. */
 export function parseScript(script: string, existing: Member[] = []) {
   if (!script.trim()) throw Error('Enter a script or choose a Fountain or text file.');
@@ -64,7 +70,7 @@ export function parseScript(script: string, existing: Member[] = []) {
   const episodes: Episode[] = [], cast = [...existing];
   let speaker = '';
   const role = (value: string) => {
-    const name = value.replace(/\s*\([^)]*\)\s*$/,'').trim();
+    const name = value.replace(/(?:\s*\([^)]*\))+\s*$/,'').trim();
     if (!name) return '';
     let entry = cast.find(m => m.scriptName?.toUpperCase() === name.toUpperCase()) ??
       cast.find(m => m.name.trim().toUpperCase() === name.toUpperCase());
@@ -79,7 +85,7 @@ export function parseScript(script: string, existing: Member[] = []) {
   };
   const hasHeadings = tokens.some(t => t.type === 'scene_heading');
   for (const token of tokens) {
-    const text = token.text?.trim() ?? '';
+    const text = plain(token.text ?? '');
     if (token.type === 'title') title = text;
     else if (token.type === 'section' && token.depth === 1) {
       heading = text || 'Episode ' + (episodes.length+1); current = undefined; shot = undefined; speaker = '';

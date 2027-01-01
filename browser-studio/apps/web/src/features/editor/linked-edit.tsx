@@ -21,6 +21,7 @@ import { SceneCuts } from './scene-cuts.tsx';
 import { readPosition, rememberPosition } from './position.ts';
 import { LongVideo, markExport, interruptedExport } from './long-video.tsx';
 import './editor.css';
+import { letter as letterOf } from '../../kit/shortcut.ts';
 
 function Thumb({ clip }: { clip: Clip }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -202,7 +203,7 @@ export default function Editor({ path, query }: PageProps) {
     const key = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : null;
       if (!edit || e.defaultPrevented || e.altKey || target?.closest('dialog,[role=dialog]')) return;
-      const letter = e.key.toLowerCase();
+      const letter = letterOf(e);
       const command = e.metaKey || e.ctrlKey;
       if (command && letter === 's') { e.preventDefault(); persist(edit, true); return; }
       if (target?.closest('input, textarea, select, [contenteditable]')) return;

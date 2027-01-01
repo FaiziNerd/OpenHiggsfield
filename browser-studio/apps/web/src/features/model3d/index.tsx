@@ -11,6 +11,7 @@ import { ScenePanel, SceneStage, type SceneEditor } from './scene.tsx';
 import { exportScene, startScene } from './shot.ts';
 import { Viewport } from './viewport.tsx';
 import './studio.css';
+import { letter } from '../../kit/shortcut.ts';
 
 type Loaded = { source: Source; texture: Model['texture']; input?: Input; error?: string };
 type Result = Awaited<ReturnType<typeof exportGLB>>;
@@ -166,7 +167,7 @@ function Desk({ first, use }: { first: Studio; use: string | null }) {
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
       if (busy || result || !(event.ctrlKey || event.metaKey) || event.altKey || document.querySelector('dialog[open]')) return;
-      const key = event.key.toLowerCase();
+      const key = letter(event);
       if (key === 's') { event.preventDefault(); void persist(true); return; }
       if ((event.target as HTMLElement).closest?.('input,textarea,select,[contenteditable=true]')) return;
       if (key !== 'z' && key !== 'y') return;

@@ -28,3 +28,17 @@ test("keeps a copy of an unreadable save", () => {
   expect(screen.getByRole("alert").textContent).toContain("could not be read");
   expect(localStorage.getItem("openhiggsfield.project.unreadable")).toBe("{broken");
 });
+
+test("the seconds box can be cleared and typed again", () => {
+  render(<App />);
+  const seconds = screen.getByLabelText("Seconds") as HTMLInputElement;
+  const before = getState().project.shots[0]!.durationSec;
+  fireEvent.change(seconds, { target: { value: "" } });
+  expect(seconds.value).toBe("");
+  expect(getState().project.shots[0]!.durationSec).toBe(before);
+  fireEvent.change(seconds, { target: { value: "6" } });
+  expect(getState().project.shots[0]!.durationSec).toBe(6);
+  fireEvent.change(seconds, { target: { value: "" } });
+  fireEvent.blur(seconds);
+  expect(seconds.value).toBe("6");
+});
