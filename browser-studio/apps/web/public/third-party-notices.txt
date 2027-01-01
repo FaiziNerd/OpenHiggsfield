@@ -3910,7 +3910,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@lottiefiles/dotlottie-web 0.76.0
+@lottiefiles/dotlottie-web 0.85.0
 MIT
 https://www.npmjs.com/package/@lottiefiles/dotlottie-web
 ==============================================================================
@@ -3933,12 +3933,12 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-@mediabunny/prores 1.54.0
+@mediabunny/prores 1.66.8
 MPL-2.0
 https://www.npmjs.com/package/@mediabunny/prores
 ==============================================================================
 
-The unmodified source for @mediabunny/prores 1.54.0 is available under MPL-2.0 at https://github.com/Vanilagy/mediabunny/tree/6a87647d67470ff12b051c63b447ab063bd61c9c/packages/prores
+The unmodified source for @mediabunny/prores 1.66.8 is available under MPL-2.0 at https://github.com/Vanilagy/mediabunny/tree/4a470008c6ec73c0ae614d7446e84374f78770ac/packages/prores
 
 Mozilla Public License Version 2.0
 ==================================
@@ -4724,36 +4724,6 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-@radix-ui/number 1.1.1
-MIT
-https://www.npmjs.com/package/@radix-ui/number
-==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
 @radix-ui/primitive 1.1.1
 MIT
 https://www.npmjs.com/package/@radix-ui/primitive
@@ -4814,35 +4784,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/primitive 1.1.3
-MIT
-https://www.npmjs.com/package/@radix-ui/primitive
-==============================================================================
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-accordion 1.2.12
+@radix-ui/react-accordion 1.3.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-accordion
 ==============================================================================
@@ -4870,7 +4812,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-alert-dialog 1.1.15
+@radix-ui/react-alert-dialog 1.2.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-alert-dialog
 ==============================================================================
@@ -4928,7 +4870,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-arrow 1.1.7
+@radix-ui/react-arrow 1.1.22
 MIT
 https://www.npmjs.com/package/@radix-ui/react-arrow
 ==============================================================================
@@ -4956,7 +4898,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-collapsible 1.1.12
+@radix-ui/react-collapsible 1.2.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-collapsible
 ==============================================================================
@@ -5014,7 +4956,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-collection 1.1.7
+@radix-ui/react-collection 1.2.5
 MIT
 https://www.npmjs.com/package/@radix-ui/react-collection
 ==============================================================================
@@ -5102,12 +5044,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-compose-refs 1.1.2
+@radix-ui/react-compose-refs 1.1.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-compose-refs
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -5192,37 +5132,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-context 1.1.2
-MIT
-https://www.npmjs.com/package/@radix-ui/react-context
-==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-context 1.1.3
+@radix-ui/react-context 1.3.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-context
 ==============================================================================
@@ -5250,7 +5160,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-context-menu 2.2.16
+@radix-ui/react-context-menu 2.5.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-context-menu
 ==============================================================================
@@ -5278,7 +5188,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-dialog 1.1.15
+@radix-ui/react-dialog 1.3.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-dialog
 ==============================================================================
@@ -5336,12 +5246,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-direction 1.1.1
+@radix-ui/react-direction 1.2.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-direction
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -5396,7 +5304,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-dismissable-layer 1.1.11
+@radix-ui/react-dismissable-layer 1.3.0
 MIT
 https://www.npmjs.com/package/@radix-ui/react-dismissable-layer
 ==============================================================================
@@ -5424,7 +5332,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-dropdown-menu 2.1.16
+@radix-ui/react-dropdown-menu 2.3.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-dropdown-menu
 ==============================================================================
@@ -5482,7 +5390,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-focus-guards 1.1.3
+@radix-ui/react-focus-guards 1.2.3
 MIT
 https://www.npmjs.com/package/@radix-ui/react-focus-guards
 ==============================================================================
@@ -5540,7 +5448,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-focus-scope 1.1.7
+@radix-ui/react-focus-scope 1.4.0
 MIT
 https://www.npmjs.com/package/@radix-ui/react-focus-scope
 ==============================================================================
@@ -5628,12 +5536,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-id 1.1.1
+@radix-ui/react-id 1.1.8
 MIT
 https://www.npmjs.com/package/@radix-ui/react-id
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -5658,7 +5564,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-label 2.1.8
+@radix-ui/react-label 2.1.22
 MIT
 https://www.npmjs.com/package/@radix-ui/react-label
 ==============================================================================
@@ -5686,7 +5592,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-menu 2.1.16
+@radix-ui/react-menu 2.3.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-menu
 ==============================================================================
@@ -5744,7 +5650,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-popover 1.1.15
+@radix-ui/react-popover 1.5.0
 MIT
 https://www.npmjs.com/package/@radix-ui/react-popover
 ==============================================================================
@@ -5802,7 +5708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-popper 1.2.8
+@radix-ui/react-popper 1.5.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-popper
 ==============================================================================
@@ -5860,7 +5766,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-portal 1.1.9
+@radix-ui/react-portal 1.3.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-portal
 ==============================================================================
@@ -5948,7 +5854,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-presence 1.1.5
+@radix-ui/react-presence 1.1.16
 MIT
 https://www.npmjs.com/package/@radix-ui/react-presence
 ==============================================================================
@@ -6036,7 +5942,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-primitive 2.1.3
+@radix-ui/react-primitive 2.2.5
 MIT
 https://www.npmjs.com/package/@radix-ui/react-primitive
 ==============================================================================
@@ -6064,35 +5970,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-primitive 2.1.4
-MIT
-https://www.npmjs.com/package/@radix-ui/react-primitive
-==============================================================================
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-progress 1.1.8
+@radix-ui/react-progress 1.2.6
 MIT
 https://www.npmjs.com/package/@radix-ui/react-progress
 ==============================================================================
@@ -6150,7 +6028,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-roving-focus 1.1.11
+@radix-ui/react-roving-focus 1.3.0
 MIT
 https://www.npmjs.com/package/@radix-ui/react-roving-focus
 ==============================================================================
@@ -6178,7 +6056,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-scroll-area 1.2.10
+@radix-ui/react-scroll-area 1.4.6
 MIT
 https://www.npmjs.com/package/@radix-ui/react-scroll-area
 ==============================================================================
@@ -6206,7 +6084,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-select 2.2.6
+@radix-ui/react-select 2.5.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-select
 ==============================================================================
@@ -6234,7 +6112,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-separator 1.1.8
+@radix-ui/react-separator 1.2.5
 MIT
 https://www.npmjs.com/package/@radix-ui/react-separator
 ==============================================================================
@@ -6262,7 +6140,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-slider 1.3.6
+@radix-ui/react-slider 1.7.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-slider
 ==============================================================================
@@ -6350,7 +6228,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-slot 1.2.3
+@radix-ui/react-slot 1.5.5
 MIT
 https://www.npmjs.com/package/@radix-ui/react-slot
 ==============================================================================
@@ -6378,35 +6256,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-slot 1.2.4
-MIT
-https://www.npmjs.com/package/@radix-ui/react-slot
-==============================================================================
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-switch 1.2.6
+@radix-ui/react-switch 1.4.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-switch
 ==============================================================================
@@ -6464,7 +6314,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-tabs 1.1.13
+@radix-ui/react-tabs 1.2.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-tabs
 ==============================================================================
@@ -6492,7 +6342,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-tooltip 1.2.8
+@radix-ui/react-tooltip 1.5.2
 MIT
 https://www.npmjs.com/package/@radix-ui/react-tooltip
 ==============================================================================
@@ -6580,12 +6430,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-callback-ref 1.1.1
+@radix-ui/react-use-callback-ref 1.1.8
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-callback-ref
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -6670,7 +6518,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-controllable-state 1.2.2
+@radix-ui/react-use-controllable-state 1.3.5
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-controllable-state
 ==============================================================================
@@ -6698,7 +6546,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-effect-event 0.0.2
+@radix-ui/react-use-effect-event 0.0.8
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-effect-event
 ==============================================================================
@@ -6756,12 +6604,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-escape-keydown 1.1.1
+@radix-ui/react-use-is-hydrated 0.1.5
 MIT
-https://www.npmjs.com/package/@radix-ui/react-use-escape-keydown
+https://www.npmjs.com/package/@radix-ui/react-use-is-hydrated
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -6846,42 +6692,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-layout-effect 1.1.1
+@radix-ui/react-use-layout-effect 1.1.7
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-layout-effect
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-use-previous 1.1.1
-MIT
-https://www.npmjs.com/package/@radix-ui/react-use-previous
-==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -6907,36 +6721,6 @@ SOFTWARE.
 
 ==============================================================================
 @radix-ui/react-use-rect 1.1.0
-MIT
-https://www.npmjs.com/package/@radix-ui/react-use-rect
-==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==============================================================================
-@radix-ui/react-use-rect 1.1.1
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-rect
 ==============================================================================
@@ -6996,12 +6780,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-use-size 1.1.1
+@radix-ui/react-use-size 1.1.9
 MIT
 https://www.npmjs.com/package/@radix-ui/react-use-size
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -7026,7 +6808,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/react-visually-hidden 1.2.3
+@radix-ui/react-visually-hidden 1.2.18
 MIT
 https://www.npmjs.com/package/@radix-ui/react-visually-hidden
 ==============================================================================
@@ -7084,12 +6866,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@radix-ui/rect 1.1.1
+@radix-ui/utils 0.0.7
 MIT
-https://www.npmjs.com/package/@radix-ui/rect
+https://www.npmjs.com/package/@radix-ui/utils
 ==============================================================================
-
-https://github.com/radix-ui/primitives/blob/e1bdb77ea2445407b239558f2902c2e1950586fe/LICENSE
 
 MIT License
 
@@ -7142,7 +6922,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/history 1.161.6
+@tanstack/history 1.162.6
 MIT
 https://www.npmjs.com/package/@tanstack/history
 ==============================================================================
@@ -7170,7 +6950,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/react-router 1.168.22
+@tanstack/react-router 1.172.1
 MIT
 https://www.npmjs.com/package/@tanstack/react-router
 ==============================================================================
@@ -7198,7 +6978,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/react-store 0.9.3
+@tanstack/react-store 0.11.4
 MIT
 https://www.npmjs.com/package/@tanstack/react-store
 ==============================================================================
@@ -7226,7 +7006,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/react-virtual 3.13.24
+@tanstack/react-virtual 3.15.4
 MIT
 https://www.npmjs.com/package/@tanstack/react-virtual
 ==============================================================================
@@ -7254,7 +7034,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/router-core 1.168.15
+@tanstack/router-core 1.173.1
 MIT
 https://www.npmjs.com/package/@tanstack/router-core
 ==============================================================================
@@ -7282,7 +7062,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/store 0.9.3
+@tanstack/store 0.11.3
 MIT
 https://www.npmjs.com/package/@tanstack/store
 ==============================================================================
@@ -7310,7 +7090,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@tanstack/virtual-core 3.14.0
+@tanstack/virtual-core 3.22.2
 MIT
 https://www.npmjs.com/package/@tanstack/virtual-core
 ==============================================================================
@@ -8873,39 +8653,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-
-==============================================================================
-@webgpu/types 0.1.74
-BSD-3-Clause
-https://www.npmjs.com/package/@webgpu/types
-==============================================================================
-
-Copyright 2022 WebGPU Developers
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-   1. Redistributions of source code must retain the above copyright notice,
-      this list of conditions and the following disclaimer.
-
-   2. Redistributions in binary form must reproduce the above copyright notice,
-      this list of conditions and the following disclaimer in the documentation
-      and/or other materials provided with the distribution.
-
-   3. Neither the name of the copyright holder nor the names of its
-      contributors may be used to endorse or promote products derived from this
-      software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
 @xyflow/react 12.12.1
@@ -12170,7 +11917,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-i18next 26.7.2
+i18next 27.2.17
 MIT
 https://www.npmjs.com/package/i18next
 ==============================================================================
@@ -12198,14 +11945,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-i18next-browser-languagedetector 8.2.0
+i18next-browser-languagedetector 8.3.2
 MIT
 https://www.npmjs.com/package/i18next-browser-languagedetector
 ==============================================================================
 
 The MIT License (MIT)
 
-Copyright (c) 2025 i18next
+Copyright (c) 2015-present i18next
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -12253,7 +12000,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-idb 8.0.3
+idb 8.0.4
 ISC
 https://www.npmjs.com/package/idb
 ==============================================================================
@@ -12585,7 +12332,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-isbot 5.2.10
+isbot 5.2.8
 Unlicense
 https://www.npmjs.com/package/isbot
 ==============================================================================
@@ -13465,12 +13212,12 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ==============================================================================
-mediabunny 1.54.0
+mediabunny 1.66.8
 MPL-2.0
 https://www.npmjs.com/package/mediabunny
 ==============================================================================
 
-The unmodified source for mediabunny 1.54.0 is available under MPL-2.0 at https://github.com/Vanilagy/mediabunny/tree/6a87647d67470ff12b051c63b447ab063bd61c9c
+The unmodified source for mediabunny 1.66.8 is available under MPL-2.0 at https://github.com/Vanilagy/mediabunny/tree/4a470008c6ec73c0ae614d7446e84374f78770ac
 
 Mozilla Public License Version 2.0
 ==================================
@@ -14264,7 +14011,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-onnxruntime-common 1.30.0
+onnxruntime-common 1.31.1
 MIT
 https://www.npmjs.com/package/onnxruntime-common
 ==============================================================================
@@ -14292,7 +14039,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-onnxruntime-web 1.30.0
+onnxruntime-web 1.31.1
 MIT
 https://www.npmjs.com/package/onnxruntime-web
 ==============================================================================
@@ -14755,7 +14502,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-playcanvas 2.24.4
+playcanvas 2.25.0
 MIT
 https://www.npmjs.com/package/playcanvas
 ==============================================================================
@@ -15252,14 +14999,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-react-colorful 5.6.1
+react-colorful 5.9.0
 MIT
 https://www.npmjs.com/package/react-colorful
 ==============================================================================
 
 MIT License
 
-Copyright (c) 2020 Vlad Shilov <omgovich@ya.ru>
+Copyright (c) 2020-present Vlad Shilov <omgovich@ya.ru>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -15322,7 +15069,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-react-hook-form 7.72.1
+react-hook-form 7.94.0
 MIT
 https://www.npmjs.com/package/react-hook-form
 ==============================================================================
@@ -15350,12 +15097,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-react-hotkeys-hook 5.2.4
+react-hotkeys-hook 5.4.0
 MIT
 https://www.npmjs.com/package/react-hotkeys-hook
 ==============================================================================
-
-https://github.com/JohannesKlauss/react-hotkeys-hook/blob/f2006c7ba118175c7cd673c13296ebfb618bbd7a/LICENSE
 
 MIT License
 
@@ -17293,7 +17038,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-seroval 1.9.12
+seroval 1.9.10
 MIT
 https://www.npmjs.com/package/seroval
 ==============================================================================
@@ -17307,7 +17052,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-seroval-plugins 1.9.4
+seroval-plugins 1.9.3
 MIT
 https://www.npmjs.com/package/seroval-plugins
 ==============================================================================
@@ -17437,7 +17182,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-sonner 2.0.7
+sonner 2.0.8
 MIT
 https://www.npmjs.com/package/sonner
 ==============================================================================
@@ -18495,7 +18240,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-y-websocket 3.0.0
+y-websocket 3.1.0
 MIT
 https://www.npmjs.com/package/y-websocket
 ==============================================================================
@@ -18609,7 +18354,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-zustand 5.0.12
+zustand 5.1.1
 MIT
 https://www.npmjs.com/package/zustand
 ==============================================================================

@@ -5,6 +5,7 @@ import type { AppState, ExcalidrawImperativeAPI, PointerDownState } from '@excal
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import { picturePoint, type Point } from '@openhiggsfield/studio-core';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { letter } from '../../kit/shortcut.ts';
 
 // The studio provides the toolbar and lettering. Neither shape tool needs
 // a web font, and no font request should ever go to the default CDN.
@@ -95,7 +96,7 @@ export default function DrawingSurface({width,height,zoom,tool,disabled,render,c
       onKeyDownCapture={e=>{
         e.stopPropagation();
         if (!(e.metaKey || e.ctrlKey)) return;
-        const key = e.key.toLowerCase();
+        const key = letter(e);
         if (key === 'z' || key === 'y') {
           e.preventDefault();
           if (!disabled && !drawing.current) (e.shiftKey || key === 'y' ? redo : undo)();

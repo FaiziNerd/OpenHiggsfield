@@ -42,7 +42,7 @@ export default function AudioPage({ path, query }: PageProps) {
 
 function SoundEditor({ path, query }: PageProps) {
   const tab = (path[0] && Object.hasOwn(WORDS, path[0]) ? path[0] : 'speech') as Tab;
-  const draft = useDraft({ kind: 'audio', from: `audio/${tab}`,
+  const draft = useDraft({ kind: 'audio', from: `audio/${tab}`, keep: `audio/${tab}`,
     filter: model => audioTab(model) === tab && (!model.slots.audio?.required || tab === 'change'),
     prompt: query.get('prompt') ?? '', model: query.get('model') ?? undefined });
   const effects = tab === 'sound' && query.get('mode') !== 'generate';

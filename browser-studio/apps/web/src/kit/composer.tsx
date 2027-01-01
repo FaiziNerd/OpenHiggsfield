@@ -2,7 +2,7 @@ import { providerById, turbo, turboSize } from '@openhiggsfield/providers';
 import { elements, sources } from '@openhiggsfield/studio-core';
 import { Pick, Pop, toast } from '@openhiggsfield/ui';
 import { AtSign, Clock, Dices, Minus, Plus, Proportions, SlidersHorizontal, Sparkles, Volume2, VolumeX, WandSparkles, X } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, useId } from 'react';
 import { DrawMedia, usePreview } from './draw.tsx';
 import type { Draft } from './draft.ts';
 import { useLive } from './live.ts';
@@ -38,11 +38,17 @@ export function PromptBox({ draft, placeholder, rows = 2, onSend, className = ''
   useLive(sources);
   const connected = canChat();
   const near = find === undefined ? [] : people.filter((e) => handle(e.name).toLowerCase().includes(find.toLowerCase())).slice(0, 6);
-  const typed = (text: string, at: number) => { setPrompt(text); setFind(/(?:^|\s)@([\p{L}\p{N}-]*)$/u.exec(text.slice(0, at))?.[1]); };
+  const [active, setActive] = useState(0); const list = useId(); const chosen = Math.min(active, near.length - 1);
+  const typed = (text: string, at: number) => { setPrompt(text); setActive(0); setFind(/(?:^|\s)@([\p{L}\p{N}-]*)$/u.exec(text.slice(0, at))?.[1]); };
   const put = (name: string) => { const el = box.current; const at = el?.selectionStart ?? prompt.length; const start = prompt.slice(0, at).replace(/@[\p{L}\p{N}-]*$/u, ''); setPrompt(`${start}${start && !/\s$/.test(start) ? ' ' : ''}@${handle(name)} ${prompt.slice(at)}`); setFind(undefined); el?.focus(); };
-  const key = (e: KeyboardEvent) => { if (near.length && e.key === 'Enter') { e.preventDefault(); put(near[0]!.name); return; } if (e.key === 'Escape') setFind(undefined); if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && onSend) { e.preventDefault(); onSend(); } };
+  const key = (e: KeyboardEvent) => {
+    // While an input method is composing, Enter and the arrows belong to it.
+    if (e.nativeEvent.isComposing) return;
+    if (near.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); setActive((chosen + (e.key === 'ArrowDown' ? 1 : near.length - 1)) % near.length); return; }
+    if (near.length && (e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) { e.preventDefault(); put(near[chosen]!.name); return; }
+    if (e.key === 'Escape') setFind(undefined); if (e.key === 'Enter' && !e.shiftKey && onSend) { e.preventDefault(); onSend(); } };
   const better = async () => { if (!prompt.trim()) { toast('Write a few words first.'); return; } setBusy(true); try { const answer = await chat([{ role: 'system', content: REWRITE }, { role: 'user', content: prompt }]); if (answer.content.trim()) setPrompt(answer.content.trim()); else toast('The text model returned no words. Try a more specific prompt.', {bad:true}); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(false); } };
-  return <div className={`prompt ${className}`}>{near.length > 0 && <div className="mentions" role="listbox" aria-label="Elements">{near.map((e) => <button key={e.id} type="button" className="menu-item" onMouseDown={(ev) => { ev.preventDefault(); put(e.name); }}><AtSign size={13} />{e.name}<span className="end">{e.kind}</span></button>)}</div>}<textarea ref={box} rows={rows} aria-label="Prompt" placeholder={placeholder} value={prompt} onChange={(e) => typed(e.target.value, e.target.selectionStart)} onKeyDown={key} onBlur={() => setTimeout(() => setFind(undefined), 120)} />{improve && <button type="button" className="icon-btn improve" title={connected ? 'Improve the prompt with your text model' : 'Connect a text model to improve a prompt'} aria-label={connected ? 'Improve the prompt' : 'Set up prompt improvement'} disabled={busy} onClick={() => connected ? void better() : askForSource('Connect a text model to suggest new wording. Your draft will stay here.', 'openrouter')}><WandSparkles size={15} className={busy ? 'spin' : ''} /></button>}</div>;
+  return <div className={`prompt ${className}`}>{near.length > 0 && <div className="mentions" role="listbox" aria-label="Elements" id={list}>{near.map((e, i) => <button key={e.id} id={`${list}-${i}`} type="button" role="option" aria-selected={i === chosen} className="menu-item" onMouseEnter={() => setActive(i)} onMouseDown={(ev) => { ev.preventDefault(); put(e.name); }}><AtSign size={13} />{e.name}<span className="end">{e.kind}</span></button>)}</div>}<textarea ref={box} rows={rows} aria-label="Prompt" aria-controls={near.length ? list : undefined} aria-activedescendant={near.length ? `${list}-${chosen}` : undefined} placeholder={placeholder} value={prompt} onChange={(e) => typed(e.target.value, e.target.selectionStart)} onKeyDown={key} onBlur={() => setTimeout(() => setFind(undefined), 120)} />{improve && <button type="button" className="icon-btn improve" title={connected ? 'Improve the prompt with your text model' : 'Connect a text model to improve a prompt'} aria-label={connected ? 'Improve the prompt' : 'Set up prompt improvement'} disabled={busy} onClick={() => connected ? void better() : askForSource('Connect a text model to suggest new wording. Your draft will stay here.', 'openrouter')}><WandSparkles size={15} className={busy ? 'spin' : ''} /></button>}</div>;
 }
 function Reference({ draft, i }: { draft: Draft; i: number }) {
   const r = draft.references[i]!; const preview = usePreview(r)!;
