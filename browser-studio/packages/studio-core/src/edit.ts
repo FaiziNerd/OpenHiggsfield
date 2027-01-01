@@ -75,7 +75,13 @@ export function splitAt(e: Edit, id: string, seconds: number): Edit {
   const clips = cut(e.clips);
   // A split creates two independent pictures. Keep the original cue intact across the cut.
   const divided = clips.length !== e.clips.length;
-  const sounds = cut(e.sounds).map(c => divided && c.follow?.shotId === id ? { ...c, follow: undefined } : c);
+  const sounds = cut(e.sounds).map(c => {
+    if (!divided || c.follow?.shotId !== id) return c;
+    if (c.length > 0) return { ...c, follow: undefined };
+    // A silent cue needs its link to recover when the second half is extended.
+    const index = clips.findIndex(clip => clip.id === id);
+    return { ...c, follow: { shotId: clips[index + 1]!.id, delay: round(c.follow.delay - clips[index]!.length) } };
+  });
   const captions = e.captions?.map(c => divided && c.shotId === id ? { ...c, shotId: undefined } : c);
   return touch({ ...e, clips, sounds, captions });
 }

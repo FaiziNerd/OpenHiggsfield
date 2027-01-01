@@ -15,10 +15,19 @@ const FIRST: Settings = { aspect: '16:9', resolution: '', duration: '5', voice: 
 /** The value the user wanted, or the closest thing this model offers. */
 export const settle = (want: string, c: { values: string[]; initial?: string } | undefined) => { if (!c) return ''; if (c.values.includes(want)) return want; const n = Number(want); if (want && Number.isFinite(n) && c.values.every((v) => Number.isFinite(Number(v)))) return c.values.reduce((a, b) => (Math.abs(Number(b) - n) < Math.abs(Number(a) - n) ? b : a)); return c.initial ?? c.values[0] ?? ''; };
 
-export interface DraftOptions { initial?: Partial<Settings>; mode?: 'frames' | 'references'; kind: MediaKind; /** Which page this is, for the library. */ from: string; prompt?: string; model?: string; filter?: (m: ModelSpec) => boolean }
+/** Typed text stays in this browser tab, so changing pages or reloading does not lose it. */
+const textName = (keep: string) => 'openhiggsfield.text.' + keep;
+const keptText = (keep?: string) => { try { return keep && sessionStorage.getItem(textName(keep)) || ''; } catch { return ''; } };
+
+export interface DraftOptions { /** Remembers the typed text under this name. */ keep?: string; initial?: Partial<Settings>; mode?: 'frames' | 'references'; kind: MediaKind; /** Which page this is, for the library. */ from: string; prompt?: string; model?: string; filter?: (m: ModelSpec) => boolean }
 /** Everything a form needs to make one kind of thing. */
-export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', model: firstModel, filter }: DraftOptions) {
-  const lists = useLive(modelLists); const on = useLive(sources); const [prompt, setPrompt] = useState(firstPrompt); const [chosen, setChosen] = useKept(`model.${from.split('/')[0]}.${kind}`, ''); const [asked, setAsked] = useState(firstModel);
+export function useDraft({ keep, initial, mode, kind, from, prompt: firstPrompt = '', model: firstModel, filter }: DraftOptions) {
+  const lists = useLive(modelLists); const on = useLive(sources); const [prompt, setPrompt] = useState(() => firstPrompt || keptText(keep)); const [chosen, setChosen] = useKept(`model.${from.split('/')[0]}.${kind}`, ''); const [asked, setAsked] = useState(firstModel);
+  useEffect(() => {
+    // The words of a link are kept only once they are edited.
+    if (!keep || firstPrompt && prompt === firstPrompt) return;
+    try { sessionStorage.setItem(textName(keep), prompt); } catch { /* Not remembered, still works. */ }
+  }, [keep, prompt, firstPrompt]);
   const [saved, setSettings] = useKept<Settings>(`settings.${kind}`, FIRST);
   // Linked settings are a preview. They must never overwrite saved preferences on navigation.
   const [overrides, setOverrides] = useState(initial);

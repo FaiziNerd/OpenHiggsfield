@@ -80,6 +80,9 @@ export class Pictures {
   }
   /** Keeps players in step while the film runs. */
   play(e: Edit, t: number) {
+    // A clip removed or moved away during playback is no longer followed below, so stop it here.
+    const now = new Set([...e.clips, ...e.sounds].filter((c) => t >= c.start && t < c.start + c.length).map((c) => c.id));
+    for (const [id, p] of [...this.videos, ...this.sounds]) if (!now.has(id)) void p.then((el) => el?.pause());
     const follow = (p: Promise<HTMLMediaElement | undefined>, c: Clip, volume = c.volume) =>
       void p.then((el) => {
         if (!el) return;

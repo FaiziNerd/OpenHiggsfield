@@ -105,8 +105,8 @@ export const imagineart: Provider = {
     c.onStatus?.('Sending');
     const json = { model:model.id, input };
     const job = server(c)
-      ? (await callJson(NAME, API + '/' + model.output + '/generate', c, {headers:auth(c), json, paid:true})).data
-      : await callJson(NAME, route(model.output), c, {json, paid:true});
+      ? (await callJson(NAME, API + '/' + model.output + '/generate', c, {headers:auth(c), json, paid:true, patient:true})).data
+      : await callJson(NAME, route(model.output), c, {json, paid:true, patient:true});
     if (!job?.id) throw new PlainError('No job number returned. Check your history before trying again.', true);
     const handle = { id:String(job.id), kind:model.output };
     c.onAccepted?.(handle);
