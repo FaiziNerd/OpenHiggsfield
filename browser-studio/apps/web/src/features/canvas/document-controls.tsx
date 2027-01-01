@@ -8,6 +8,7 @@ import { go } from '../../kit/router.ts';
 import { save } from '../../kit/media.ts';
 import type { CanvasDocument, View } from './pack-canvas.ts';
 import type { CanvasGraph } from './graph.ts';
+import { letter } from '../../kit/shortcut.ts';
 
 const saveError = () => toast('Could not save this canvas. Download a copy or free up browser storage and try again.', { bad: true });
 
@@ -88,7 +89,7 @@ export function DocumentButtons({ history, busy, flow, view, shared = false }: {
     };
     const hide = () => { if (document.visibilityState === 'hidden') flush(); };
     const key = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's' || document.querySelector('dialog[open]')) return;
+      if (e.defaultPrevented || !(e.metaKey || e.ctrlKey) || e.altKey || letter(e) !== 's' || document.querySelector('dialog[open]')) return;
       e.preventDefault();
       void persist(true);
     };

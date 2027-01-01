@@ -26,3 +26,12 @@ test("rejects other files and other media types", async () => {
   const bad = JSON.stringify({ format: "openhiggsfield", project, assets: { asset_x: { type: "text/html", data: "" } } });
   await expect(importBundle(bad)).rejects.toThrow("Unsupported media type");
 });
+
+test("opens every kind of picture the storyboard accepts", async () => {
+  for (const type of ["image/gif", "image/avif", "image/bmp"]) {
+    const project = sampleProject();
+    project.shots[0]!.imageId = await putAsset(new Blob(["picture"], { type }));
+    const loaded = await importBundle(await (await exportBundle(project)).file.text());
+    expect((await getAsset(loaded.shots[0]!.imageId!))!.type).toBe(type);
+  }
+});

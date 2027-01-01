@@ -14,6 +14,7 @@
 .video-studio { background:#090a0c; padding:8px; gap:16px }
 .video-studio .side, .video-studio .main { border:1px solid var(--line); border-radius:18px }
 .video-studio .side { top:60px; height:calc(100dvh - 68px); overflow:hidden }
+.video-studio .side-body > * { flex-shrink:0 }
 .video-studio .main { display:grid; align-content:start; position:relative; background:#101113 }
 .video-studio .video-assets{position:absolute;top:12px;right:12px;height:32px;min-height:32px}
 .video-studio .how { max-width:986px; margin-top:clamp(38px,13.2vh,140px); width:100% }
