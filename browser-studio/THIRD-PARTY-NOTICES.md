@@ -400,7 +400,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | strictdom 1.0.1 | MIT |
 | stripe 23.4.0 | MIT |
 | stylis 4.4.0 | MIT |
-| tailwind-merge 2.6.1 | MIT |
+| tailwind-merge 3.7.3 | MIT |
 | tailwindcss-animate 1.0.7 | MIT |
 | three 0.188.0 | MIT |
 | tinyexec 1.6.0 | MIT |
