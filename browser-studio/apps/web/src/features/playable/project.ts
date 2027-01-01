@@ -151,10 +151,12 @@ export async function remove(mode: Mode, id: string) {
 }
 export interface History { before: Project[]; now: Project; after: Project[] }
 export const start = (now: Project): History => ({ before: [], now, after: [] });
-export function edit(h: History, action: Project | 'undo' | 'redo' | {open:Project}): History {
+/** `again` continues the last step, so a typed sentence is undone at once. */
+export function edit(h: History, action: Project | 'undo' | 'redo' | {open:Project} | {again:Project}): History {
   const { before, now, after } = h;
   if (action === 'undo') return before.length ? {before: before.slice(0,-1), now: before.at(-1)!, after: [now,...after]} : h;
   if (action === 'redo') return after.length ? {before: [...before,now], now: after[0]!, after: after.slice(1)} : h;
   if ('open' in action) return start(action.open);
+  if ('again' in action) return before.length ? {before, now: action.again, after: []} : edit(h, action.again);
   return { before: [...before.slice(-59), now], now: action, after: [] };
 }

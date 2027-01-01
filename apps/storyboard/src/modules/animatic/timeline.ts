@@ -19,7 +19,8 @@ export function positionAt(durations: number[], seconds: number): Position | nul
   return null;
 }
 
-export function recordingType(supported: (type: string) => boolean): { type: string; extension: string } | null {
-  const type = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(supported);
+export function recordingType(supported: (type: string) => boolean, audio = false): { type: string; extension: string } | null {
+  const codecs = audio ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus"] : ["video/webm;codecs=vp9", "video/webm;codecs=vp8"];
+  const type = [...codecs, "video/webm", "video/mp4"].find(supported);
   return type ? { type, extension: type.startsWith("video/mp4") ? "mp4" : "webm" } : null;
 }

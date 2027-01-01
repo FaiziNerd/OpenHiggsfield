@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createFile, MP4BoxBuffer } from 'mp4box';
 import { checkBrowser, root } from './check-browser.mjs';
-import { downloadButton } from './editor-output.mjs';
+import { downloadButton, downloadProject } from './editor-output.mjs';
 
 await checkBrowser(async ({ page, goto, button, link, capture }) => {
   await goto('#/cinema');
@@ -40,7 +40,7 @@ await checkBrowser(async ({ page, goto, button, link, capture }) => {
   assert.equal(await action.inputValue(), 'The street lights turn blue');
   await capture('cinema-resumed');
   await button('Export').click();
-  const bundle = await downloadButton(page, button('Project with all files'));
+  const bundle = await downloadProject(page, button('Project with all files'));
   const envelope = JSON.parse(bundle);
   const { shots } = envelope.project;
   assert.equal(shots.length, 2);
@@ -75,7 +75,7 @@ await checkBrowser(async ({ page, goto, button, link, capture }) => {
   assert.equal(await action.inputValue(), 'The street lights turn blue');
   assert.equal(await label('Length').inputValue(), '1');
   await button('Export').click();
-  const copy = JSON.parse(await downloadButton(page, button('Project with all files')));
+  const copy = JSON.parse(await downloadProject(page, button('Project with all files')));
   const imageId = copy.project.shots[1].imageId;
   assert.notEqual(copy.project.id, envelope.project.id);
   assert.notEqual(imageId, shots[1].imageId);

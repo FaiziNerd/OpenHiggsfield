@@ -142,8 +142,9 @@ export async function readProduction(file: File): Promise<StoryDraft> {
       const { title, action, framing, move, speed, durationSec } = frame;
       if (typeof title !== 'string' || typeof action !== 'string' || !FRAMINGS.includes(framing) ||
           !MOVES.some(option => option.id === move) || !Number.isFinite(speed) || speed < .25 || speed > 2 ||
-          !Number.isInteger(durationSec) || durationSec < 1 || durationSec > 12) throw incomplete();
-      const shot = newShot({ title, action, framing, move, speed, durationSec });
+          !Number.isFinite(durationSec) || durationSec < 1 || durationSec > 12) throw incomplete();
+      // Beat cuts keep hundredths of a second.
+      const shot = newShot({ title, action, framing, move, speed, durationSec: Math.round(durationSec * 100) / 100 });
       draft.shots.push(shot);
       const prefix = 'shots/' + (i+1);
       if (frame.still) draft.images[shot.id] = await media(frame.still, prefix, 'image');

@@ -4,6 +4,7 @@ import { asset, creations, elements } from '@openhiggsfield/studio-core';
 import { Dialog, Empty, Segments, toast } from '@openhiggsfield/ui';
 import { AudioLines, FileVideo, ImagePlus, Upload, X } from 'lucide-react';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { label } from './language.ts';
 import { useAsset, useLive } from './live.ts';
 import { toMedia, type Media } from './media.ts';
 
@@ -15,17 +16,17 @@ const SAMPLES = [
 async function sample(name: string, file: string) {
   return toMedia(await examplePicture(`./reel/${file}.avif`), `${name}.jpg`);
 }
-function Tile({ assetId, kind, name, onPick }: { assetId: string; kind: MediaKind; name: string; onPick: (m: Media) => void }) { const url = useAsset(assetId); return <button type="button" className="pick-tile" aria-label={`Use ${name}`} onClick={async () => { const blob = await asset(assetId); if (blob) onPick(toMedia(blob, name, assetId)); else toast('That file is gone from this browser.', { bad: true }); }}>{url && (kind === 'image' ? <img src={url} alt="" /> : kind === 'video' ? <video src={url} muted preload="metadata" /> : <AudioLines />)}</button>; }
+function Tile({ assetId, kind, name, onPick }: { assetId: string; kind: MediaKind; name: string; onPick: (m: Media) => void }) { const url = useAsset(assetId); return <button type="button" className="pick-tile" aria-label={`${label('Use')} ${name}`} onClick={async () => { const blob = await asset(assetId); if (blob) onPick(toMedia(blob, name, assetId)); else toast('That file is gone from this browser.', { bad: true }); }}>{url && (kind === 'image' ? <img src={url} alt="" /> : kind === 'video' ? <video src={url} muted preload="metadata" /> : <AudioLines />)}</button>; }
 
 export function MediaDialog({ open, onClose, accept, onPick, title, many }: { open: boolean; onClose: () => void; accept: MediaKind; onPick: (m: Media[]) => void; title?: string; many?: boolean }) {
   const [tab, setTab] = useState<'upload' | 'library' | 'elements' | 'examples'>('upload'); const [busy, setBusy] = useState(''); const file = useRef<HTMLInputElement>(null); const all = useLive(creations.items); const people = useLive(elements.items); const mine = all.filter((c) => c.kind === accept && c.assetId);
   const give = (m: Media[]) => { onPick(m); onClose(); }; const take = (files: Iterable<File>) => { const good: Media[] = []; for (const f of files) { try { const m = toMedia(f, f.name); if (m.kind !== accept) throw new Error(`${f.name} is not ${accept === 'image' ? 'a picture' : accept === 'video' ? 'a clip' : 'a sound file'}.`); good.push(m); } catch (e) { toast((e as Error).message, { bad: true }); } } if (good.length) give(many ? good : good.slice(0, 1)); };
-  const word = accept === 'image' ? 'picture' : accept === 'video' ? 'clip' : 'recording';
+  const word = accept === 'image' ? 'picture' : accept === 'video' ? 'clip' : 'recording'; const ask = `Drop a ${word} here, or click to choose`;
   return (
     <Dialog open={open} onClose={onClose} title={title ?? `Choose a ${word}`} width={680}>
       <div className="stack">
         <Segments label="Where from" value={tab} onChange={setTab} options={[['upload', 'Upload'], ['library', 'My library'], ...(accept === 'image' ? [['elements', 'Elements'], ['examples', 'Examples']] as const : [])]} />
-        {tab === 'upload' && <button type="button" className="drop" onClick={() => file.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e: DragEvent) => { e.preventDefault(); take(e.dataTransfer.files); }}><Upload size={26} /><strong>Drop a {word} here, or click to choose</strong><span className="faint small">It stays in this browser until you generate with it. Up to 100 MB.</span></button>}
+        {tab === 'upload' && <button type="button" className="drop" onClick={() => file.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e: DragEvent) => { e.preventDefault(); take(e.dataTransfer.files); }}><Upload size={26} /><strong>{ask}</strong><span className="faint small">It stays in this browser until you generate with it. Up to 100 MB.</span></button>}
         <input ref={file} type="file" hidden accept={ACCEPT[accept]} multiple={many} onChange={(e) => { take(e.target.files ?? []); e.target.value = ''; }} />
         {tab === 'library' && (mine.length ? <div className="pick-grid">{mine.map((c) => <Tile key={c.id} assetId={c.assetId!} kind={c.kind} name={c.prompt.slice(0, 40) || c.modelName} onPick={(m) => give([m])} />)}</div> : <Empty title="Nothing here yet">What you make shows up here.</Empty>)}
         {tab === 'elements' && (people.some((e) => e.imageIds.length) ? <div className="pick-grid">{people.flatMap((e) => e.imageIds.map((id) => <Tile key={id} assetId={id} kind="image" name={e.name} onPick={(m) => give([m])} />))}</div> : <Empty title="No elements yet" action={<a className="btn btn-soft" href="#/character" onClick={onClose}>Create one</a>}>Save a person, place or thing once and use it everywhere.</Empty>)}

@@ -18,3 +18,19 @@ it('falls back to visible metadata and decodes escaped copy while ignoring empty
   expect(productsFromPage('<script>alert(1)</script>')).toEqual([]);
   expect(()=>productsFromPage(' '.repeat(2000001))).toThrow();
 });
+
+const page = (product: object) => productsFromPage('<title>Shop</title><script type="application/ld+json">'+JSON.stringify(product)+'</script>','https://shop.example.org/a')[0];
+it('decodes names and brands and accepts a full schema.org type',()=>{
+  expect(page({'@type':'https://schema.org/Product',name:'Salt &amp; Pepper 12&quot;',brand:{name:'Tom &amp; Co'}}))
+    .toMatchObject({name:'Salt & Pepper 12"',brand:'Tom & Co'});
+});
+it.each([
+  ['a price list',{priceSpecification:[{price:'12.50',priceCurrency:'EUR'}]},12.5,'EUR'],
+  ['a sale',{priceSpecification:[{price:'20',priceCurrency:'EUR',priceType:'https://schema.org/ListPrice'},{price:'15',priceCurrency:'EUR'}]},15,'EUR'],
+  ['a currency beside the list',{priceCurrency:'GBP',priceSpecification:{price:8}},8,'GBP'],
+  ['a group of offers',{'@type':'AggregateOffer',offers:[{price:5,priceCurrency:'USD'}]},5,'USD'],
+  ['a first offer with no price',[{availability:'OutOfStock'},{price:5,priceCurrency:'USD'}],5,'USD'],
+  ['no price',{availability:'InStock',priceCurrency:'USD'},null,'USD'],
+])('reads %s',(_,offers,price,currency)=>{
+  expect(page({'@type':'Product',name:'Mug',offers})).toMatchObject({price,currency});
+});

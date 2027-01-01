@@ -3,7 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { expect, it } from 'vitest';
 import { toMedia } from '../../kit/media.ts';
 import { files, initialStory, readStory, saveStory } from './draft.ts';
-import { productionZip } from './production.ts';
+import { productionZip, readProduction } from './production.ts';
 
 function board() {
   const draft = initialStory(true);
@@ -47,4 +47,38 @@ it('exports all selected sources and settings and omits discarded takes and brow
   expect(JSON.parse(json).shots[0]).toMatchObject({audio:{delay:.3,volume:.54}, framing:draft.shots[0]!.framing});
   expect(JSON.parse(json).refs[0].guide).toBe(true);
   close(draft);
+});
+
+it('persists runtime-fitted shot lengths and keeps attached media and production ZIP intact', async () => {
+  const { fitRuntime } = await import('./runtime.ts');
+  const original = board();
+  const id = original.shots[0]!.id;
+  const fitted = fitRuntime(original.shots.map(s => s.durationSec), 30);
+  expect(fitted.status).toBe('ok');
+  original.shots = original.shots.map((shot, i) => ({ ...shot, durationSec: fitted.lengths[i]! }));
+
+  await saveStory(original);
+  const bytes = unzipSync(new Uint8Array(await (await productionZip(original)).arrayBuffer()));
+  close(original);
+
+  const restored = (await readStory())!;
+  expect(restored.shots.map(s => s.durationSec)).toEqual(fitted.lengths);
+  expect(restored.shots.reduce((sum, s) => sum + s.durationSec, 0)).toBe(30);
+  expect(restored.images[id]).toBeTruthy();
+  expect(restored.previous[id]).toBeTruthy();
+  expect(restored.sounds[id]).toMatchObject({ volume: .54, delay: .3, full: 9 });
+  expect(restored.guideId).toBe(restored.refs[0]?.url);
+  expect(JSON.parse(strFromU8(bytes['storyboard.json']!)).shots.map((s: { durationSec: number }) => s.durationSec)).toEqual(fitted.lengths);
+  close(restored);
+});
+
+it('reopens production files with beat-timed shot lengths in hundredths of a second', async () => {
+  const draft = board();
+  close(draft);
+  Object.assign(draft, { sounds: {}, images: {}, previous: {}, refs: [], guideId: '' });
+  draft.shots = draft.shots.map((shot, i) => ({ ...shot, durationSec: [2.75, 1.5, 3.25][i % 3]! }));
+  const zip = await productionZip(draft);
+  const copy = await readProduction(new File([zip], 'storyboard.zip', { type: 'application/zip' }));
+  expect(copy.shots.map(shot => shot.durationSec)).toEqual(draft.shots.map(shot => shot.durationSec));
+  close(copy);
 });

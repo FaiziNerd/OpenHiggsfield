@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { createFile, MP4BoxBuffer } from 'mp4box';
 import { checkBrowser } from './check-browser.mjs';
-import { delta, downloadButton, frame } from './editor-output.mjs';
+import { delta, downloadButton, downloadProject, frame } from './editor-output.mjs';
 
 function inspect(bytes) {
   const file = createFile(false);
@@ -29,7 +29,7 @@ await checkBrowser(async ({ page, width, button, capture, write, goto }) => {
   const exportFilm = async () => {
     await button('Export').scrollIntoViewIfNeeded();
     await button('Export').click();
-    return JSON.parse(await downloadButton(page, button('Project with all files')));
+    return JSON.parse(await downloadProject(page, button('Project with all files')));
   };
   const openStage = async () => {
     await button('Block in 3D').click();

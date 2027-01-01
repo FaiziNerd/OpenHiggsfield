@@ -1,0 +1,8 @@
+.included-files { list-style: none; margin: 0; padding: 0; max-height: min(44dvh, 420px); overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); }
+.included-files li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; }
+.included-files li + li { border-top: 1px solid var(--line); }
+.included-files svg { flex: none; margin-top: 3px; color: var(--dim); }
+.included-files .grow { min-width: 0; }
+.included-files strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.included-files small { display: block; margin-top: 2px; color: var(--dim); }
+.included-files .size { flex: none; font-variant-numeric: tabular-nums; }
