@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import { checkBrowser } from './check-browser.mjs';
-import { downloadButton, exportMovie, frame, preview } from './editor-output.mjs';
+import { downloadProject, exportMovie, frame, preview } from './editor-output.mjs';
 
 // A calibration target with known motion and a hard cut at frame 24.
 // Encode locally, without model assets, filesystem writes or external traffic.
@@ -108,7 +108,7 @@ await checkBrowser(async context => {
   await page.locator('.edit-view').scrollIntoViewIfNeeded();
   await capture('editor');
   await page.getByRole('link', { name: 'Share editable timeline' }).click();
-  const edit = await downloadButton(page, button('Save editable timeline'));
+  const edit = await downloadProject(page, button('Save editable timeline'));
   const settings = JSON.parse(edit.toString('utf8', 12, edit.readUInt32BE(8) + 12));
   assert.equal(settings.clips.length, 2);
   assert.deepEqual(settings.clips[0].framing, settings.clips[1].framing);

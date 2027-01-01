@@ -2,7 +2,7 @@ import { zImage } from './workflows/z-image.mjs';
 import { installPack } from './pack-install.mjs';
 import { download } from './adapters/huggingface.mjs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stat, link, rm, open } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
@@ -64,7 +64,10 @@ export function recommend(hw, models) {
     id:zImage.id, name:zImage.name, installed, license:zImage.license,
     url:'https://huggingface.co/'+zImage.repo, gb:Math.ceil(zImage.size/1e8)/10
   } : null;
-  const reason=!fits ? 'This computer may need more memory. Try a browser tool or choose a model.' :
+  const memoryNeed = hw.unified
+    ? `Needs at least ${zImage.minUnified} GB unified memory (detected ${hw.memoryGB} GB).`
+    : `Needs at least ${zImage.minRAM} GB RAM and ${zImage.minVRAM} GB VRAM (detected ${hw.memoryGB} GB RAM, ${hw.vramGB} GB VRAM).`;
+  const reason=!fits ? `This computer may need more memory. ${memoryNeed} Try a browser tool or choose a model.` :
     !room ? 'Free at least 14 GB, then check again.' :
     installed ? 'Ready on this computer.' :
     hw.diskGB===null ? 'Open ComfyUI Desktop and restart the app to find your models.' :
@@ -82,7 +85,34 @@ export function installationChoice(result, input) {
   return selected?.id===input.id && !selected.installed ? catalog.find(m=>m.id===input.id) : null;
 }
 
+export function describeFailure(err, { model, variant, fallback = 'Connection interrupted. Select Download again to resume.' } = {}) {
+  const isNoSpace = err?.code === 'ENOSPC' || err?.step === 'disk-space';
+  const step = isNoSpace ? 'disk-space' : (typeof err?.step === 'string' ? err.step : 'download');
+  const reason = isNoSpace
+    ? 'Free disk space and try the download again.'
+    : (typeof err?.step === 'string' && err?.message ? err.message : (err?.message && !/[/\\]/.test(err.message) ? err.message : fallback));
+  const file = typeof err?.file === 'string' && err.file ? basename(err.file) : undefined;
+  return {
+    error: reason,
+    failure: {
+      step,
+      ...(model && { model }),
+      ...(variant && { variant }),
+      ...(file && { file }),
+      reason,
+    },
+  };
+}
+
 export { download };
+
+function checkpointError(step, message, file, cause) {
+  const error = new Error(message, cause ? { cause } : undefined);
+  error.step = step;
+  if (file) error.file = file;
+  if (cause?.code) error.code = cause.code;
+  return error;
+}
 
 // Publish only verified files. A hard link fails safely if another install won the race.
 export async function install(model, directory, report, source = download) {
@@ -92,20 +122,51 @@ export async function install(model, directory, report, source = download) {
   const hash = createHash('sha256');
   let bytes = 0;
   try {
-    if (await stat(destination).then(() => true, () => false)) throw Error('File already exists. Check your ComfyUI folder and refresh ComfyUI.');
-    const stream = await source(model);
+    if (await stat(destination).then(() => true, () => false))
+      throw checkpointError('existing-file', 'File already exists. Check your ComfyUI folder and refresh ComfyUI.', model.name);
+    let stream;
+    try {
+      stream = await source(model);
+    } catch (error) {
+      throw checkpointError(
+        error?.code === 'ENOSPC' ? 'disk-space' : 'download',
+        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : (error?.message || 'Connection interrupted. Select Download again to resume.'),
+        model.name,
+        error,
+      );
+    }
     const file = await open(partial, "wx", 0o600);
-    await pipeline(stream, async function* (chunks) {
-      for await (const chunk of chunks) {
-        bytes += chunk.length;
-        if (bytes > model.size) throw Error('Download larger than expected.');
-        hash.update(chunk);
-        report(Math.min(99, Math.floor(bytes * 100 / model.size)));
-        yield chunk;
-      }
-    }, file.createWriteStream());
-    if (bytes !== model.size || hash.digest('hex') !== model.sha) throw Error('Download failed size or SHA-256 verification.');
-    await link(partial, destination);
+    try {
+      await pipeline(stream, async function* (chunks) {
+        for await (const chunk of chunks) {
+          bytes += chunk.length;
+          if (bytes > model.size) throw checkpointError('download', 'Download larger than expected.', model.name);
+          hash.update(chunk);
+          report(Math.min(99, Math.floor(bytes * 100 / model.size)));
+          yield chunk;
+        }
+      }, file.createWriteStream());
+    } catch (error) {
+      if (error?.step) throw error;
+      throw checkpointError(
+        error?.code === 'ENOSPC' ? 'disk-space' : 'download',
+        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : 'Connection interrupted. Select Download again to resume.',
+        model.name,
+        error,
+      );
+    }
+    if (bytes !== model.size || hash.digest('hex') !== model.sha)
+      throw checkpointError('verify', 'Download failed size or SHA-256 verification.', model.name);
+    try {
+      await link(partial, destination);
+    } catch (error) {
+      throw checkpointError(
+        error?.code === 'ENOSPC' ? 'disk-space' : 'publish',
+        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : 'Could not save the verified model file. Check folder permissions and retry.',
+        model.name,
+        error,
+      );
+    }
     report(100);
   } finally { await rm(partial, { force: true }); }
 }

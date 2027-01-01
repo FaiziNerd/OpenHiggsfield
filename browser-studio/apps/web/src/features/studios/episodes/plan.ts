@@ -1,5 +1,5 @@
 import { centered } from '../../../kit/framing.tsx';
-import { newEdit, newId, parseCaptions, previewAsset, sentences, type Caption, type CaptionStyle, type Edit, type Framing } from '@openhiggsfield/studio-core';
+import { countWords, newEdit, newId, parseCaptions, previewAsset, sentences, type Caption, type CaptionStyle, type Edit, type Framing } from '@openhiggsfield/studio-core';
 import type { PictureHistory } from '../../../kit/picture-history.ts';
 import type { WorldId } from '@openhiggsfield/scenes';
 import { createStore, get, set } from 'idb-keyval';
@@ -78,7 +78,7 @@ export function fromScript(text:string,seconds?:number):Scene[] {
   if(text.length>30000)throw Error('Select up to 30,000 characters for this episode.');
   if(/\d+:\d+[.,]\d+\s*-->/.test(text))return fromCues(parseCaptions(text));
   const lines=sentences(text);
-  const lengths=lines.map(line=>Math.max(2,line.split(/\s+/).length/2.5));
+  const lengths=lines.map(line=>Math.max(2,countWords(line)/2.5));
   const total=lengths.reduce((sum,n)=>sum+n,0);
   let cursor=0;
   return fromCues(lines.map((text,i)=>{

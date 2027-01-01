@@ -2,7 +2,7 @@ import { momentKinds, type Moment } from './moments.ts';
 import { canShare } from './bundle.ts';
 import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
-import { asset, edits, exportLoudness, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
+import { asset, edits, exportLoudness, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 
 // Eight magic bytes, big-endian JSON byte count, UTF-8 timeline, then the unique source files in order.
@@ -187,6 +187,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
         updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind),
         moments: timeline.moments?.map(m => m.render ? { ...m, render: { ...m.render, assetId: assets[Number(m.render.assetId)]!.id } } : m) };
       await writeBundle('edits', edit, assets);
+      registerNewEdit(edit.id);
       edits.items.set(list => [edit, ...list]);
       return edit;
     }

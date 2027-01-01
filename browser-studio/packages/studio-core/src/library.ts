@@ -1,17 +1,113 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, MediaResult, Project } from '@openhiggsfield/contracts';
-import { deleteFlow, erase, freeFiles, purgeTrashed, readAll, readOne, updateSelection, write, writeBundle, type Table } from './database.ts';
+import { deleteFlow, editRevision, EditConflictError, erase, eraseEditDraftRow, freeFiles, purgeTrashed, readAll, readEditDraftRows, readOne, updateSelection, write, writeBundle, writeEdit, writeEditDraftRow, type EditDraftRecord, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
+export { EditConflictError } from './database.ts';
 
 /** A saved list that the screen can follow. */
 export interface Shelf<T extends { id: string }> { items: Live<T[]>; ready: Live<boolean>; load(): Promise<void>; save(item: T): Promise<void>; remove(id: string): Promise<void>; find(id: string): T | undefined }
+const editRevisions = new Map<string, number>();
+const editSaveTails = new Map<string, Promise<void>>();
+const committedEdits = new Map<string, { id: string }>();
+const editDraftRecords = new Map<string, EditDraftRecord>();
+export const editDraftUpdates = live(0);
+
+export function getEditDrafts(editId: string): Array<EditDraftRecord & { edit: Edit }> {
+  return [...editDraftRecords.values()]
+    .filter((record) => record.editId === editId)
+    .sort((a, b) => b.savedAt - a.savedAt) as Array<EditDraftRecord & { edit: Edit }>;
+}
+
+export async function saveEditDraft(ownerId: string, edit: Edit): Promise<string> {
+  const record: EditDraftRecord & { edit: Edit } = {
+    id: `${ownerId}:${edit.id}`,
+    editId: edit.id,
+    ownerId,
+    savedAt: Date.now(),
+    edit,
+  };
+  await writeEditDraftRow(record);
+  editDraftRecords.set(record.id, record);
+  editDraftUpdates.set(value => value + 1);
+  return record.id;
+}
+
+export async function removeEditDraft(draftId: string): Promise<void> {
+  await eraseEditDraftRow(draftId);
+  editDraftRecords.delete(draftId);
+  editDraftUpdates.set(value => value + 1);
+}
+
+async function saveEdit(item: { id: string }) {
+  const previous = editSaveTails.get(item.id) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const tail = previous.then(() => gate);
+  editSaveTails.set(item.id, tail);
+  await previous;
+  try {
+    const revision = await writeEdit(item, editRevisions.get(item.id));
+    editRevisions.set(item.id, revision);
+  } finally {
+    release();
+    if (editSaveTails.get(item.id) === tail) editSaveTails.delete(item.id);
+  }
+}
+
 function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => number): Shelf<T> {
   const items = live<T[]>([]); const ready = live(false); let loading: Promise<void> | undefined;
-  const load = () => (loading ??= readAll<T>(table).then((rows) => { items.set((now) => [...now, ...rows.filter((r) => !now.some((n) => n.id === r.id))].sort(order)); }).catch((error) => { trouble.set((error as Error).message); }).finally(() => ready.set(true)));
+  const load = () => (loading ??= Promise.all([
+    readAll<T & { _revision?: unknown }>(table),
+    table === 'edits' ? readEditDraftRows() : Promise.resolve([]),
+  ]).then(([rows, draftRows]) => {
+    if (table === 'edits') {
+      for (const record of draftRows) editDraftRecords.set(record.id, record);
+      editDraftUpdates.set(value => value + 1);
+    }
+    const visible = table === 'edits' ? rows.map(row => {
+      editRevisions.set(row.id, editRevision(row));
+      const item = { ...row };
+      delete item._revision;
+      committedEdits.set(row.id, item);
+      return item as T;
+    }) : rows;
+    items.set((now) => [...now, ...visible.filter((r) => !now.some((n) => n.id === r.id))].sort(order));
+  }).catch((error) => { trouble.set((error as Error).message); }).finally(() => ready.set(true)));
   return {
     items, ready, load, find: (id) => items.get().find((i) => i.id === id),
-    async save(item) { items.set((now) => (now.some((i) => i.id === item.id) ? now.map((i) => (i.id === item.id ? item : i)) : [item, ...now]).toSorted(order)); try { await write(table, item); } catch (error) { trouble.set((error as Error).message); throw error; } },
-    async remove(id) { await erase(table, id); items.set((now) => now.filter((i) => i.id !== id)); },
+    async save(item) {
+      items.set((now) => (now.some((i) => i.id === item.id) ? now.map((i) => (i.id === item.id ? item : i)) : [item, ...now]).toSorted(order));
+      try {
+        if (table === 'edits') await saveEdit(item);
+        else await write(table, item);
+        if (table === 'edits') committedEdits.set(item.id, item);
+      } catch (error) {
+        if (table === 'edits' && items.get().find((saved) => saved.id === item.id) === item) {
+          try {
+            const stored = await readOne<T & { _revision?: unknown }>('edits', item.id);
+            if (stored) {
+              editRevisions.set(item.id, editRevision(stored));
+              const restored = { ...stored };
+              delete restored._revision;
+              committedEdits.set(item.id, restored);
+              items.set((now) => now.map((saved) => saved.id === item.id ? restored as T : saved).toSorted(order));
+            } else {
+              committedEdits.delete(item.id);
+              items.set((now) => now.filter((saved) => saved.id !== item.id));
+            }
+          } catch (refreshError) {
+            trouble.set(`The saved edit could not be refreshed: ${(refreshError as Error).message}`);
+            const restored = committedEdits.get(item.id);
+            items.set((now) => (restored
+              ? now.map((saved) => saved.id === item.id ? restored as T : saved)
+              : now.filter((saved) => saved.id !== item.id)).toSorted(order));
+          }
+        }
+        if (!(error instanceof EditConflictError)) trouble.set((error as Error).message);
+        throw error;
+      }
+    },
+    async remove(id) { await erase(table, id); if (table === 'edits') { editRevisions.delete(id); committedEdits.delete(id); } items.set((now) => now.filter((i) => i.id !== id)); },
   };
 }
 /** Set when the browser could not save something. The app shows it to the user. */
@@ -114,6 +210,24 @@ export interface Edit {
   moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
 export const edits = shelf<Edit>('edits', latest);
 
+export function registerNewEdit(id: string) {
+  editRevisions.set(id, 0);
+}
+
+export async function reloadEdit(id: string) {
+  const stored = await readOne<Edit & { _revision?: unknown }>('edits', id);
+  if (!stored) throw Error('This edit is no longer available in this browser.');
+  editRevisions.set(id, editRevision(stored));
+  const item = { ...stored };
+  delete item._revision;
+  const edit = item as Edit;
+  committedEdits.set(id, edit);
+  edits.items.set(items => items.some(item => item.id === id)
+    ? items.map(item => item.id === id ? edit : item).toSorted(latest)
+    : [edit, ...items].toSorted(latest));
+  return edit;
+}
+
 interface Asset { id: string; blob: Blob; name: string; createdAt: number }
 const links = new Map<string, string>(); const known = new Map<string, Blob>();
 // An unsaved storyboard can reuse the renderer without writing its preview inputs to IndexedDB.
@@ -144,6 +258,7 @@ export async function saveAnimatic(draft: Edit): Promise<Edit> {
   };
   const timeline = { ...draft, clips: draft.clips.map(bind), sounds: draft.sounds.map(bind), updatedAt: now };
   await writeBundle('edits', timeline, [...media.values()]);
+  registerNewEdit(timeline.id);
   edits.items.set(items => [timeline, ...items]);
   return timeline;
 }
@@ -204,4 +319,10 @@ export async function removeCreation(id: string) {
   if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId);
 }
 /** True while a project, element, board, edit or canvas still shows the file. */
-export function inUse(assetId: string) { return [projects, projectTrash, elements, boards, edits, flows, creations, trash].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }
+export function inUse(assetId: string) {
+  return [
+    [projects, projectTrash, elements, boards, edits, flows, creations, trash]
+      .some((s) => JSON.stringify(s.items.get()).includes(assetId)),
+    JSON.stringify([...editDraftRecords.values()]).includes(assetId),
+  ].some(Boolean);
+}

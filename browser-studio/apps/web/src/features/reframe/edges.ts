@@ -110,7 +110,7 @@ async function wanBorders(blob:Blob, seconds:number, options:Expansion, signal:A
     blackCenter(guidesForFrame.mask);
     const params = {seconds:frames/16,fps:16,signal,requireFrameEncoding:true};
     video = await writeMovie({...params,canvas:guidesForFrame.image.canvas,draw:async (_,time) => {
-      report('Preparing frame '+(Math.round(time*16)+1)+' of '+frames);
+      report('Preparing frame · '+(Math.round(time*16)+1)+' / '+frames);
       draw(guidesForFrame.image,await source.at(time),box);
     }});
     mask = await writeMovie({...params,canvas:guidesForFrame.mask.canvas,draw:()=>{}});
@@ -176,7 +176,7 @@ export async function expand(source:Media, options:Expansion, signal:AbortSignal
           ctx.drawImage(plate,0,0,width,height);
         }
         draw(ctx,video,box);
-        report('Saving frame '+(index+1)+' of '+frames);
+        report('Saving frame · '+(index+1)+' / '+frames);
       }
     });
   } finally { plate?.close(); track?.close(); }

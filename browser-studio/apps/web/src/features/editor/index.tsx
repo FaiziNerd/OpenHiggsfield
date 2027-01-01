@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Archive, FolderOpen, Film, ImagePlus, Music, Plus, Save, Video } from 'lucide-react';
-import { addClip, addCreation, asset, creations, edits, lengthOf, newEdit, type Edit } from '@openhiggsfield/studio-core';
+import { addClip, addCreation, asset, creations, editDraftUpdates, edits, getEditDrafts, lengthOf, newEdit, notesFor, type Edit } from '@openhiggsfield/studio-core';
 import { Button, Empty, toast } from '@openhiggsfield/ui';
 import type { PageProps } from '../../features.ts';
 import { lengthOfMedia } from '../../kit/duration.ts';
+import { IncludedFiles, type FileReview } from '../../kit/included-files.tsx';
 import { useLive } from '../../kit/live.ts';
 import { clock, ending, kindOf, save, type Media } from '../../kit/media.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
@@ -30,6 +31,7 @@ function named(blob: Blob, title: string) {
 }
 
 function Projects({ list }: {list: Edit[]}) {
+  useLive(editDraftUpdates);
   const [shape, setShape] = useState('16:9');
   const [restore, setRestore] = useState<File | 'recover'>();
   const [busy, setBusy] = useState(false);
@@ -80,7 +82,7 @@ function Projects({ list }: {list: Edit[]}) {
     {!list.length && <p>Projects stay in this browser. Download a project archive to keep a copy with its media.</p>}
     {list.map(edit => <article className="room-item" key={edit.id}>
       <a className="grow" href={to(pathFor(edit.id))}><Film size={18}/><div><strong>{edit.name || 'Untitled edit'}</strong>
-        <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}</small></div></a>
+        <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}{getEditDrafts(edit.id).length ? ' · Local recovery needed' : ''}</small></div></a>
       {!edit.room && <a className="chip" href={to('editor/new', {copy: edit.id})}>{flatten(edit) ? 'Copy as one clip' : 'Copy tracks'}</a>}
     </article>)}
   </section>;
@@ -99,6 +101,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
   const [error, fail] = useState('');
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [included, check] = useState<FileReview>();
   const [control] = useState(() => new AbortController());
   const room = useRef<Room>(undefined);
   const sourceId = source?.id ?? draft.room?.sourceId;
@@ -218,7 +221,12 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
           <MediaButton accept="audio" label="Add sound from Library" many onPick={add}><Music size={16}/>Sound</MediaButton>
           <button className="chip" onClick={() => void run(async editor => { await editor.save(); toast('Project saved.'); })}><Save size={15}/>Save</button>
           <button className="chip" title="Include the original media and editable timeline" onClick={() => void run(async editor => {
-            save(await editor.archive(), title.replace(/[^\p{L}\p{N} -]/gu,'_') + '.studio.zip');
+            setStatus('Checking project files…');
+            const files = (await editor.sources()).map(({ full, uses, ...file }) => ({ ...file, notes: notesFor(file.kind, full, uses) }));
+            check({ files, skipsMissing: true, async save() {
+              try { save(await editor.archive(), title.replace(/[^\p{L}\p{N} -]/gu,'_') + '.studio.zip'); }
+              finally { setStatus(''); }
+            } });
           })}><Archive size={15}/>Download project</button>
         </fieldset>
         {sourceId && <a className="chip" href={to(pathFor(sourceId))}>Original timeline</a>}
@@ -226,6 +234,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
       {status && <span role="status">{status}</span>}
       {error && <span role="alert">{error}</span>}
     </div>
+    {included && <IncludedFiles review={included} onClose={() => check(undefined)} />}
     <div className="room-window"><iframe src="./editing-room.html" title="Multitrack editor" allow="fullscreen" onLoad={e => void open(e.currentTarget)}/></div>
   </section>;
 }
