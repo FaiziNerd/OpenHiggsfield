@@ -2,7 +2,7 @@ import { momentKinds, type Moment } from './moments.ts';
 import { canShare } from './bundle.ts';
 import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
-import { asset, edits, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
+import { asset, edits, exportLoudness, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 
 // Eight magic bytes, big-endian JSON byte count, UTF-8 timeline, then the unique source files in order.
@@ -43,7 +43,7 @@ export async function exportEditBundle(edit: Edit) {
   });
   const cue = ({ text, start, length }: Edit['titles'][number]) => ({ text, start, length });
   const manifest = {
-    name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
+    name: edit.name, aspect: edit.aspect, loudness: edit.loudness, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
     moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade, render }) => ({
       kind, start, length, strength, x, y, fade,
@@ -103,6 +103,8 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   if (!w || !h || w / h > 4 || w / h < 0.25) throw invalid();
   const style = data.captionStyle;
   if (style !== 'yellow' && style !== 'outline' && style !== 'box') throw invalid();
+  const loudness = exportLoudness.find(value => value === data.loudness);
+  if (data.loudness !== undefined && loudness === undefined) throw invalid();
   const used = new Set<number>();
   const shotId = (index: unknown) => {
     const shot = pictures[positive(index, 0, pictures.length - 1)];
@@ -170,7 +172,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   });
   if (moments && moments.length > 64) throw invalid();
   const timeline: Edit = syncAnimatic({
-    ...newEdit(text(data.name)), aspect, clips: pictures, sounds: track(data.sounds, true),
+    ...newEdit(text(data.name)), aspect, ...(loudness !== undefined && { loudness }), clips: pictures, sounds: track(data.sounds, true),
     moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
   });
   if (used.size !== media.length) throw invalid();

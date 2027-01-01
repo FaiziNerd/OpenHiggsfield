@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Export at the right loudness
+
+Check the loudness and peaks of a linked timeline in Editing Room before you export it. **Export loudness** can prevent distortion or match a level for online video, speech or broadcast. **Mix with video** has the same choice. Existing edits export as before.
+
 ### Cut a storyboard on the beat
 
 Storyboard Generator finds the tempo of an animatic soundtrack in the browser and moves every cut to the nearest beat, or every two, four or eight beats. A beat line compares the old and new cuts before anything changes, and Undo restores the previous timing. Production files keep shot lengths to the hundredth of a second. See [Animatic](docs/tools/animatic.md).
