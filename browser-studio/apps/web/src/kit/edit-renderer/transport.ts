@@ -18,7 +18,8 @@ interface Playback {
 export function playTimeline({ edit, canvas, pictures, from, original, tick, end }: Playback) {
   const total = lengthOf(edit);
   const offset = from >= total - 0.001 ? 0 : from;
-  const linked = edit.sounds.some(c => c.follow && c.volume > 0 && c.length > 0);
+  const linked = edit.sounds.some(c => (c.follow || c.lower) && c.volume > 0 && c.length > 0);
+  const leaving = new AbortController();
   let alive = true;
   let frame = 0;
   let context: AudioContext | undefined;
@@ -31,7 +32,7 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
       await context.resume();
       if (!alive) return;
       const [buffer] = await Promise.all([
-        mixSound({ ...edit, clips: [] }, total),
+        mixSound({ ...edit, clips: [] }, total, false, leaving.signal, edit),
         ...edit.clips.filter(c => c.kind === 'image').map(c => pictures.image(c))
       ]);
       if (!alive) return;
@@ -63,6 +64,7 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
   void start().catch(e => { if (alive) end((e as Error).message); });
   return () => {
     alive = false;
+    leaving.abort();
     cancelAnimationFrame(frame);
     sound?.stop();
     sound?.disconnect();

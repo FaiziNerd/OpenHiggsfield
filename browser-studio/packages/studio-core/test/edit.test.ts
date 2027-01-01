@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addClip, changeClip, clipAt, clipVolume, lengthOf, moveClip, newEdit, parseCaptions, removeItem, setTransition, splitAt, transitionLimit, writeCaptions } from '../src/index.ts';
+import { addClip, changeClip, clipAt, clipVolume, lengthOf, removePauses, soundFades, soundVolume, moveClip, newEdit, parseCaptions, removeItem, setTransition, splitAt, transitionLimit, writeCaptions } from '../src/index.ts';
 
 const edit = () => ['a', 'b', 'c'].reduce((e, name) => addClip(e, { assetId: name, kind: 'video', name, length: 4, full: 4 }), newEdit());
 
@@ -35,6 +35,24 @@ describe('picture overlaps', () => {
     expect(moveClip(e, e.clips[0]!.id, 1).clips.some((c) => c.transition)).toBe(false);
     const next = removeItem(e, e.clips[1]!.id);
     expect(next.clips[0]!.transition).toBeUndefined(); expect(lengthOf(next)).toBe(8);
+  });
+});
+
+describe('sound fades', () => {
+  const song = () => { const e = addClip(newEdit(), { assetId: 's', kind: 'audio', name: 's', length: 10, full: 10 });
+    return changeClip(e, e.sounds[0]!.id, { fadeIn: 2, fadeOut: 4, lower: 12, volume: 0.5 }); };
+  it('follows both fades and shares a sound that became too short', () => {
+    const e = song(); const s = e.sounds[0]!;
+    expect([0, 1, 2, 6, 8, 10].map(t => soundVolume(s, t))).toEqual([0, .25, .5, .5, .25, 0]);
+    expect(soundFades({ ...s, length: 3 })).toEqual({ enter: 1, leave: 2 });
+    expect(soundVolume({ ...s, fadeIn: undefined, fadeOut: undefined }, 0)).toBe(.5);
+  });
+  it('keeps each fade on its own side of a cut', () => {
+    const e = song();
+    const want = [[2, undefined, 12], [undefined, 4, 12]];
+    const shape = (x: typeof e) => x.sounds.map(s => [s.fadeIn, s.fadeOut, s.lower]);
+    expect(shape(splitAt(e, e.sounds[0]!.id, 5))).toEqual(want);
+    expect(shape(removePauses(e, [{ start: 4, end: 5 }], new Set([e.sounds[0]!.id])))).toEqual(want);
   });
 });
 

@@ -50,7 +50,7 @@ Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolv
 | Clip order, trims and timing at 30 frames per second | Framing: crop, pan and zoom |
 | Fades and dips to black, as transitions with handles | Slide, push, zoom and blur transitions, which become marked dissolves |
 | Clip sound and separate sounds on their own tracks | Moments, which leave a marker |
-| Volume and mute (volume in the XML only) | The look of titles, which become markers and `titles.srt` |
+| Volume and mute (volume in the XML only), but not fades or **Lower under voices** | The look of titles, which become markers and `titles.srt` |
 
 WebP and AVIF pictures are saved as PNG. Premiere Pro cannot read WebM, so convert those files first. Multitrack projects use **Download project** instead. The originals together must be under 4 GB.
 
@@ -74,6 +74,17 @@ On a linked timeline, **Pauses** in the **Media** tab finds the silent parts of 
 | Titles, captions and Moments | Move with the picture and get shorter if a pause was under them |
 
 A pause that would remove a whole shot, a caption or an effect, or that has a title on screen, starts cleared. Sound linked to a shot that is cut becomes independent. In a **Multitrack** project, use that editor's own silence removal instead.
+
+## Fade a sound and lower music under voices
+
+Select a sound on a linked timeline to shape it in the **Media** tab. The preview and the export use the same levels.
+
+| Setting | What it does |
+| --- | --- |
+| **Fade in**, **Fade out** | Up to 10 seconds at each end, shown as slopes on the timeline. Cutting a sound keeps each fade on its own side |
+| **Lower under voices** | Turns this sound down by 6, 12 or 18 dB while your clips or other sounds are heard |
+
+Use **Lower under voices** on the music, not on the voice. The music is already down when the first word starts, stays down through pauses shorter than a second and then comes back up. It listens for any sound, not only speech, so turn down the **Volume** of clips with constant background noise. The sound is measured in the browser, so the first **Play** can take a moment on a long timeline.
 
 ## Copy a linked timeline into a multitrack project
 

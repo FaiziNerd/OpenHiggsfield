@@ -1,7 +1,7 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
 import { EffectPass } from './effects.ts';
 import { paintFramed } from '../framing.tsx';
-import { asset, clipAt, clipVolume, momentAt, momentClip, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
+import { asset, clipAt, clipVolume, momentAt, momentClip, soundFades, soundVolume, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
 const playerKey = (clip: Clip) => clip.id + '/' + clip.assetId;
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
@@ -104,7 +104,7 @@ export class Pictures {
       const c = momentClip(m);
       if (c && near(c)) follow(this.video(c).then(v => { if (v) v.muted = true; return v; }), c);
     }
-    if (!mixedSounds) for (const c of e.sounds) if (near(c)) follow(this.sound(c), c);
+    if (!mixedSounds) for (const c of e.sounds) if (near(c)) follow(this.sound(c), c, soundVolume(c, t));
   }
   async pauseAll() {
     this.generation++;
@@ -270,13 +270,10 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
   const captions = drawCaptions(g, e, t);
   for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => wrapLine(line, W * 0.86, (row) => g.measureText(row).width)); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }
-/** Puts the sound of clips and the sound track into one recording. */
-export async function mixSound(e: Edit, seconds: number, speech = false, signal?: AbortSignal): Promise<AudioBuffer | null> {
-  const heard = [...e.clips.filter((c) => c.kind === 'video'), ...e.sounds].filter((c) => c.volume > 0 && c.length > 0 && c.start < seconds);
-  if (!heard.length) return null;
-  const rate = speech ? 16000 : 48000; const mix = new OfflineAudioContext(speech ? 1 : 2, Math.ceil(seconds * rate), rate);
-  let any = false; const files = new Map<string, AudioBuffer | null>();
-  for (const c of heard) {
+type Files = Map<string, AudioBuffer | null>;
+const audible = (e: Edit, seconds: number) => [...e.clips.filter((c) => c.kind === 'video'), ...e.sounds].filter((c) => c.volume > 0 && c.length > 0 && c.start < seconds);
+async function decode(list: Clip[], context: OfflineAudioContext, files: Files, signal?: AbortSignal) {
+  for (const c of list) {
     signal?.throwIfAborted();
     if (!files.has(c.assetId)) {
       const blob = await asset(c.assetId);
@@ -288,23 +285,72 @@ export async function mixSound(e: Edit, seconds: number, speech = false, signal?
       if (input) {
         // decodeAudioData can detach the input. Read the track table first.
         const required = input.required || (await import('@openhiggsfield/on-device')).readCadence(input.bytes)?.audio !== false;
-        try { track = await mix.decodeAudioData(input.bytes); }
+        try { track = await context.decodeAudioData(input.bytes); }
         catch { if (required) throw Error('Could not read the sound in ' + c.name + '. Replace it or mute it.'); }
       }
       files.set(c.assetId, track);
     }
-    const buffer = files.get(c.assetId);
-    if (!buffer && c.kind === 'audio') throw new Error('A sound file could not be read. Replace it or mute it.');
-    if (!buffer || c.from >= buffer.duration) continue;
-    any = true; const s = mix.createBufferSource(); const v = mix.createGain(); s.buffer = buffer;
-    const i = e.clips.indexOf(c); const enter = e.clips[i - 1]?.transition?.length; const leave = c.transition?.length;
-    v.gain.setValueAtTime(enter ? 0 : c.volume, c.start);
-    if (enter) v.gain.linearRampToValueAtTime(c.volume, c.start + enter);
-    if (leave) {
-      if (!enter || c.length - leave > enter + 1e-6) v.gain.setValueAtTime(c.volume, c.start + c.length - leave);
-      v.gain.linearRampToValueAtTime(0, c.start + c.length);
+    if (!files.get(c.assetId) && c.kind === 'audio') throw new Error('A sound file could not be read. Replace it or mute it.');
+  }
+}
+/** Schedules one clip with its volume, transitions and fades. */
+function place(mix: OfflineAudioContext, out: AudioNode, e: Edit, c: Clip, files: Files) {
+  const buffer = files.get(c.assetId);
+  if (!buffer || c.from >= buffer.duration) return false;
+  const s = mix.createBufferSource(); const v = mix.createGain(); s.buffer = buffer;
+  const i = e.clips.indexOf(c); const fades = soundFades(c);
+  const enter = e.clips[i - 1]?.transition?.length || fades.enter; const leave = c.transition?.length || fades.leave;
+  v.gain.setValueAtTime(enter ? 0 : c.volume, c.start);
+  if (enter) v.gain.linearRampToValueAtTime(c.volume, c.start + enter);
+  if (leave) {
+    if (!enter || c.length - leave > enter + 1e-6) v.gain.setValueAtTime(c.volume, c.start + c.length - leave);
+    v.gain.linearRampToValueAtTime(0, c.start + c.length);
+  }
+  s.connect(v).connect(out); s.start(c.start, c.from, c.length);
+  return true;
+}
+type Ranges = { start: number; end: number }[];
+let heardBefore: { key: string; ranges: Ranges } | undefined;
+/** When something other than the lowered sounds is heard. Kept for the next Play, because finding out reads every file. */
+async function voicesIn(e: Edit, seconds: number, files: Files, signal?: AbortSignal): Promise<Ranges> {
+  const voices = audible(e, seconds).filter(c => !c.lower);
+  const key = JSON.stringify([seconds, voices.map(c => [c.assetId, c.start, c.from, c.length, c.volume, soundFades(c), c.transition?.length, e.clips[e.clips.indexOf(c) - 1]?.transition?.length])]);
+  if (heardBefore?.key === key) return heardBefore.ranges;
+  let ranges: Ranges = [];
+  if (voices.length) {
+    const mix = new OfflineAudioContext(1, Math.ceil(seconds * 16000), 16000);
+    await decode(voices, mix, files, signal);
+    if (voices.filter(c => place(mix, mix.destination, e, c, files)).length) {
+      const sound = await mix.startRendering();
+      const { soundLevels, voiceRanges } = await import('@openhiggsfield/on-device');
+      ranges = voiceRanges(soundLevels(sound.getChannelData(0), sound.sampleRate));
     }
-    s.connect(v).connect(mix.destination); s.start(c.start, c.from, c.length);
+  }
+  signal?.throwIfAborted();
+  heardBefore = { key, ranges };
+  return ranges;
+}
+/** Puts the sound of clips and the sound track into one recording. `whole` is the timeline to listen to for
+ * voices when `e` leaves part of it out, as the preview does with clips that play by themselves. */
+export async function mixSound(e: Edit, seconds: number, speech = false, signal?: AbortSignal, whole = e): Promise<AudioBuffer | null> {
+  const heard = audible(e, seconds);
+  if (!heard.length) return null;
+  const rate = speech ? 16000 : 48000; const mix = new OfflineAudioContext(speech ? 1 : 2, Math.ceil(seconds * rate), rate);
+  const files: Files = new Map();
+  await decode(heard, mix, files, signal);
+  // Analysis gets its own files, so a copy read at its lower sample rate can never end up in the mix.
+  const voices = heard.some(c => c.lower) ? await voicesIn(whole, seconds, new Map(), signal) : [];
+  let any = false;
+  for (const c of heard) {
+    let out: AudioNode = mix.destination;
+    if (c.lower && voices.length) {
+      const { lowered } = await import('@openhiggsfield/on-device');
+      const under = mix.createGain();
+      lowered(voices, c.lower, c.start, c.start + c.length).forEach(([at, gain], i) => i ? under.gain.linearRampToValueAtTime(gain, at) : under.gain.setValueAtTime(gain, at));
+      under.connect(mix.destination);
+      out = under;
+    }
+    if (place(mix, out, e, c, files)) any = true;
   }
   return any ? mix.startRendering() : null;
 }

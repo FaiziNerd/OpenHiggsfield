@@ -30,3 +30,4 @@ export { dubMux } from './dub-mux.ts';
 export { channelsOf, matchLoudness, measureLoudness, PEAK_CEILING, type Level, type LevelChange, type LoudnessGoal } from './loudness.ts';
 export { movieSource, audioForMix } from './movie-source.ts';
 export { pauseLevel, quietRanges, soundLevels } from './pauses.ts';
+export { lowered, voiceRanges } from './lower.ts';

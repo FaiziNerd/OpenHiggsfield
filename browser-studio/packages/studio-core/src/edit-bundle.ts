@@ -40,6 +40,7 @@ export async function exportEditBundle(edit: Edit) {
   const clip = (c: Clip) => ({
     source: ids.indexOf(c.assetId), name: c.name, kind: c.kind, start: c.start, from: c.from,
     full: c.full, length: c.length, volume: c.volume, framing: c.framing,
+    fadeIn: c.fadeIn, fadeOut: c.fadeOut, lower: c.lower,
     follow: c.follow && { delay: c.follow.delay, shot: c.follow.shotId ? edit.clips.findIndex(s => s.id === c.follow!.shotId) : null },
     transition: c.transition && { kind: c.transition.kind, length: c.transition.length }
   });
@@ -130,6 +131,10 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
         id: ids[i]!, name: text(c.name), kind, assetId: String(index), full, from, length,
         volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing, full, kind === 'video')
       };
+      for (const key of ['fadeIn', 'fadeOut', 'lower'] as const) if (c[key] !== undefined) {
+        if (!audio) throw invalid();
+        item[key] = positive(c[key], 0, key === 'lower' ? 40 : undefined);
+      }
       if (c.follow !== undefined) {
         if (!audio) throw invalid();
         const spec = object(c.follow);

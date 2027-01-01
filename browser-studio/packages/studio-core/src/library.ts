@@ -196,7 +196,9 @@ export interface FramingPoint { time: number; x: number; y: number; cut?: boolea
 export interface Framing { mode: 'fill' | 'fit' | 'blur'; x: number; y: number; zoom: number; track?: FramingPoint[] }
 /** Linked audio follows a picture or, with no shotId, the entire picture track. */
 export interface SoundLink { shotId?: string; delay: number }
-export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number }
+export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number;
+  /** Sounds only. Seconds of fade at each end, and how many dB to go down while voices are heard. */
+  fadeIn?: number; fadeOut?: number; lower?: number }
 export interface Title { id: string; text: string; start: number; length: number }
 export interface Caption { shotId?: string; id: string; text: string; start: number; length: number }
 export type CaptionStyle = 'box' | 'outline' | 'yellow';
