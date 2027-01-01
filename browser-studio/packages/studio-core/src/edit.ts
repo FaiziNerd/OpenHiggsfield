@@ -29,6 +29,15 @@ export function clipVolume(e: Edit, i: number, seconds: number) {
   const c = e.clips[i]!; const t = seconds - c.start; const enter = overlap(e.clips[i - 1]); const leave = overlap(c);
   return c.volume * Math.max(0, Math.min(1, enter ? t / enter : 1, leave ? (c.length - t) / leave : 1));
 }
+/** A sound can become shorter than its fades, for example when its shot is trimmed. They then share what is left. */
+export function soundFades({ fadeIn = 0, fadeOut = 0, length }: Clip) {
+  const share = Math.min(1, length / (fadeIn + fadeOut || 1));
+  return { enter: fadeIn * share, leave: fadeOut * share };
+}
+export function soundVolume(c: Clip, seconds: number) {
+  const t = seconds - c.start; const { enter, leave } = soundFades(c);
+  return c.volume * Math.max(0, Math.min(1, enter ? t / enter : 1, leave ? (c.length - t) / leave : 1));
+}
 export function lengthOf(e: Edit) {
   if (e.room) return e.room.duration;
   let length = 0;
@@ -70,7 +79,7 @@ export function splitAt(e: Edit, id: string, seconds: number): Edit {
   const cut = (list: Clip[]) => list.flatMap((c, i) => {
     const at = round(seconds - c.start); const rest = round(c.length - at);
     if (c.id !== id || at < Math.max(MIN, overlap(list[i - 1])) || rest < Math.max(MIN, overlap(c))) return [c];
-    return [{ ...c, follow: undefined, transition: undefined, length: at }, { ...c, follow: undefined, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at), length: rest }];
+    return [{ ...c, follow: undefined, transition: undefined, fadeOut: undefined, length: at }, { ...c, follow: undefined, fadeIn: undefined, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at), length: rest }];
   });
   const clips = cut(e.clips);
   // A split creates two independent pictures. Keep the original cue intact across the cut.

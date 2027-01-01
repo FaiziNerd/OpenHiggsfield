@@ -73,6 +73,26 @@ test('mixes trimmed video with matching ramps in mono and stereo', async () => {
   expect(starts.mock.calls.slice(0, 2)).toEqual([[0, 0, 4], [3, 0, 4]]);
   expect(ramps.mock.calls).toEqual([[0, 4], [1, 4], [0, 4], [1, 4]]);
 });
+test('lowers music under the voice of a clip that the preview plays by itself', async () => {
+  const assetId = await keep(new Blob()); const lines: number[][] = [];
+  const clip = addClip(newEdit(), { ...picture, assetId, kind: 'video' as const });
+  const e = addClip(clip, { kind: 'audio', name: 'Music', assetId: await keep(new Blob(['m'])), full: 4, length: 4 });
+  e.sounds[0]!.lower = 20;
+  // The clip speaks from the first to the second second.
+  const samples = Float32Array.from({ length: 64000 }, (_, i) => i >= 16000 && i < 32000 ? .4 * Math.sin(i / 8) : 0);
+  const node = { connect: () => node };
+  vi.stubGlobal('OfflineAudioContext', class {
+    decodeAudioData = async () => ({ duration: 4 });
+    createBufferSource = () => ({ start() {}, connect: () => node });
+    createGain = () => ({ connect: () => node, gain: { setValueAtTime() {}, linearRampToValueAtTime: (...line: number[]) => { lines.push(line); } } });
+    startRendering = async () => ({ getChannelData: () => samples, sampleRate: 16000 });
+  });
+  await mixSound({ ...e, clips: [] }, 4);
+  expect(lines).toEqual([]);
+  await mixSound({ ...e, clips: [] }, 4, false, undefined, e);
+  expect(lines.map(([gain]) => gain)).toEqual([1, .1, .1, 1, 1]);
+  expect(lines[1]![1]).toBeCloseTo(1, 1); expect(lines[2]![1]).toBeCloseTo(2, 1);
+});
 test('edits a legacy timeline with keyboard controls, including undo and caption deletion', async () => {
   const e = pair(); await edits.save(e);
   render(<Editor path={[e.id]} query={new URLSearchParams()} />);

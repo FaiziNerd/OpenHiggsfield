@@ -23,6 +23,10 @@ A linked timeline in Editing Room now exports with its original files as OpenTim
 - An interrupted SDXL or SD 1.5 download now continues where it stopped, as the model packs already did, instead of starting 4 to 7 GB again.
 - Splitting a shot that had been trimmed shorter than a voice line's start delay left an empty sound behind, and the edit could no longer be saved as a shareable timeline. The line now waits on the second part, and affected edits can be shared again.
 
+### Fade sounds and lower music under voices
+
+Sounds on a linked timeline in Editing Room can fade in and out, and **Lower under voices** turns music down while someone speaks and back up afterwards. The preview, the export and shared timelines keep the same levels. See [Editing Room](docs/tools/editing-room.md#fade-a-sound-and-lower-music-under-voices).
+
 ### Steady a shaky clip
 
 [Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.

@@ -82,6 +82,7 @@ export function removePauses(edit: Edit, cuts: TimeRange[], heard: ReadonlySet<s
       start: timeAfter(cuts, part.start / 1000), length: (part.end - part.start) / 1000,
       from: (ms(clip.from) + part.start - whole.start) / 1000,
       transition: i === parts.length - 1 ? clip.transition : undefined,
+      fadeIn: i ? undefined : clip.fadeIn, fadeOut: i === parts.length - 1 ? clip.fadeOut : undefined,
     }));
   };
   const changed = new Set(edit.clips.filter(c => holes.some(h => touches(h, extent(c)))).map(c => c.id));

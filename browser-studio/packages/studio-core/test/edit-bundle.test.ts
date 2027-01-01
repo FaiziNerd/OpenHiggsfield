@@ -55,6 +55,20 @@ it('round-trips subject tracking with corrections and rejects unordered or out-o
   await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
 });
 
+it('keeps fades and lowering on sounds, and refuses them elsewhere', async () => {
+  const edit = await example();
+  const shape = { fadeIn: 1, fadeOut: 0.5, lower: 12 };
+  Object.assign(edit.sounds[0]!, shape);
+  const copy = await (await readEditBundle(await exportEditBundle(edit))).importCopy();
+  expect(copy.sounds[0]).toMatchObject(shape);
+  expect('lower' in copy.clips[0]!).toBe(false);
+  edit.sounds[0]!.lower = 90;
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+  edit.sounds[0]!.lower = undefined;
+  edit.clips[0]!.fadeIn = 1;
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+});
+
 it('keeps the export loudness, leaves older files without one and refuses an unknown target', async () => {
   const edit = await example();
   const plain = await (await readEditBundle(await exportEditBundle(edit))).importCopy();
