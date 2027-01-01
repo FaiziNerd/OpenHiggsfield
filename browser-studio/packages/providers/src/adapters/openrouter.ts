@@ -42,9 +42,20 @@ export function readSpeechModel(m: any): ModelSpec {
 /** Only a few models take sound or video as inline data; the others need a public link, which a page cannot make. */
 const INLINE_VIDEO = /^google\/gemini-omni/; const INLINE_AUDIO = /^heygen\//;
 
+function isOpenRouterUrl(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && !parsed.port && !parsed.username && !parsed.password &&
+      (parsed.hostname === 'openrouter.ai' || parsed.hostname.endsWith('.openrouter.ai'));
+  } catch {
+    return false;
+  }
+}
+
 async function collect(handle: JobHandle, c: ProviderContext): Promise<MediaResult[]> {
   const url = handle.url ?? '';
-  if (!url.startsWith('https://') || !new URL(url).hostname.endsWith('openrouter.ai')) throw new PlainError('This job cannot be collected any more.');
+  if (!isOpenRouterUrl(url)) throw new PlainError('This job cannot be collected any more.');
   const done = await poll(NAME, c, 6, async () => {
     const job = await callJson(NAME, url, c, { headers: auth(c) });
     if (['failed', 'cancelled', 'expired'].includes(job.status)) throw new FinalError(`${NAME}: ${typeof job.error === 'string' ? job.error : job.error?.message ?? 'the model could not make this one'}`);
@@ -54,7 +65,7 @@ async function collect(handle: JobHandle, c: ProviderContext): Promise<MediaResu
   // The signed link needs no key. The other one does, and must stay on their own address.
   if (done.urls?.length) return Promise.all(done.urls.map(async (u: string) => ({ kind: 'video' as const, blob: await download(NAME, u, c) })));
   return Promise.all((done.unsigned_urls ?? []).map(async (u: string) => {
-    if (!new URL(u).hostname.endsWith('openrouter.ai')) throw new PlainError(`${NAME} sent a link this app will not open.`);
+    if (!isOpenRouterUrl(u)) throw new PlainError(`${NAME} sent a link this app will not open.`);
     return { kind: 'video' as const, blob: await download(NAME, u, c, auth(c)) };
   }));
 }

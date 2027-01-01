@@ -42,7 +42,7 @@ export function replicatePath(parts: string[], method: string): string | undefin
   if (kind === 'models' && parts.length === 4 && c === 'predictions' && method === 'POST' && ok(a) && ok(b)) return `/models/${a}/${b}/predictions`; if (kind === 'predictions' && parts.length === 2 && get && ok(a)) return `/predictions/${a}`; return undefined;
 }
 /** Results come from Replicate's own file servers only, so the helper cannot be used to look around a network. */
-export function resultAddress(text: string | null): URL | undefined { try { const u = new URL(text ?? ''); return u.protocol === 'https:' && !u.port && !u.username && (u.hostname === 'replicate.delivery' || u.hostname.endsWith('.replicate.delivery')) ? u : undefined; } catch { return undefined; } }
+export function resultAddress(text: string | null): URL | undefined { try { const u = new URL(text ?? ''); return u.protocol === 'https:' && !u.port && !u.username && !u.password && (u.hostname === 'replicate.delivery' || u.hostname.endsWith('.replicate.delivery')) ? u : undefined; } catch { return undefined; } }
 
 export function createHelper({ folder, dev, speech, origins = [], comfy = 'http://127.0.0.1:8188', fetch: get = fetch }: Options): Server {
   const mcp = bridge();
