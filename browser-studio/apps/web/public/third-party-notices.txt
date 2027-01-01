@@ -11655,7 +11655,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-framer-motion 12.43.0
+framer-motion 15.0.3
 MIT
 https://www.npmjs.com/package/framer-motion
 ==============================================================================
@@ -13622,7 +13622,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-motion 12.40.0
+motion 15.0.3
 MIT
 https://www.npmjs.com/package/motion
 ==============================================================================
@@ -13650,7 +13650,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-motion-dom 12.43.0
+motion-dom 15.0.3
 MIT
 https://www.npmjs.com/package/motion-dom
 ==============================================================================
@@ -13678,7 +13678,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-motion-utils 12.39.0
+motion-utils 15.0.0
 MIT
 https://www.npmjs.com/package/motion-utils
 ==============================================================================

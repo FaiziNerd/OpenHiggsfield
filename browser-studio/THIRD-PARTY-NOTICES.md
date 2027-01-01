@@ -281,7 +281,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | flatbuffers 25.9.23 | Apache-2.0 |
 | fountain-js 1.2.4 | MIT |
 | fractional-indexing 3.2.0 | CC0-1.0 |
-| framer-motion 12.43.0 | MIT |
+| framer-motion 15.0.3 | MIT |
 | fuzzy 0.1.3 | MIT |
 | get-nonce 1.0.1 | MIT |
 | gifuct-js 2.1.2 | MIT |
@@ -329,9 +329,9 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | marked 16.4.2 | MIT |
 | mediabunny 1.66.8 | MPL-2.0 |
 | mermaid 11.17.2 | MIT |
-| motion 12.40.0 | MIT |
-| motion-dom 12.43.0 | MIT |
-| motion-utils 12.39.0 | MIT |
+| motion 15.0.3 | MIT |
+| motion-dom 15.0.3 | MIT |
+| motion-utils 15.0.0 | MIT |
 | mp4-muxer 5.2.2 | MIT |
 | mp4box 2.6.0 | BSD-3-Clause |
 | multimath 2.0.0 | MIT |
