@@ -111,7 +111,8 @@ export function thumbTimes(duration: number, n: number): number[] {
 
 /** "1:05.3" */
 export function clock(sec: number): string {
-  const s = Math.max(0, sec);
+  // Rounded to tenths before the split, so 59.96 s reads 1:00.0, not 0:60.0.
+  const s = Math.round(Math.max(0, sec) * 10) / 10;
   const m = Math.floor(s / 60);
   const rest = s - m * 60;
   return `${m}:${rest.toFixed(1).padStart(4, "0")}`;

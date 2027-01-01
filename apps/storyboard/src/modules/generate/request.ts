@@ -15,6 +15,15 @@ export function defaultPrompt(project: Project, shot: Shot): string {
     .slice(0, 2000);
 }
 
+/** `rejected` means the request was answered with a refusal, so nothing was started or charged. */
+export class ApiError extends Error {
+  readonly rejected: boolean;
+  constructor(message: string, rejected: boolean) {
+    super(message);
+    this.rejected = rejected;
+  }
+}
+
 export async function api(path: string, key: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
@@ -24,7 +33,7 @@ export async function api(path: string, key: string, init: RequestInit = {}): Pr
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error ?? "The local server is not running. Start the app with npm start.");
+    throw new ApiError(body.error ?? "The local server is not running. Start the app with npm start.", response.status < 500);
   }
   return response;
 }

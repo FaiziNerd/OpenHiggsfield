@@ -24,6 +24,12 @@ function numberWords(raw: string) {
   return ' ' + (raw.startsWith('-') ? 'minus ' : '') + words + ' ';
 }
 
+/** "1990s" is said as "nineteen nineties". */
+function decade(century: number, ten: number) {
+  if (!ten) return century === 20 ? 'two thousands' : cardinal(century) + ' hundreds';
+  return cardinal(century) + ' ' + (ten === 1 ? 'tens' : tens[ten]!.replace(/y$/, 'ies'));
+}
+
 const abbreviations = new Map<string, string>(Object.entries({ mr: 'mister', mrs: 'missus', ms: 'miz', dr: 'doctor', prof: 'professor', st: 'saint', jr: 'junior', sr: 'senior', vs: 'versus', etc: 'et cetera', 'e.g': 'for example', 'i.e': 'that is' }));
 const letters = 'ˈA bˈi sˈi dˈi ˈi ˈɛf ʤˈi ˈAʧ ˈI ʤˈA kˈA ˈɛl ˈɛm ˈɛn ˈO pˈi kjˈu ˈɑɹ ˈɛs tˈi jˈu vˈi dˈʌbəljˌu ˈɛks wˈI zˈi'.split(' ');
 const spell = (word: string) => [...word.toLowerCase()].map((c) => letters[c.charCodeAt(0) - 97]).join(' ');
@@ -38,7 +44,16 @@ export function normalize(text: string) {
       const stop = /^\s+[A-Z][a-z]|^\s*$/.test(source.slice(at + raw.length));
       return ' ' + key.replaceAll('.', '').toUpperCase() + (stop ? '.' : ' ');
     })
-    .replace(/\b(\d{1,2}):([0-5]\d)\b/g, (_, h: string, m: string) => h + (m === '00' ? " o'clock" : (m.startsWith('0') ? ' oh ' : ' ') + Number(m)))
+    .replace(/\b(\d{1,2}):([0-5]\d)(?:\s*([ap])m)?\b/gi, (_, h: string, m: string, half?: string) => {
+      const minutes = m === '00' ? (half ? '' : " o'clock") : (m.startsWith('0') ? ' oh ' : ' ') + Number(m);
+      return h + minutes + (half ? ' ' + half.toUpperCase() + 'M' : '');
+    })
+    .replace(/\b(\d{1,2})([ap])m\b/gi, (_, h: string, half: string) => h + ' ' + half.toUpperCase() + 'M')
+    .replace(/\b(1[1-9]|20)(\d)0'?s\b/g, (_, century: string, ten: string) => decade(Number(century), Number(ten)))
+    // "$3 million" is three million dollars, not three dollars million.
+    .replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)\s+(hundred|thousand|million|billion|trillion)\b/gi, '$1 $2 dollars')
+    // The hyphen in "COVID-19" or "F-16" joins a name. It is not a minus sign.
+    .replace(/(?<=[a-z])-(?=\$?\d)/gi, ' ')
     .replace(/(?<!\d)-?\$?\d+(?:,\d{3})*(?:\.\d+)?(?:st\b|nd\b|rd\b|th\b|%)?/gi, numberWords)
     .replace(/\.{3,}/g, '…').replaceAll('&', ' and ').replaceAll('+', ' plus ').replace(/[–—]/g, ',').replace(/\n+/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/ ([.!?,;:])/g, '$1').trim();
 }
