@@ -26,6 +26,27 @@ Choose **Edit a tracked or masked section** or open an existing **Linked timelin
 
 To keep the effects editable on another computer, choose **Edits → Share or import timeline → Save editable timeline**. See [Share or import projects](projects.md) to reopen the `.ohfedit` file.
 
+## Cut out the pauses
+
+On a linked timeline, **Pauses** in the **Media** tab finds the silent parts of a voiceover or a talking clip and removes them together. The sound is measured in the browser. There is no model to download.
+
+![Pauses marked on a linked timeline, with the list of pauses to remove](../../browser-studio/docs/pauses/pauses-1440.jpg)
+
+1. If the edit has more than one sound, clear the box next to the music under **Listen to**. Music that plays through a pause would hide it.
+2. Choose **Find pauses**. Each pause appears in the list and as a mark above the tracks. Select a time to move the playhead there.
+3. Adjust **Shortest pause**, or raise **Quieter than** if the room is noisy. **Keep on each side** leaves a breath around the words.
+4. Clear any pause you want to keep, then choose **Remove**. One **Undo** brings them all back.
+
+| On the timeline | What happens |
+| --- | --- |
+| Clips, and the sounds you listened to | Cut at the same places, so lips and voice stay in sync |
+| Music and other sounds | Play on without a cut and end at the same point of the film |
+| A still picture | Gets shorter |
+| Transitions and rendered sections | Are never cut. A pause stops at their edge |
+| Titles, captions and Moments | Move with the picture and get shorter if a pause was under them |
+
+A pause that would remove a whole shot, a caption or an effect, or that has a title on screen, starts cleared. Sound linked to a shot that is cut becomes independent. In a **Multitrack** project, use that editor's own silence removal instead.
+
 ## Copy a linked timeline into a multitrack project
 
 Choose **Edits → All projects**. Next to your linked timeline, **Copy tracks** keeps simple cuts and sound tracks separate. If the timeline uses titles, captions, framing, transitions, linked sound or Moments, **Copy as one clip** renders the changes into a single clip. Use **Original timeline** in the copy to return to the editable source.

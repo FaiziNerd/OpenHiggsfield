@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Cut the pauses out of a recording
+
+**Find pauses** in a linked timeline marks the silent parts of a voiceover or a talking clip. Choose which to remove and the picture, voice, captions, titles and effects close up together, while music plays on. It runs in the browser, and one Undo brings everything back.
+
 ### Export at the right loudness
 
 Check the loudness and peaks of a linked timeline in Editing Room before you export it. **Export loudness** can prevent distortion or match a level for online video, speech or broadcast. **Mix with video** has the same choice. Existing edits export as before.
