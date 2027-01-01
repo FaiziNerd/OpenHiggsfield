@@ -1,9 +1,10 @@
-import { edits, exportBundle, exportEditBundle, readBundle, projects, readEditBundle } from '@openhiggsfield/studio-core';
+import { edits, editSources, exportBundle, exportEditBundle, readBundle, projects, projectSources, readEditBundle } from '@openhiggsfield/studio-core';
 import { Button, LinkButton, toast } from '@openhiggsfield/ui';
 import { Copy, Download, Link2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useLive } from '../../kit/live.ts';
 import { inspectSharedMedia } from '../../kit/duration.ts';
+import { IncludedFiles, type FileReview } from '../../kit/included-files.tsx';
 import { save } from '../../kit/media.ts';
 import { go } from '../../kit/router.ts';
 import { PrivateLinks } from './private-links.tsx';
@@ -27,6 +28,7 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [included, check] = useState<FileReview>();
   const file = useRef<HTMLInputElement>(null);
   const preview = useMemo(() => {
     if (incoming === null) return;
@@ -118,8 +120,10 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
           {timelines.map(t => <option key={t.id} value={t.id}>{t.name || 'Untitled edit'} · {count(t.clips.length, 'clip')} · {t.aspect}</option>)}
         </select>
         <Button tone="lime" disabled={busy} onClick={() => void run(async () => {
-          const file = await exportEditBundle(edit);
-          save(file, (edit.name.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'timeline') + '.ohfedit');
+          check({ files: await editSources(edit), async save() {
+            const file = await exportEditBundle(edit);
+            save(file, (edit.name.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'timeline') + '.ohfedit');
+          } });
         })}><Download size={15}/>Save editable timeline</Button>
       </div>
     </div>}
@@ -140,9 +144,11 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
           <Link2 size={15} />Create remix link
         </Button>
         <Button disabled={busy} onClick={() => void run(async () => {
-          const { file, missing } = await exportBundle(project);
-          if (missing) throw Error('A source file is missing. Restore or replace it before sharing.');
-          save(file, (project.title.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'film') + '.openhiggsfield.json');
+          check({ files: await projectSources(project), async save() {
+            const { file, missing } = await exportBundle(project);
+            if (missing) throw Error('A source file is missing. Restore or replace it before sharing.');
+            save(file, (project.title.replace(/[^\p{L}\p{N} -]/gu, '').slice(0, 64) || 'film') + '.openhiggsfield.json');
+          } });
         })}><Download size={15} />Download with media</Button>
       </div>
       {link && <>
@@ -157,5 +163,6 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
       </>}
     </> : !edit && <div className="row between wrap"><p className="dim">Open an example below or start a film to share it here.</p><LinkButton href="#/cinema">Cinema Studio</LinkButton></div>}
     {error && <p role="alert">{error}</p>}
+    {included && <IncludedFiles review={included} onClose={() => check(undefined)} />}
   </section>;
 }

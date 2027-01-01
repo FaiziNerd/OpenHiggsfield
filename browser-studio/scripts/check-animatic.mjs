@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
 import { checkBrowser, root } from './check-browser.mjs';
-import { delta, downloadButton, frame, verifyMovie } from './editor-output.mjs';
+import { delta, downloadButton, downloadProject, frame, verifyMovie } from './editor-output.mjs';
 
 const paths = ['apps/web/public/reel/amber-dunes.avif', 'apps/web/public/reel/after-hours.avif',
   'docs/local-runs/speech.wav', 'docs/local-runs/canvas.wav'].map(path => join(root, path));
@@ -127,7 +127,7 @@ await checkBrowser(async context => {
   await page.locator('.moment-pending').waitFor({ state: 'hidden' });
   await capture('linked');
   await link('Share editable timeline').click();
-  const editable = await downloadButton(page, button('Save editable timeline'));
+  const editable = await downloadProject(page, button('Save editable timeline'));
   let offset = editable.readUInt32BE(8) + 12;
   const data = JSON.parse(editable.toString('utf8', 12, offset));
   assert.deepEqual(data.sounds.map(s => [s.start, s.follow.shot, s.volume, s.follow.delay]), [[.2, null, .25, .2], [4, 1, .7, .5]]);

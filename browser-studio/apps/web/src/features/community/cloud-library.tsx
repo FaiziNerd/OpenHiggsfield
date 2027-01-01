@@ -3,13 +3,13 @@ import { Button, LinkButton, SearchBox, Segments, Spinner } from '@openhiggsfiel
 import { Cloud, CloudDownload, CloudUpload, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCommunityHost } from '../../kit/community-host.ts';
+import { sizeOf as size } from '../../kit/included-files.tsx';
 import { useKept, useLive } from '../../kit/live.ts';
 import { archiveCopy, deviceCopies, kinds, type Copy, type DeviceCopy, type DeviceLink } from './cloud-copies.ts';
 import { cloudError, cloudTransport, type CloudItem, type CloudTransport } from './cloud-transport.ts';
 import './cloud-library.css';
 
 const tabs = [['cloud', 'In the cloud'], ['device', 'On this device']] as const;
-const size = (bytes: number) => bytes < 1024 * 1024 ? Math.ceil(bytes / 1024) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
 
 export function CloudLibrary() {
   const { pb, account } = useCommunityHost();
