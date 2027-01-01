@@ -1,7 +1,8 @@
 import { momentKinds, type Moment } from './moments.ts';
+import { canShare } from './bundle.ts';
 import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
-import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
+import { asset, edits, exportLoudness, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 
 // Eight magic bytes, big-endian JSON byte count, UTF-8 timeline, then the unique source files in order.
@@ -20,7 +21,7 @@ const object = (v: unknown) => {
 };
 const rows = (v: unknown) => { if (!Array.isArray(v)) throw invalid(); return v.map(object); };
 const mime = (v: unknown) => {
-  if (typeof v !== 'string' || !/^(image\/(png|jpeg|webp|avif|gif)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+)(;[^\r\n]*)?$/i.test(v)) throw new Error('This edit contains an unsupported media type.');
+  if (!canShare(v)) throw new Error('This edit contains an unsupported media type.');
   return v;
 };
 
@@ -44,7 +45,7 @@ export async function exportEditBundle(edit: Edit) {
   });
   const cue = ({ text, start, length }: Edit['titles'][number]) => ({ text, start, length });
   const manifest = {
-    name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: sounds.map(clip),
+    name: edit.name, aspect: edit.aspect, loudness: edit.loudness, clips: edit.clips.map(clip), sounds: sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
     moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade, render }) => ({
       kind, start, length, strength, x, y, fade,
@@ -104,6 +105,8 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   if (!w || !h || w / h > 4 || w / h < 0.25) throw invalid();
   const style = data.captionStyle;
   if (style !== 'yellow' && style !== 'outline' && style !== 'box') throw invalid();
+  const loudness = exportLoudness.find(value => value === data.loudness);
+  if (data.loudness !== undefined && loudness === undefined) throw invalid();
   const used = new Set<number>();
   const shotId = (index: unknown) => {
     const shot = pictures[positive(index, 0, pictures.length - 1)];
@@ -171,7 +174,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   });
   if (moments && moments.length > 64) throw invalid();
   const timeline: Edit = syncAnimatic({
-    ...newEdit(text(data.name)), aspect, clips: pictures, sounds: track(data.sounds, true),
+    ...newEdit(text(data.name)), aspect, ...(loudness !== undefined && { loudness }), clips: pictures, sounds: track(data.sounds, true),
     moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
   });
   if (used.size !== media.length) throw invalid();
@@ -186,6 +189,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
         updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind),
         moments: timeline.moments?.map(m => m.render ? { ...m, render: { ...m.render, assetId: assets[Number(m.render.assetId)]!.id } } : m) };
       await writeBundle('edits', edit, assets);
+      registerNewEdit(edit.id);
       edits.items.set(list => [edit, ...list]);
       return edit;
     }

@@ -21,7 +21,8 @@ Choose **Edit a tracked or masked section** or open an existing **Linked timelin
 1. In **Media**, use **Add clips** or **Picture**. Drag clips to reorder them. To split a shot, select it, place the playhead inside it and press **S**. Use the **+** between clips to add a transition and adjust **Overlap**.
 2. Add a **Title** or **Sound** and drag it to the right time. Open **Moments** to change a selected range.
 3. Under **Captions**, enter lines or import SRT or VTT. **Transcribe English** runs Whisper Tiny in the browser after a first download of up to 69 MB. Check the words and timing.
-4. Choose **Export** to download the movie and save a copy to Library. The timeline saves separately. Wait for **Saving…** to clear before leaving.
+4. Under **Loudness**, choose **Check loudness** to measure the finished mix. Sounds that play together add up, and peaks above 0 dB distort. Set **Export loudness** to **Prevent distortion only**, or pick a level for online video, speech or broadcast. A quiet mix is raised by up to 20 dB, with its highest peaks held at −1 dB. If that would flatten the peaks too much, the export stays quieter than the target. The preview keeps the timeline levels.
+5. Choose **Export** to download the movie and save a copy to Library. The timeline saves separately. Wait for **Saving…** to clear before leaving.
 
 To keep the effects editable on another computer, choose **Edits → Share or import timeline → Save editable timeline**. See [Share or import projects](projects.md) to reopen the `.ohfedit` file.
 
@@ -37,6 +38,27 @@ Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolv
 | Volume and mute (volume in the XML only) | The look of titles, which become markers and `titles.srt` |
 
 WebP and AVIF pictures are saved as PNG. Premiere Pro cannot read WebM, so convert those files first. Multitrack projects use **Download project** instead. The originals together must be under 4 GB.
+
+## Cut out the pauses
+
+On a linked timeline, **Pauses** in the **Media** tab finds the silent parts of a voiceover or a talking clip and removes them together. The sound is measured in the browser. There is no model to download.
+
+![Pauses marked on a linked timeline, with the list of pauses to remove](../../browser-studio/docs/pauses/pauses-1440.jpg)
+
+1. If the edit has more than one sound, clear the box next to the music under **Listen to**. Music that plays through a pause would hide it.
+2. Choose **Find pauses**. Each pause appears in the list and as a mark above the tracks. Select a time to move the playhead there.
+3. Adjust **Shortest pause**, or raise **Quieter than** if the room is noisy. **Keep on each side** leaves a breath around the words.
+4. Clear any pause you want to keep, then choose **Remove**. One **Undo** brings them all back.
+
+| On the timeline | What happens |
+| --- | --- |
+| Clips, and the sounds you listened to | Cut at the same places, so lips and voice stay in sync |
+| Music and other sounds | Play on without a cut and end at the same point of the film |
+| A still picture | Gets shorter |
+| Transitions and rendered sections | Are never cut. A pause stops at their edge |
+| Titles, captions and Moments | Move with the picture and get shorter if a pause was under them |
+
+A pause that would remove a whole shot, a caption or an effect, or that has a title on screen, starts cleared. Sound linked to a shot that is cut becomes independent. In a **Multitrack** project, use that editor's own silence removal instead.
 
 ## Copy a linked timeline into a multitrack project
 

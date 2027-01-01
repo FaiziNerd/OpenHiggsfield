@@ -116,6 +116,7 @@
 .canvas-tools .search:is(:focus-within,:has(input:not(:placeholder-shown))) { width:min(100%,260px); }
 @media (max-width:620px) {
   .canvas-hero { padding-top:75px; min-height:334px; }
+  .canvas-hero > .sketch { display:none; }
   .canvas-hero .center { width:min(100%,341px); }
   .canvas-hero h1.page-title { font-size:32px; line-height:34px; }
   .canvas-hero .center .page-title + p { font-size:13px; }

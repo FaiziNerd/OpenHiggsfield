@@ -90,15 +90,17 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
   const own = new Pictures();
   own.exporting = true;
   try {
-    const { writeMovie, movieSource } = await import('@openhiggsfield/on-device');
+    const { writeMovie, movieSource, matchLoudness, channelsOf } = await import('@openhiggsfield/on-device');
     const id = uninterruptedSource(edit);
     const original = id && (edit.moments?.length || total >= 30) ? await asset(id) : undefined;
     const clock = original ? await movieSource(original, signal) : undefined;
     const source = clock && Math.abs(clock.duration - total) < .05 &&
       clock.times.every((t, i) => t < clock.duration && (!i || t > clock.times[i - 1]!)) ? clock : undefined;
-    const originalAudio = !edit.sounds.length && edit.clips.every(c => c.volume === 1) ? source?.audio : undefined;
+    // A chosen loudness changes the samples, so the original audio packets cannot be copied.
+    const originalAudio = edit.loudness === undefined && !edit.sounds.length && edit.clips.every(c => c.volume === 1) ? source?.audio : undefined;
     const sound = originalAudio || (!edit.sounds.length && source?.hasAudio === false) ? null : await mixSound(edit, total, false, signal);
     if (signal.aborted) return;
+    if (sound && edit.loudness !== undefined) await matchLoudness(channelsOf(sound), sound.sampleRate, edit.loudness, signal);
     const blob = await writeMovie({ canvas, seconds: source?.duration ?? total,
       ...(source && { fps: source.times.length / source.duration, frameTimes: source.times }), originalAudio,
       requireFrameEncoding: !!edit.moments?.length || total >= 30,

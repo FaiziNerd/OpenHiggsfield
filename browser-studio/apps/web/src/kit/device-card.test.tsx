@@ -92,11 +92,32 @@ it('clears a stale model when the runner rejects a previously valid token', asyn
 });
 
 it('stops polling on failed verification and allows an explicit retry', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   reply({ ...initial, installing: true, progress: 99 });
   await check();
-  reply({ ...initial, error: 'Download failed verification.' });
+  reply({
+    ...initial,
+    error: 'Download failed verification.',
+    failure: {
+      step: 'verify',
+      model: 'sd15',
+      variant: 'manual',
+      file: name,
+      reason: 'Download failed verification.',
+    },
+  });
   await act(async () => { await vi.advanceTimersByTimeAsync(4500); });
   expect(screen.getByRole('alert').textContent).toContain('failed verification');
   expect(get(install).hasAttribute('disabled')).toBe(false);
   expect(request).toHaveBeenCalledTimes(2);
+
+  await act(async () => { fireEvent.click(get('Copy setup details')); });
+  expect(writeText).toHaveBeenCalledTimes(1);
+  const copied = writeText.mock.calls[0]?.[0] as string;
+  expect(copied).toContain('GPU: Test GPU (4 GB VRAM)');
+  expect(copied).toContain('Memory: 16 GB RAM');
+  expect(copied).toContain('Failed step: verify (Verifying model checksum)');
+  expect(copied).toContain(`File: ${name}`);
+  expect(copied).not.toContain(token);
 });

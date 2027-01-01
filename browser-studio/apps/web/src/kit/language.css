@@ -13,6 +13,10 @@ html[lang="ar"] .profile-form input { text-align: start }
 html[lang="ar"] .starter-decision button { text-align: start }
 html[lang="ar"] .starter-decision svg:last-child { right:auto; left:24px; transform:scaleX(-1) }
 html[lang="ar"] .profile-link > svg:last-child { transform:scaleX(-1) }
+/* Sliders set positions in a picture, so left stays left and the filled track matches the thumb. */
+html[dir="rtl"] .range input { direction:ltr }
+html[dir="rtl"] .range .small { direction:ltr; unicode-bidi:isolate }
+html[dir="rtl"] .reframe-page .lucide-arrow-right { transform:scaleX(-1) }
 @media(max-width:760px){
   html[lang="ar"] .mobile-dock a {font-size:12px;line-height:18px;white-space:nowrap;gap:3px}
   html[lang="ar"] .mobile-dock a svg {flex-shrink:0}

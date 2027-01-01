@@ -5,10 +5,19 @@ import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
 
-async function inspect(path) {
+export function stepError(step, message, file, cause) {
+  const error = new Error(message, cause ? { cause } : undefined)
+  error.step = step
+  if (file) error.file = file
+  if (cause?.code) error.code = cause.code
+  return error
+}
+
+async function inspect(path, file) {
   try {
     const entry = await lstat(path)
-    if (!entry.isFile() || entry.nlink !== 1) throw Error('Choose a regular model file in your model folder.')
+    if (!entry.isFile() || entry.nlink !== 1)
+      throw stepError('existing-file', 'Choose a regular model file in your model folder.', file)
     return entry
   } catch (error) {
     if (error.code === 'ENOENT') return null
@@ -17,7 +26,7 @@ async function inspect(path) {
 }
 
 async function verify(path, expected) {
-  const info = await inspect(path)
+  const info = await inspect(path, expected.name)
   if (!info || info.size !== expected.size) return false
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(path)) hash.update(chunk)
@@ -30,8 +39,8 @@ export async function locked(path, busy, work) {
   try {
     release = await lockfile.lock(dirname(path), { lockfilePath: path, stale: 120000, update: 10000 })
   } catch (error) {
-    if (error.code === 'ELOCKED') throw Error(busy)
-    throw error
+    if (error.code === 'ELOCKED') throw stepError('lock', busy)
+    throw stepError('lock', 'Could not lock the model folder for installation.', undefined, error)
   }
   try {
     return await work()
@@ -44,17 +53,18 @@ export async function locked(path, busy, work) {
 // and publish it only once the size and SHA-256 match. A hard link never replaces an existing file.
 export async function fetchVerified(dir, spec, source, progress) {
   const temp = join(dir, '.' + spec.sha + '.partial')
-  let bytes = (await inspect(temp))?.size ?? 0
+  let bytes = (await inspect(temp, spec.name))?.size ?? 0
   if (bytes > spec.size) {
     await rm(temp)
     bytes = 0
   }
   progress(bytes)
   if (bytes < spec.size) {
-    const stream = await source(spec, bytes)
-    const file = await open(temp, bytes ? 'a' : 'wx', 0o600)
     let oversized = false
     try {
+      const stream = await source(spec, bytes)
+      // A transfer can fail before the first byte and leave an empty partial file.
+      const file = await open(temp, 'a', 0o600)
       await pipeline(
         stream,
         async function* (chunks) {
@@ -62,7 +72,7 @@ export async function fetchVerified(dir, spec, source, progress) {
             bytes += chunk.length
             if (bytes > spec.size) {
               oversized = true
-              throw Error('The download was larger than expected. Please retry.')
+              throw stepError('download', 'The download was larger than expected. Please retry.', spec.name)
             }
             progress(bytes)
             yield chunk
@@ -71,18 +81,28 @@ export async function fetchVerified(dir, spec, source, progress) {
         file.createWriteStream(),
       )
     } catch (error) {
-      // Bytes from a different file are no use to a later attempt.
       if (oversized) await rm(temp, { force: true })
-      throw error
+      if (error?.step) throw error
+      if (error?.code === 'ENOSPC')
+        throw stepError('disk-space', 'Free disk space and try the download again.', spec.name, error)
+      const message = error?.message && !/[/\\]/.test(error.message) ? error.message : 'The download stopped. Select Download again to resume.'
+      throw stepError('download', message, spec.name, error)
     }
   }
-  if (bytes < spec.size) throw Error('The download stopped. Select Download again to resume.')
+  if (bytes < spec.size)
+    throw stepError('download', 'The download stopped. Select Download again to resume.', spec.name)
   if (!(await verify(temp, spec))) {
     await rm(temp, { force: true })
-    throw Error('The download failed verification. Please retry.')
+    throw stepError('verify', 'The download failed verification. Please retry.', spec.name)
   }
-  await link(temp, join(dir, spec.name))
-  await rm(temp)
+  try {
+    await link(temp, join(dir, spec.name))
+    await rm(temp)
+  } catch (error) {
+    if (error?.code === 'ENOSPC')
+      throw stepError('disk-space', 'Free disk space and try the download again.', spec.name, error)
+    throw stepError('publish', 'Could not save the verified model file. Check folder permissions and retry.', spec.name, error)
+  }
 }
 
 // Publish one verified component at a time. A following attempt can keep prior components
@@ -99,9 +119,9 @@ export async function installPack(model, checkpointDirectory, report, source) {
         await mkdir(dir, { recursive: true })
         const final = join(dir, spec.name)
         const progress = (bytes) => report(Math.min(99, Math.floor(((completed + bytes) * 100) / model.size)))
-        if (await inspect(final)) {
+        if (await inspect(final, spec.name)) {
           if (!(await verify(final, spec)))
-            throw Error('A model file has a different version. Move it aside in ComfyUI before trying again.')
+            throw stepError('existing-file', 'A model file has a different version. Move it aside in ComfyUI before trying again.', spec.name)
         } else {
           const pinned = { ...spec, repo: spec.repo ?? model.repo, revision: spec.revision ?? model.revision }
           await fetchVerified(dir, pinned, source, progress)

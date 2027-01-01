@@ -1,7 +1,7 @@
 import type { Creation } from '@openhiggsfield/contracts';
 import { providerById } from '@openhiggsfield/providers';
 import {
-  asset, changeClip, creations, edits, isRunning, lengthOf, live, newId, sources, stop, studioTool,
+  asset, changeClip, creations, edits, isBusy, isRunning, lengthOf, live, newId, sources, stop, studioTool,
   type Edit, type ToolArgs,
 } from '@openhiggsfield/studio-core';
 import { deleteMemory, listMemories, saveMemory } from './agent-memory.ts';
@@ -28,7 +28,7 @@ function timeline(edit: Edit) {
 }
 export function canResume(c: Creation) {
   const provider = providerById(c.provider);
-  return Boolean(provider && c.status !== 'done' && !isRunning(c.id) &&
+  return Boolean(provider && c.status !== 'done' && !isBusy(c.id) &&
     (c.note === 'resume' || c.handle && provider.resume && (c.status !== 'failed' || c.error?.startsWith('Stopped'))));
 }
 
@@ -85,7 +85,7 @@ export async function execute(name: string, args: Inputs, signal: AbortSignal, e
           stop(c.id);
           return answer({ jobId: c.id, stoppedWaiting: true, providerMayContinue: true });
         }
-        if (isRunning(c.id)) return answer({ jobId: c.id, alreadyRunning: true });
+        if (isBusy(c.id)) return answer({ jobId: c.id, alreadyRunning: true });
         if (!canResume(c)) return fail('No interrupted job to collect. Check the library before starting again.');
         if (!isOn(c.provider) || !pickUp(c)) return fail('Reconnect the original provider in Sources.');
         return answer({ jobId: c.id, resumed: true });

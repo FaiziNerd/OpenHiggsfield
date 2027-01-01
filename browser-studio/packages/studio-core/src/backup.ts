@@ -3,7 +3,7 @@
  * Restoring never deletes. Provider keys and server addresses are never read or written.
  */
 import { bufferRefs, damaged, decoder, encoder, fingerprint, pack, unpack, Unportable } from './backup-codec.ts';
-import { open, TABLES, type Table } from './database.ts';
+import { editRevision, open, TABLES, type Table } from './database.ts';
 
 export const DEFAULT_STORE = 'keyval-store/keyval';
 /** Every place outside the main database where a tool keeps work. A test compares this list with the source. */
@@ -208,7 +208,12 @@ async function restoreLibrary(rows: Record<Table, Row[]>, mode: RestoreMode, tal
       // Files are never rewritten in "add" mode, and count towards no total: they belong to a record.
       if ((exists || moved) && mode === 'add') { if (table !== 'assets') tally.kept++; continue; }
       if (moved) tx.objectStore(twin).delete(row.id);
-      tx.objectStore(table).put(table === 'agentJobs' ? parked(row) : row);
+      const store = tx.objectStore(table);
+      if (table === 'edits' && exists) {
+        // A tab opened before this restore must not be able to save over the restored cut.
+        const current = store.get(row.id);
+        current.onsuccess = () => store.put({ ...row, _revision: editRevision(current.result) + 1 });
+      } else store.put(table === 'agentJobs' ? parked(row) : row);
       if (table !== 'assets') tally[exists || moved ? 'replaced' : 'added']++;
     }
   };
@@ -302,15 +307,28 @@ async function restoreEditor(files: { path: string[]; blob: Blob }[], mode: Rest
     if (await existing(root, id.split('/')) === 'folder') taken.add(id);
   for (const { path, blob } of files) {
     const id = unit(path);
-    const project = path[0] === 'projects' && path[2] === 'project.json';
+    const project = path.length === 3 && path[0] === 'projects' && path[2] === 'project.json';
     if (id && taken.has(id)) { if (project) tally.kept++; continue; }
-    const current = await existing(root, path);
-    if (current === 'folder') continue;
-    let data = blob;
-    if (current && path.length === 1 && path[0] === 'index.json') data = await mergedIndex(current, blob, mode);
-    else if (current && mode === 'add') continue;
-    await writeFile(root, path, data);
-    if (project) tally[current ? 'replaced' : 'added']++;
+    const restore = async () => {
+      const current = await existing(root, path);
+      if (current === 'folder') return;
+      let data = blob;
+      if (current && path.length === 1 && path[0] === 'index.json') data = await mergedIndex(current, blob, mode);
+      else if (current && mode === 'add') return;
+      else if (current && project) {
+        // Share the multitrack editor's lock and advance its on-disk revision on replacement.
+        const previous = await current.text().then(text => JSON.parse(text)).catch(() => undefined);
+        const incoming = JSON.parse(await blob.text());
+        if (!rowId(incoming) || incoming.id !== path[1]) throw damaged();
+        const revision = editRevision({ _revision: previous?._timelineRevision });
+        data = new Blob([JSON.stringify({ ...incoming, _timelineRevision: revision + 1 })]);
+      }
+      await writeFile(root, path, data);
+      if (project) tally[current ? 'replaced' : 'added']++;
+    };
+    if (project && globalThis.navigator?.locks)
+      await navigator.locks.request('openhiggsfield:project:' + path[1], restore);
+    else await restore();
   }
 }
 

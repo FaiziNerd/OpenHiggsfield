@@ -10,10 +10,12 @@
 export {
   getAllProjects,
   getProject,
+  getProjectTimelineRevision,
   createProject,
   updateProject,
   deleteProject,
   getDBStats,
+  ProjectConflictError,
 } from '@/infrastructure/storage/workspace-fs/projects'
 
 // Media

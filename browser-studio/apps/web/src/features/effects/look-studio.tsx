@@ -10,6 +10,7 @@ import { exportTimeline } from '../../kit/edit-renderer/transport.ts';
 import { EffectPass } from '../../kit/edit-renderer/effects.ts';
 import { applyLook, looks, type Look } from './looks.ts';
 import './look-studio.css';
+import { letter } from '../../kit/shortcut.ts';
 
 function LookPreview({look}:{look:Look}) {
   const example=useRef<HTMLImageElement>(null);
@@ -87,7 +88,7 @@ export function LookStudio({id,editing,source,direct}:{id?:string;editing?:boole
   useEffect(()=>{
     function shortcut(e:KeyboardEvent) {
       if (!started.current || busy || !(e.metaKey||e.ctrlKey) || document.querySelector('dialog[open]'))return;
-      const key=e.key.toLowerCase();
+      const key=letter(e);
       if(key!=='z'&&key!=='y')return;
       e.preventDefault();
       syncAddress(key==='y'||e.shiftKey?draft.redo():draft.undo());

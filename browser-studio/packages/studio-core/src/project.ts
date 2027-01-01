@@ -6,6 +6,7 @@ import { MOVES, moveId } from '@openhiggsfield/catalog';
 import { FRAMINGS, type Character, type Framing, type Look, type Project, type Shot } from '@openhiggsfield/contracts';
 import { readBlocking } from './blocking.ts';
 import { newId } from './store.ts';
+import { countWords } from './words.ts';
 
 export const NO_LOOK: Look = { camera: '', lens: '', focal: '', aperture: '', palette: '', lighting: '', genre: '', era: '', tempo: '' };
 export const newShot = (patch: Partial<Shot> = {}): Shot => ({ id: newId('shot'), title: 'New shot', durationSec: 3, framing: 'medium', move: 'static', speed: 1, action: '', characterIds: [], extras: {}, ...patch });
@@ -39,16 +40,38 @@ export function normalizeProject(input: unknown): Project {
 const first = <T,>(line: string, rules: [RegExp, T][], fallback: T): T => rules.find(([rule]) => rule.test(line))?.[1] ?? fallback;
 const FRAME_RULES: [RegExp, Framing][] = [[/\b(close on|face|eyes?|lips|tears?|profile|expression|looks up|stares?)\b/i, 'close-up'], [/\b(dial|radio|phone|screen|letter|key|hands?|fingers?|button|clock|note)\b/i, 'insert'], [/\b(walks?|runs?|drives?|horizon|beach|city|desert|forest|mountains?|sky|field|valley|street|ocean|sea)\b/i, 'wide']];
 const MOVE_RULES: [RegExp, string][] = [[/\b(walks?|runs?|follows?|chases?|drives?|rides?)\b/i, 'tracking'], [/\b(looks?|stares?|realis?zes?|notices?|hears?|turns?)\b/i, 'dolly-in'], [/\b(leaves?|alone|empty|vast|behind)\b/i, 'dolly-out'], [/\b(shakes?|crash(es)?|panics?|flickers?|trembles?)\b/i, 'handheld']];
-export const sentences = (scene: string) => scene.split(/\n+/).flatMap((line) => Array.from(new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(line), (s) => s.segment.trim())).filter((s) => /[\p{L}\p{N}]/u.test(s));
+/** A title belongs to the name after it, so its full stop does not end a sentence. */
+const TITLE = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sgt|Lt|Capt|Gen|Col|Rev)\.\s*$/;
+export const sentences = (scene: string) => scene.split(/\n+/).flatMap((line) => {
+  const found: string[] = [];
+  let open = false;
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(line)) {
+    if (open) found.push(found.pop() + segment);
+    else found.push(segment);
+    open = TITLE.test(segment);
+  }
+  return found.map((s) => s.trim());
+}).filter((s) => /[\p{L}\p{N}]/u.test(s));
 const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const mentioned = (sentence: string, cast: Character[]) => cast.filter((c) => [c.name.trim(), c.name.trim().split(/\s+/).pop() ?? ''].filter((w) => w.length > 2).some((w) => new RegExp(`(?<!\\p{L})${literal(w)}(?!\\p{L})`, 'iu').test(sentence))).map((c) => c.id);
+/** Scripts that write words, or the endings of names, without a space between them. */
+const JOINED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+function names(sentence: string, name: string) {
+  if (name.length < 2) return false;
+  if (JOINED.test(name)) return sentence.includes(name);
+  // Two letters such as "Al" or "Jo" are a name only with their capital.
+  return new RegExp(`(?<![\\p{L}\\p{M}])${literal(name)}(?![\\p{L}\\p{M}])`, name.length > 2 ? 'iu' : 'u').test(sentence);
+}
+const mentioned = (sentence: string, cast: Character[]) => cast.filter(({ name }) => {
+  const full = name.trim(); const last = full.split(/\s+/).pop()!;
+  return names(sentence, full) || (last.length > 2 || JOINED.test(last)) && names(sentence, last);
+}).map((c) => c.id);
 /** Script headings such as "INT. KITCHEN - NIGHT" say where the next lines happen. They are not a shot. */
-const HEADING = /^\s*(?:INT|EXT|I\/E|(?:INT|EXT)\.?\/(?:EXT|INT))\b[.\s]+(.+)$/;
+const HEADING = /^\s*(?:(?:INT|EXT)\.?\s*\/\s*(?:EXT|INT)|I\/E|INT|EXT)\b[.\s]+([^.\s].*)?$/;
 export const breakdown = (scene: string, cast: Character[] = []): Shot[] => {
   let place = '';
-  return scene.split(/\n+/).flatMap((line) => { const heading = HEADING.exec(line)?.[1]; if (heading) { place = heading.trim().toLowerCase().replace(/\s+[-–—]+\s+/g, ', ').replace(/\.$/, ''); return []; } return sentences(line).map((s) => shotFrom(s, place, cast)); });
+  return scene.split(/\n+/).flatMap((line) => { const heading = HEADING.exec(line); if (heading) { place = (heading[1] ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/ [-–—]+ /g, ', ').replace(/\.$/, ''); return []; } return sentences(line).map((s) => shotFrom(s, place, cast)); });
 };
-const shotFrom = (sentence: string, place: string, cast: Character[]): Shot => { const framing = first(sentence, FRAME_RULES, 'medium'); return newShot({ title: framing[0]!.toUpperCase() + framing.slice(1), framing, move: first(sentence, MOVE_RULES, 'static'), durationSec: Math.min(8, Math.max(2, Math.round(sentence.split(/\s+/).length / 3) + 1)), action: place ? `${sentence} Place: ${place}.` : sentence, characterIds: mentioned(sentence, cast) }); };
+const shotFrom = (sentence: string, place: string, cast: Character[]): Shot => { const framing = first(sentence, FRAME_RULES, 'medium'); return newShot({ title: framing[0]!.toUpperCase() + framing.slice(1), framing, move: first(sentence, MOVE_RULES, 'static'), durationSec: Math.min(8, Math.max(2, Math.round(countWords(sentence) / 3) + 1)), action: place ? `${sentence} Place: ${place}.` : sentence, characterIds: mentioned(sentence, cast) }); };
 
 // Edits
 export const editShot = (p: Project, id: string, patch: Partial<Shot>): Project => ({ ...p, shots: p.shots.map((s) => (s.id === id ? { ...s, ...patch } : s)) });

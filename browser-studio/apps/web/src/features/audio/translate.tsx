@@ -1,8 +1,9 @@
 import type { MixSettings } from '@openhiggsfield/on-device';
 import { dub } from '@openhiggsfield/providers';
-import { addCreation, sourceIds, sources } from '@openhiggsfield/studio-core';
+import { addCreation, exportLoudness, sourceIds, sources } from '@openhiggsfield/studio-core';
 import { Button, Field, Range, Segments } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
+import { LoudnessPick } from '../../kit/loudness.tsx';
 import { MediaSlot } from '../../kit/media-pick.tsx';
 import { ModuleRun } from '../../kit/modules/index.tsx';
 import { type Media, save, toMedia } from '../../kit/media.ts';
@@ -34,6 +35,8 @@ function MixControls({ value, change }: { value: MixSettings; change: (next: Mix
       <option value="none">Neither track</option>
     </select></Field>
     {value.lower !== 'none' && level('depth', 'Reduce by')}
+    <LoudnessPick value={exportLoudness.find(goal => goal === value.loudness)} off="Keep the mixed level"
+      onChange={loudness => change({ ...value, loudness })} />
   </>;
 }
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, expect, it } from 'vitest';
 import { decoder, encoder, pack } from '../src/backup-codec.ts';
 import { createBackup, DRAFT_STORES, portableSetting, readBackup, rebuildable, type BackupPlace } from '../src/backup.ts';
-import { readAll, readOne, write } from '../src/database.ts';
+import { readAll, readOne, write, writeEdit } from '../src/database.ts';
 
 /** Enough of the private file system to copy a folder tree. */
 class File_ { kind = 'file' as const; data = new Blob([]);
@@ -109,7 +109,7 @@ it('keeps newer work unless the backup is preferred, and never brings a trashed 
   await set('openhiggsfield.sound.x', 'old draft');
   tab.settings.setItem('openhiggsfield.profile.name', '"Old"');
   await put(tab.root, 'index.json', JSON.stringify({ projects: [{ id: 'p1', updatedAt: 1 }] }));
-  await put(tab.root, 'projects/p1/project.json', 'old project');
+  await put(tab.root, 'projects/p1/project.json', '{"id":"p1","name":"old project"}');
   const { file } = await createBackup(undefined, tab.place);
 
   await wipe();
@@ -119,14 +119,14 @@ it('keeps newer work unless the backup is preferred, and never brings a trashed 
   await set('openhiggsfield.sound.x', 'new draft');
   now.settings.setItem('openhiggsfield.profile.name', '"New"');
   await put(now.root, 'index.json', JSON.stringify({ projects: [{ id: 'p2', updatedAt: 2 }] }));
-  await put(now.root, 'projects/p1/project.json', 'new project');
+  await put(now.root, 'projects/p1/project.json', '{"id":"p1","name":"new project","_timelineRevision":4}');
   await put(now.root, 'projects/p2/project.json', 'local only');
 
   expect(await (await readBackup(file)).restore('add', now.place)).toEqual({ added: 0, replaced: 0, kept: 4 });
   expect((await readOne<never>('edits', 'edit_1'))).toMatchObject({ name: 'New cut' });
   expect(await readAll('creations')).toEqual([]);
   expect(await get('openhiggsfield.sound.x')).toBe('new draft');
-  expect(await text(now.root, 'projects/p1/project.json')).toBe('new project');
+  expect(await text(now.root, 'projects/p1/project.json')).toBe('{"id":"p1","name":"new project","_timelineRevision":4}');
   expect(JSON.parse(await text(now.root, 'index.json')).projects.map((p: { id: string }) => p.id)).toEqual(['p2', 'p1']);
 
   await (await readBackup(file)).restore('replace', now.place);
@@ -134,7 +134,8 @@ it('keeps newer work unless the backup is preferred, and never brings a trashed 
   expect(await readAll('creations')).toMatchObject([{ title: 'Before' }]);
   expect(await readAll('trash')).toEqual([]);
   expect(await get('openhiggsfield.sound.x')).toBe('old draft');
-  expect(await text(now.root, 'projects/p1/project.json')).toBe('old project');
+  expect(JSON.parse(await text(now.root, 'projects/p1/project.json'))).toMatchObject({ name: 'old project', _timelineRevision: 5 });
+  await expect(writeEdit({ id: 'edit_1' }, 0)).rejects.toMatchObject({ code: 'EDIT_CONFLICT' });
   expect(await text(now.root, 'projects/p2/project.json')).toBe('local only');
 });
 

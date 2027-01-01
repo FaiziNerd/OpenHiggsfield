@@ -1,8 +1,8 @@
 import { zImage } from './workflows/z-image.mjs';
-import { fetchVerified, installPack, locked } from './pack-install.mjs';
+import { fetchVerified, installPack, locked, stepError } from './pack-install.mjs';
 import { download } from './adapters/huggingface.mjs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stat } from 'node:fs/promises';
 export { hardware } from './adapters/hardware.mjs';
@@ -62,7 +62,10 @@ export function recommend(hw, models) {
     id:zImage.id, name:zImage.name, installed, license:zImage.license,
     url:'https://huggingface.co/'+zImage.repo, gb:Math.ceil(zImage.size/1e8)/10
   } : null;
-  const reason=!fits ? 'This computer may need more memory. Try a browser tool or choose a model.' :
+  const memoryNeed = hw.unified
+    ? `Needs at least ${zImage.minUnified} GB unified memory (detected ${hw.memoryGB} GB).`
+    : `Needs at least ${zImage.minRAM} GB RAM and ${zImage.minVRAM} GB VRAM (detected ${hw.memoryGB} GB RAM, ${hw.vramGB} GB VRAM).`;
+  const reason=!fits ? `This computer may need more memory. ${memoryNeed} Try a browser tool or choose a model.` :
     !room ? 'Free at least 14 GB, then check again.' :
     installed ? 'Ready on this computer.' :
     hw.diskGB===null ? 'Open ComfyUI Desktop and restart the app to find your models.' :
@@ -80,6 +83,25 @@ export function installationChoice(result, input) {
   return selected?.id===input.id && !selected.installed ? catalog.find(m=>m.id===input.id) : null;
 }
 
+export function describeFailure(err, { model, variant, fallback = 'Connection interrupted. Select Download again to resume.' } = {}) {
+  const isNoSpace = err?.code === 'ENOSPC' || err?.step === 'disk-space';
+  const step = isNoSpace ? 'disk-space' : (typeof err?.step === 'string' ? err.step : 'download');
+  const reason = isNoSpace
+    ? 'Free disk space and try the download again.'
+    : (typeof err?.step === 'string' && err?.message ? err.message : (err?.message && !/[/\\]/.test(err.message) ? err.message : fallback));
+  const file = typeof err?.file === 'string' && err.file ? basename(err.file) : undefined;
+  return {
+    error: reason,
+    failure: {
+      step,
+      ...(model && { model }),
+      ...(variant && { variant }),
+      ...(file && { file }),
+      reason,
+    },
+  };
+}
+
 export { download };
 
 // Publish only verified files. An interrupted checkpoint download continues where it stopped.
@@ -87,7 +109,7 @@ export async function install(model, directory, report, source = download) {
   if(model.files) return installPack(model,directory,report,source);
   await locked(join(directory, '.studio-' + (model.id ?? model.name) + '.lock'),
     'Another studio is installing this model. Check again after it finishes.', async () => {
-      if (await stat(join(directory, model.name)).then(() => true, () => false)) throw Error('File already exists. Check your ComfyUI folder and refresh ComfyUI.');
+      if (await stat(join(directory, model.name)).then(() => true, () => false)) throw stepError('existing-file', 'File already exists. Check your ComfyUI folder and refresh ComfyUI.', model.name);
       await fetchVerified(directory, model, source, bytes => report(Math.min(99, Math.floor(bytes * 100 / model.size))));
       report(100);
     });

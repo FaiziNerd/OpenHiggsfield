@@ -46,6 +46,21 @@ describe('captions', () => {
     expect(out).toContain(format === 'srt' ? '1\n00:00:01,007' : 'WEBVTT\n\n00:00:01.007');
     expect(parseCaptions(out).map(({ start, length, text }) => [start, length, text])).toEqual([[1.007, 2.493, 'Hi & bye\nLine two'], [3723.1, 1.899, 'Café']]);
   });
+  it('writes SRT text as it is and escapes it only for WebVTT', () => {
+    const [cue] = parseCaptions(source); const cues = [{ ...cue!, text: 'Q&A <3' }];
+    expect(writeCaptions(cues, 'srt')).toContain('\nQ&A <3\n');
+    expect(writeCaptions(cues, 'vtt')).toContain('\nQ&amp;A &lt;3\n');
+    for (const format of ['srt', 'vtt'] as const) expect(parseCaptions(writeCaptions(cues, format))[0]!.text).toBe('Q&A <3');
+  });
+  it('reads short hours and leaves out placement codes and cues with no words', () => {
+    const file = '1\n0:00:01,000 --> 0:00:02,500\n{\\an8}Upstairs\n\n2\n0:00:03,000 --> 0:00:04,000\n\n3\n0:00:04,000 --> 0:00:05,000\n{\\an8}\n\n4\n1:00:05,000 --> 1:00:06,000\nA {b} c';
+    expect(parseCaptions(file).map(({ start, length, text }) => [start, length, text])).toEqual([[1, 1.5, 'Upstairs'], [3605, 1, 'A {b} c']]);
+    expect(parseCaptions('WEBVTT\n\n00:01.000 --> 00:02.000\n&nbsp;\n\n00:02.000 --> 00:03.000\nTen&nbsp;km').map((c) => c.text)).toEqual(['Ten km']);
+  });
+  it('still refuses a file when words would be lost or nothing is left', () => {
+    expect(() => parseCaptions('1\n00:00:01,000 --> 00:00:02,000\n\nWords after a gap')).toThrow();
+    expect(() => parseCaptions('1\n00:00:01,000 --> 00:00:02,000\n')).toThrow();
+  });
   it('counts captions independently from titles and removes just the chosen line', () => {
     const captions = parseCaptions(source); const titles = [{ ...captions[0]!, id: 'title' }];
     const e = { ...newEdit(), captions, titles }; expect(lengthOf(e)).toBeCloseTo(3724.999);

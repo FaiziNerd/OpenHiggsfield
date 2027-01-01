@@ -207,7 +207,12 @@ export const useProjectStore = create<ProjectState & ProjectActions>()(
         }
 
         try {
-          const updated = await updateProjectDB(id, updatedProject)
+          const updated = await updateProjectDB(id, {
+            name: updatedProject.name,
+            description: updatedProject.description,
+            metadata: updatedProject.metadata,
+            updatedAt: updatedProject.updatedAt,
+          })
 
           // Update current project with DB result
           if (get().currentProject?.id === id) {

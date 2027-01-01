@@ -1,4 +1,4 @@
-import type { Edit } from '@openhiggsfield/studio-core';
+import type { Edit, SourceFile, SourceUse } from '@openhiggsfield/studio-core';
 
 /** A same-origin editor document owns all renderer and timeline state. */
 export interface RoomSummary {
@@ -10,6 +10,7 @@ export interface RoomSummary {
   duration: number;
   updatedAt: number;
 }
+export interface RoomSource extends Omit<SourceFile, 'notes'> { full: number; uses: SourceUse[] }
 export interface RoomHost {
   file(assetId: string, name: string): Promise<File | undefined>;
   saved(project: RoomSummary): Promise<void>;
@@ -24,6 +25,8 @@ export interface Room {
   save(): Promise<void>;
   add(file: File): Promise<void>;
   rename(name: string): Promise<void>;
+  /** Every file that archive() packs, with the parts each timeline plays. */
+  sources(): Promise<RoomSource[]>;
   archive(): Promise<Blob>;
   restore(file: File): Promise<RoomSummary>;
 }

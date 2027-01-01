@@ -32,7 +32,7 @@ function approval(context: ProviderContext, name:string, details:string) {
 async function submit(context: ProviderContext, model:string, body:Record<string,unknown>) {
   const base = 'https://queue.fal.run/';
   const headers = {authorization:'Key '+context.key};
-  const job = await callJson('fal',base+'fal-ai/qwen-3-tts/'+model+'/1.7b',context,{json:body, headers, paid:true});
+  const job = await callJson('fal',base+'fal-ai/qwen-3-tts/'+model+'/1.7b',context,{json:body, headers, paid:true, patient:true});
   if (![job.status_url,job.response_url,job.cancel_url].every(u=>typeof u==='string'&&u.startsWith(base)))
     throw Error('Check your fal history. Its job links could not be read.');
   const cancel = () => { void call('fal',job.cancel_url,{...context,signal:AbortSignal.timeout(5000)},{method:'PUT',headers}).catch(()=>{}); };
@@ -79,7 +79,7 @@ export async function voiceTake(context:ProviderContext, input:VoiceTake):Promis
     body.append('audio',input.recording,'recording.wav');
     context.onStatus?.('Removing background sound with ElevenLabs');
     const res = await call('ElevenLabs','https://api.elevenlabs.io/v1/audio-isolation',context,{
-      body, headers:{'xi-api-key':context.key}, paid:true,
+      body, headers:{'xi-api-key':context.key}, paid:true, patient:true,
     });
     return res.blob();
   }

@@ -1,6 +1,6 @@
 import { APPS, EFFECTS, MOVES, STUDIOS, STYLES } from '@openhiggsfield/catalog';
 import { Badge, LinkButton } from '@openhiggsfield/ui';
-import { ArrowRight, Boxes, ChevronLeft, ChevronRight, Cpu, KeyRound, MonitorSmartphone } from 'lucide-react';
+import { ArrowRight, Boxes, ChevronLeft, ChevronRight, Cpu, KeyRound, MonitorSmartphone, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Card, STUDIO_ART } from '../../kit/fan.tsx';
 import type { PageProps } from '../../features.ts';
@@ -82,7 +82,7 @@ export default function Home({ query }: PageProps) {
           <p>Tell us what you want to make or choose a model yourself.</p></div>
         <span className="btn btn-lime">Get started</span>
       </a>
-        <button type="button" aria-label="Hide setup tips" className="hide-setup" onClick={()=>hide(true)}>×</button>
+        <button type="button" aria-label="Hide setup tips" className="hide-setup" onClick={()=>hide(true)}><X size={18}/></button>
         </div>}
       <section className="model-wall">
         <a className="wall-promo" href="#/sources"><div><span className="machine-tag">Your computer · Browser · Cloud</span><h2 className="display">Find your next model<br/><em>{count} models to explore</em></h2><p>Choose how to generate images and video</p><span className="btn btn-lime">Browse sources</span></div></a>

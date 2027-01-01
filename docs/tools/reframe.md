@@ -10,3 +10,7 @@ Turn a landscape shot into a vertical clip or fit a photo to a new shape. The cr
 4. For a photo, **Save PNG** downloads a copy with a 1920 px long edge and saves it to Library. For a movie, **Open in Editing Room** creates a new timeline with your framing. [Export the movie there](editing-room.md).
 
 If one position slider appears to have no effect, zoom in a little to make room for the crop to move.
+
+## Use the keyboard
+
+Use Tab to move between controls. In **Fill**, **Fit** and **Blur** or the edge fill choices, use the arrow keys to move and Enter to choose. Open **Shape** with Enter, move with the up and down arrows, then press Enter. In **Follow subject**, use the arrow keys on the picture to place the marker and hold Shift for larger steps.

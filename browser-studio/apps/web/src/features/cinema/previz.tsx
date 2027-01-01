@@ -7,6 +7,7 @@ import { Box, BrickWall, Camera, Car, Copy, Download, ImagePlus, Pause, Play, Ta
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { fileName, save } from '../../kit/media.ts';
 import './previz.css';
+import { letter } from '../../kit/shortcut.ts';
 
 const icons = { person: UserRound, box: Box, wall: BrickWall, tree: TreePine, car: Car, table: Table, chair: Armchair };
 const cameraFields: Record<keyof StageCamera, string> = { x: 'Camera X (m)', z: 'Camera Z (m)', height: 'Height (m)', yaw: 'Pan (°)', pitch: 'Tilt (°)', roll: 'Roll (°)', lens: 'Lens (mm)' };
@@ -134,9 +135,9 @@ export function Previz({ project, shot, close, patch }: Props) {
   return <Dialog open plain title="Block in 3D" onClose={close}>
     <div className="previz" onKeyDown={(e) => {
       if (busy || e.target instanceof HTMLInputElement) return;
-      if ((e.ctrlKey || e.metaKey) && ['z','y'].includes(e.key.toLowerCase())) {
+      if ((e.ctrlKey || e.metaKey) && ['z','y'].includes(letter(e))) {
         e.preventDefault();
-        if (e.shiftKey || e.key.toLowerCase() === 'y') redo(); else undo();
+        if (e.shiftKey || letter(e) === 'y') redo(); else undo();
       }
       if (e.key === 'Delete' && item && !(e.target instanceof HTMLSelectElement)) { e.preventDefault(); remove(); }
     }}>

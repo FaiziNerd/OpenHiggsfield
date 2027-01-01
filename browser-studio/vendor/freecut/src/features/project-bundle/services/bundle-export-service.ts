@@ -6,6 +6,7 @@
 
 import { Zip, ZipPassThrough, ZipDeflate } from 'fflate'
 import type { MediaMetadata } from '@/types/storage'
+import type { Project } from '@/types/project'
 import {
   BundleManifest,
   BundleProject,
@@ -73,17 +74,29 @@ async function addAnimationPresetsToBundle(
 export async function exportProjectBundle(
   projectId: string,
   onProgress?: (progress: ExportProgress) => void,
+  projectSnapshot?: Project,
 ): Promise<ExportResult> {
   onProgress?.({ percent: 0, stage: 'collecting' })
 
   // Step 1: Get project data
-  const project = await getProject(projectId)
+  const project = projectSnapshot ?? await getProject(projectId)
   if (!project) {
     throw new Error(`Project not found: ${projectId}`)
   }
+  if (project.id !== projectId) {
+    throw new Error('The project snapshot does not match the requested project.')
+  }
 
   // Step 2: Get all media IDs for this project
-  const mediaIds = await getProjectMediaIds(projectId)
+  const mediaIds = new Set(await getProjectMediaIds(projectId))
+  for (const item of project.timeline?.items ?? []) {
+    if (item.mediaId) mediaIds.add(item.mediaId)
+  }
+  for (const composition of project.timeline?.compositions ?? []) {
+    for (const item of composition.items ?? []) {
+      if (item.mediaId) mediaIds.add(item.mediaId)
+    }
+  }
   const { mediaLibraryService } = await importMediaLibraryService()
   onProgress?.({ percent: 10, stage: 'collecting' })
 
@@ -263,6 +276,7 @@ export async function exportProjectBundleStreaming(
   projectId: string,
   fileHandle: FileSystemFileHandle,
   onProgress?: (progress: ExportProgress) => void,
+  projectSnapshot?: Project,
 ): Promise<ExportResult> {
   const writable = await fileHandle.createWritable()
   let totalSize = 0
@@ -273,13 +287,24 @@ export async function exportProjectBundleStreaming(
     onProgress?.({ percent: 0, stage: 'collecting' })
 
     // Step 1: Get project data
-    const project = await getProject(projectId)
+    const project = projectSnapshot ?? await getProject(projectId)
     if (!project) {
       throw new Error(`Project not found: ${projectId}`)
     }
+    if (project.id !== projectId) {
+      throw new Error('The project snapshot does not match the requested project.')
+    }
 
     // Step 2: Get all media IDs for this project
-    const mediaIds = await getProjectMediaIds(projectId)
+    const mediaIds = new Set(await getProjectMediaIds(projectId))
+    for (const item of project.timeline?.items ?? []) {
+      if (item.mediaId) mediaIds.add(item.mediaId)
+    }
+    for (const composition of project.timeline?.compositions ?? []) {
+      for (const item of composition.items ?? []) {
+        if (item.mediaId) mediaIds.add(item.mediaId)
+      }
+    }
     const { mediaLibraryService } = await importMediaLibraryService()
     onProgress?.({ percent: 10, stage: 'collecting' })
 
