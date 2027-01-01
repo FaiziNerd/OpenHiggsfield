@@ -1,6 +1,6 @@
 import { createStore, get, setMany, keys, getMany, delMany } from 'idb-keyval';
 import { fillPrompt, type StudioData } from '@openhiggsfield/catalog';
-import { newId, parseCaptions, sentences, type CaptionStyle, type Framing } from '@openhiggsfield/studio-core';
+import { countWords, newId, parseCaptions, sentences, type CaptionStyle, type Framing } from '@openhiggsfield/studio-core';
 import { browserSpeech } from '@openhiggsfield/providers';
 import { checkMedia, picture, type Media } from '../../../kit/media.ts';
 import { lengthOfMedia } from '../../../kit/duration.ts';
@@ -61,7 +61,7 @@ export function scriptScenes(raw:string) {
     }
   } else {
     const lines = raw.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean);
-    result = (lines.length > 1 ? lines : sentences(raw)).map(line => scene(line,Math.max(2,Math.ceil(line.split(/\s+/).length/2.5)),line));
+    result = (lines.length > 1 ? lines : sentences(raw)).map(line => scene(line,Math.max(2,Math.ceil(countWords(line)/2.5)),line));
   }
   if (!result.length) throw Error('Type a line of text or choose a text or subtitle file first.');
   if (result.length > 60 || secondsOf(result)>600) throw Error('Use up to 60 scenes and 10 minutes of text at a time.');

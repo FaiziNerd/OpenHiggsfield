@@ -15,6 +15,23 @@ test("normalize keeps a good project and repairs bad values", () => {
   expect(() => normalizeProject({ shots: [] })).toThrow();
 });
 
+test("normalize gives repeated shot and character ids their own id", () => {
+  const project = normalizeProject({
+    version: 1,
+    characters: [{ id: "c", name: "Ada" }, { id: "c", name: "Ben" }],
+    shots: [{ id: "s", characterIds: ["c"] }, { id: "s", characterIds: [] }],
+  });
+  const [ada, ben] = project.characters.map((c) => c.id);
+  const [first, second] = project.shots;
+  expect(ada).toBe("c");
+  expect(ben).not.toBe("c");
+  expect(first!.id).toBe("s");
+  expect(second!.id).not.toBe("s");
+  expect(first!.characterIds).toEqual([ada, ben]);
+  expect(second!.characterIds).toEqual([]);
+  expect(normalizeProject(JSON.parse(JSON.stringify(project)))).toEqual(project);
+});
+
 test("no camera move ever shows past the edge of the frame", () => {
   for (const move of MOVES)
     for (let t = 0; t <= 1; t += 0.05) {

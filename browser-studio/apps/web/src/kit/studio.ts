@@ -14,7 +14,7 @@ export const LISTED_ON = snapshot.taken;
 export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
 const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
 export const contextOf = (id: string): ProviderContext => {
-  if (id === 'imagineart') return { key: '', url: '' };
+  if (id === 'imagineart') return { key: '', url: '', connected: () => isOn(id) };
   if (id === launcherImage.id) return {
     key: launcher?.token ?? '',url:launcher?.origin ?? '',
     approveImage:(service,model,prompt)=>approve(service,model,1,prompt,modelKey('launcher-image',service.toLowerCase())),
@@ -30,6 +30,7 @@ export const contextOf = (id: string): ProviderContext => {
   const s = sources.get()[id];
   if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
   return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? ''),
+    connected: () => isOn(id) && sources.get()[id]?.key === s?.key,
     approveTransfer: (model, summary) => {
       const provider = providerById(id);
       return !!provider && isOn(id) && sources.get()[id] === s && approve(provider.name, model, 1, summary, modelKey(id,model)) && sources.get()[id] === s;

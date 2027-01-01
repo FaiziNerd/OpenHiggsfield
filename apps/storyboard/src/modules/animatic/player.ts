@@ -46,17 +46,18 @@ function paint(context: CanvasRenderingContext2D, frame: Frame, progress: number
 }
 
 /** Plays the whole sequence on the canvas in real time. Resolves when it ends or is aborted. */
-export async function play(context: CanvasRenderingContext2D, shots: Shot[], captions: boolean, signal: AbortSignal, onStart?: () => void) {
+export async function play(context: CanvasRenderingContext2D, shots: Shot[], captions: boolean, signal: AbortSignal, onStart?: () => (() => number) | undefined) {
   const frames = await Promise.all(shots.map(load));
   try {
     if (signal.aborted) return;
     const durations = shots.map((s) => s.durationSec);
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       let start: number | undefined;
+      let clock: (() => number) | undefined;
       let current = -1;
       const tick = (now: number) => {
         start ??= now;
-        const position = positionAt(durations, (now - start) / 1000);
+        const position = positionAt(durations, clock ? clock() : (now - start) / 1000);
         if (!position || signal.aborted) return resolve();
         const frame = frames[position.index]!;
         if (position.index !== current) {
@@ -65,7 +66,14 @@ export async function play(context: CanvasRenderingContext2D, shots: Shot[], cap
           void frame.video?.play().catch(() => {});
         }
         paint(context, frame, position.progress, captions ? `${position.index + 1}. ${frame.shot.action || frame.shot.title}` : "");
-        if (start === now) onStart?.();
+        if (start === now) {
+          try {
+            clock = onStart?.();
+          } catch (error) {
+            reject(error);
+            return;
+          }
+        }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

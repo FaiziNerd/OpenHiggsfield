@@ -94,3 +94,92 @@ it('explains a download that breaks off, and leaves a user who stopped it alone'
   const stopped = context(async () => broken(), { signal: AbortSignal.abort() });
   await expect(download('fal', url, stopped)).rejects.toThrow('network error');
 });
+
+describe('provider result URL validation', () => {
+  it('blocks userinfo, cleartext remote hosts, and malformed download URLs', async () => {
+    const fetch = vi.fn(async () => new Response(new Blob(['ok'], { type: 'image/png' })));
+    const blocked = [
+      'http://localhost:80@evil.example/clip.mp4',
+      'http://127.0.0.1:80@evil.example/clip.mp4',
+      'http://[::1]:80@evil.example/clip.mp4',
+      'https://user:pass@media.example/clip.mp4',
+      'https://:secret@media.example/clip.mp4',
+      'http://media.example/clip.mp4',
+      'https://',
+      'file:///etc/passwd',
+    ];
+    for (const bad of blocked) {
+      await expect(download('fal', bad, context(fetch as any)), bad).rejects.toMatchObject({
+        name: 'PlainError',
+        message: 'fal sent a link this app will not open.',
+      });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+
+    const allowed = [
+      'https://media.example/clip.mp4',
+      'http://127.0.0.1:4747/api/replicate/file?url=x',
+      'http://localhost:4747/api/replicate/file?url=x',
+      'http://[::1]:4747/api/replicate/file?url=x',
+      'data:image/png;base64,AA==',
+    ];
+    for (const good of allowed) {
+      const blob = await download('fal', good, context(fetch as any));
+      expect(blob.size).toBeGreaterThan(0);
+    }
+    expect(fetch).toHaveBeenCalledTimes(allowed.length);
+  });
+
+  it('refuses lookalike, non-HTTPS, credentialed, or malformed OpenRouter polling and unsigned URLs', async () => {
+    const or = providerById('openrouter')!;
+    const blockedPolling = [
+      'https://evil-openrouter.ai/api/v1/videos/1',
+      'http://openrouter.ai/api/v1/videos/1',
+      'https://openrouter.ai:8443/api/v1/videos/1',
+      'https://user:pass@openrouter.ai/api/v1/videos/1',
+      'https://[invalid',
+    ];
+    const fetch = vi.fn();
+    for (const bad of blockedPolling) {
+      await expect(or.resume!({ url: bad, kind: 'video' }, context(fetch as any)), bad).rejects.toMatchObject({
+        name: 'PlainError',
+        message: 'This job cannot be collected any more.',
+      });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+
+    const blockedUnsigned = [
+      'https://evil-openrouter.ai/video.mp4',
+      'http://openrouter.ai/video.mp4',
+      'https://cdn.openrouter.ai:8443/video.mp4',
+      'https://:pass@cdn.openrouter.ai/video.mp4',
+      'not a url',
+    ];
+    for (const bad of blockedUnsigned) {
+      const seen: string[] = [];
+      const pollFetch = vi.fn(async (input: any) => {
+        const target = String(input);
+        seen.push(target);
+        return json({ status: 'completed', unsigned_urls: [bad] });
+      });
+      await expect(
+        or.resume!({ url: 'https://openrouter.ai/api/v1/videos/job-1', kind: 'video' }, context(pollFetch as any)),
+        bad,
+      ).rejects.toMatchObject({
+        name: 'PlainError',
+        message: 'OpenRouter sent a link this app will not open.',
+      });
+      expect(seen).toEqual(['https://openrouter.ai/api/v1/videos/job-1']);
+    }
+
+    const okFetch = vi.fn(async (input: any, init?: RequestInit) => {
+      const target = String(input);
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer test-key');
+      if (target.endsWith('/job-2')) return json({ status: 'completed', unsigned_urls: ['https://cdn.openrouter.ai/video.mp4'] });
+      return new Response(new Blob(['mp4'], { type: 'video/mp4' }));
+    });
+    const [video] = await or.resume!({ url: 'https://openrouter.ai/api/v1/videos/job-2', kind: 'video' }, context(okFetch as any));
+    expect(video?.kind).toBe('video');
+    expect(okFetch).toHaveBeenCalledTimes(2);
+  });
+});

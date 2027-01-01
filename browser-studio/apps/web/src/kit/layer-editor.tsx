@@ -7,6 +7,7 @@ import { fileName, save } from './media.ts';
 import { paint, surface } from './paint.ts';
 import { PictureDrafts, savePictureDraft } from './picture-drafts.tsx';
 import './layer-editor.css';
+import { letter } from './shortcut.ts';
 
 type Rect = { x:number; y:number; width:number; height:number };
 type SelectionMask = Rect & {data:Uint8Array};
@@ -241,7 +242,7 @@ export function LayerEditor({project,close}:{project:LayerProject;close:()=>void
   return <dialog className="layer-editor" ref={dialog} aria-label="Layer editor"
     onCancel={event=>{event.preventDefault();void finish();}}
     onKeyDown={event=>{
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='s') {
+      if ((event.ctrlKey || event.metaKey) && letter(event)==='s') {
         event.preventDefault();
         void act('draft');
       }

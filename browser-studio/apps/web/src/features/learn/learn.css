@@ -17,7 +17,7 @@
 .local-help[data-guide="rights"] .page-title {width:min(100%,720px);margin-top:72px;min-height:168px;font-size:48px;line-height:56px;display:grid;align-items:center}
 @media(max-width:760px) {
   .academy-intro {margin-top:50px}
-  .academy-intro .page-title {width:calc(100% - 4px);font-size:36px;line-height:40px;min-height:80px}
+  .academy-intro .page-title {width:calc(100% - 4px);font-size:36px;line-height:40px}
   .local-help .page-title {width:min(100%,260px);margin-top:48px;font-size:30px;line-height:32px}
   .local-help[data-guide="hub"] .page-title {width:min(100%,277px)}
   .local-help[data-guide="support"] .page-title {width:min(100%,214px);margin-top:42px;font-size:36px;line-height:44px}
