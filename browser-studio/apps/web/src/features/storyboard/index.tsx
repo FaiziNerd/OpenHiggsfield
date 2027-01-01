@@ -15,6 +15,7 @@ import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
 import { copyBoard, renderStill, sketch } from './takes.ts';
+import { emptyFrames, fillSketches } from './fill-sketches.ts';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
 import { files, historyFiles, initialStory, readStoryHistory, saveStory, type StoryDraft } from './draft.ts';
 import './storyboard.css';
@@ -133,6 +134,21 @@ export default function Storyboard({ query }: PageProps){
     } finally {
       lock(false); setActive(undefined); controller.current = undefined;
     }
+  }
+  async function fillEmpty() {
+    if (busy || controller.current || !emptyFrames(board).length) return;
+    const job = controller.current = new AbortController();
+    lock(true); warn('');
+    try {
+      const next = await fillSketches(board, job.signal, shot => setActive({ shot, controller: job }));
+      if (!activePage.current || job.signal.aborted) {
+        for (const [id, file] of Object.entries(next)) if (!images[id]) release(file);
+        return;
+      }
+      edit({ images: next });
+      toast('Empty frames filled. Undo restores the previous storyboard.');
+    } catch (e) { if (!job.signal.aborted) warn((e as Error).message); }
+    finally { lock(false); setActive(undefined); controller.current = undefined; }
   }
   async function restore(id: string) {
     const project = films.find(film => film.id === id);
@@ -331,7 +347,8 @@ export default function Storyboard({ query }: PageProps){
         {sound('score','Soundtrack',duration)}
       </div>
       <div className="section-head"><h2>{shots.length} shots · {duration}s</h2>
-        <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button></div>
+        <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button>
+        <Button disabled={!emptyFrames(board).length} onClick={()=>void fillEmpty()}>Fill empty sketches ({emptyFrames(board).length})</Button></div>
       <p className="dim small">Sketch draws a rough camera view from built-in scenes. Cast pictures travel to Cinema.
         {model ? ' Z-Image renders one draft on this computer. Its guide can influence the composition.' : <> For a locally generated picture, <a href="#/gpu">set up Z-Image Turbo</a>.</>}</p>
       {model && !!refs.length && <Field label="Guide for Z-Image"><select className="input" value={guide?.url ?? ''} onChange={e => edit({guideId:e.target.value})}>

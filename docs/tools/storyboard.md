@@ -11,7 +11,7 @@ The boat sails across a bathtub.
 ```
 
 - Use **Auto** for a paragraph. It groups sentences into up to eight shots and suggests framing and camera moves.
-- For each shot, set the timing and framing. **New sketch** draws a rough view of a built-in 3D scene using WebGL. Use **Set still** for your own artwork. **Previous still** swaps the last two versions.
+- For each shot, set the timing and framing. **New sketch** draws a rough view of a built-in 3D scene using WebGL. Use **Set still** for your own artwork. **Previous still** swaps the last two versions. **Fill empty sketches** draws every described frame that has no still, using the same local 3D renderer. Existing pictures and audio are preserved. Cancel stops the batch without changing the storyboard; after success, one Undo restores the previous draft.
 - To generate a picture, [connect Z-Image Turbo](../local-model.md) and choose **Z-Image draft**. You can add up to four cast references and pick one as a composition guide. Faces can vary between shots.
 
 **Export shot list** downloads a CSV. **Open in Cinema Studio** saves the shot list, cast and stills as a [film project](cinema.md). For a timed movie with sound, [make an animatic](animatic.md).
