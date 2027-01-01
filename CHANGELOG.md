@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Choose an export format
+
+Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list shows what your browser can write. In browsers without H.264, movies across the studio are now encoded frame by frame as VP9 instead of being recorded while they play. See [Editing Room](docs/tools/editing-room.md#choose-an-export-format).
+
 ### Cut a storyboard on the beat
 
 Storyboard Generator finds the tempo of an animatic soundtrack in the browser and moves every cut to the nearest beat, or every two, four or eight beats. A beat line compares the old and new cuts before anything changes, and Undo restores the previous timing. Production files keep shot lengths to the hundredth of a second. See [Animatic](docs/tools/animatic.md).
