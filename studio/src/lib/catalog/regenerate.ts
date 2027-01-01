@@ -100,7 +100,10 @@ export const REGEN_SEAM_NOTE =
 export const REGEN_MAX_PARTS = 40;
 export const REGEN_MAX_SECONDS = REGEN_MAX_PARTS * REGEN_WINDOW_SECONDS;
 
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const mmss = (s: number) => {
+  const whole = Math.round(s);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};
 
 /** The refusal for a clip (or span) longer than one run takes. */
 export function regenTooLong(seconds: number): string {

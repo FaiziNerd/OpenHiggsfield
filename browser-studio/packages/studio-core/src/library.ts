@@ -186,6 +186,22 @@ export async function addCreation(blob: Blob, about: Pick<Creation, 'kind' | 'pr
   const creation: Creation = { id: newId('made'), status: 'done', provider: 'on-device', model: '', createdAt: Date.now(), ...about };
   return saveResults(creation, [{ kind:creation.kind, blob }]);
 }
-export async function removeCreation(id: string) { const item = creations.find(id); await creations.remove(id); if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId); }
+/** Shows an entry as another tab left it, with any further results that tab saved. */
+export async function showSaved(id: string) {
+  const rows = await readAll<Creation>('creations');
+  creations.items.set(now => {
+    const news = rows.filter(row => row.id === id || !now.some(item => item.id === row.id));
+    return [...now.filter(item => item.id !== id && !news.some(row => row.id === item.id)), ...news].sort(newest);
+  });
+}
+/** The stored entry, or `unread` when storage cannot be read. */
+export const savedCreation = (id: string, unread?: Creation) => readOne<Creation>('creations', id).catch(() => unread);
+export async function removeCreation(id: string) {
+  const item = creations.find(id);
+  // A job that failed here may have been finished by another tab since. Show that result instead of deleting it.
+  if (item && item.status !== 'done' && (await savedCreation(id))?.status === 'done') return showSaved(id);
+  await creations.remove(id);
+  if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId);
+}
 /** True while a project, element, board, edit or canvas still shows the file. */
 export function inUse(assetId: string) { return [projects, projectTrash, elements, boards, edits, flows, creations, trash].some((s) => JSON.stringify(s.items.get()).includes(assetId)); }

@@ -42,9 +42,20 @@ export function readSpeechModel(m: any): ModelSpec {
 /** Only a few models take sound or video as inline data; the others need a public link, which a page cannot make. */
 const INLINE_VIDEO = /^google\/gemini-omni/; const INLINE_AUDIO = /^heygen\//;
 
+function isOpenRouterUrl(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && !parsed.port && !parsed.username && !parsed.password &&
+      (parsed.hostname === 'openrouter.ai' || parsed.hostname.endsWith('.openrouter.ai'));
+  } catch {
+    return false;
+  }
+}
+
 async function collect(handle: JobHandle, c: ProviderContext): Promise<MediaResult[]> {
   const url = handle.url ?? '';
-  if (!url.startsWith('https://') || !new URL(url).hostname.endsWith('openrouter.ai')) throw new PlainError('This job cannot be collected any more.');
+  if (!isOpenRouterUrl(url)) throw new PlainError('This job cannot be collected any more.');
   const done = await poll(NAME, c, 6, async () => {
     const job = await callJson(NAME, url, c, { headers: auth(c) });
     if (['failed', 'cancelled', 'expired'].includes(job.status)) throw new FinalError(`${NAME}: ${typeof job.error === 'string' ? job.error : job.error?.message ?? 'the model could not make this one'}`);
@@ -54,7 +65,7 @@ async function collect(handle: JobHandle, c: ProviderContext): Promise<MediaResu
   // The signed link needs no key. The other one does, and must stay on their own address.
   if (done.urls?.length) return Promise.all(done.urls.map(async (u: string) => ({ kind: 'video' as const, blob: await download(NAME, u, c) })));
   return Promise.all((done.unsigned_urls ?? []).map(async (u: string) => {
-    if (!new URL(u).hostname.endsWith('openrouter.ai')) throw new PlainError(`${NAME} sent a link this app will not open.`);
+    if (!isOpenRouterUrl(u)) throw new PlainError(`${NAME} sent a link this app will not open.`);
     return { kind: 'video' as const, blob: await download(NAME, u, c, auth(c)) };
   }));
 }
@@ -77,7 +88,7 @@ export const openrouter: Provider = {
     const put = (choice: Choice | undefined, value?: string) => { if (choice && value && choice.values.includes(value)) body[choice.key] = choice.numeric ? Number(value) : value; };
     if (model.output === 'audio') {
       put(model.voice, r.voice ?? model.voice?.values[0]);
-      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: 'mp3' }, paid: true });
+      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: 'mp3' }, paid: true, patient: true });
       return [{ kind: 'audio', blob: new Blob([await response.arrayBuffer()], { type: 'audio/mpeg' }) }];
     }
     if (r.prompt.trim()) body.prompt = r.prompt.trim();
@@ -87,7 +98,7 @@ export const openrouter: Provider = {
     const references: unknown[] = await Promise.all((r.references ?? []).slice(0, model.slots.references?.max ?? 0).map((m) => picture(m.blob)));
     if (model.output === 'image') {
       if (references.length) body.input_references = references;
-      const answer = await callJson(NAME, `${API}/images`, c, { headers: auth(c), json: body, paid: true });
+      const answer = await callJson(NAME, `${API}/images`, c, { headers: auth(c), json: body, paid: true, patient: true });
       return Promise.all((answer.data ?? []).map(async (d: any) => ({ kind: 'image' as const, blob: d.b64_json ? fromBase64(d.b64_json, d.media_type ?? 'image/png') : await download(NAME, d.url, c) })));
     }
     if (model.sound && r.sound !== undefined) body.generate_audio = r.sound;
@@ -104,7 +115,7 @@ export const openrouter: Provider = {
       references.push({ type: 'audio_url', audio_url: { url: await toDataUrl(r.audio.blob) } });
     }
     if (references.length) body.input_references = references;
-    const job = await callJson(NAME, `${API}/videos`, c, { headers: auth(c), json: body, paid: true });
+    const job = await callJson(NAME, `${API}/videos`, c, { headers: auth(c), json: body, paid: true, patient: true });
     const handle = { url: String(job.polling_url), kind: 'video' };
     c.onAccepted?.(handle);
     return collect(handle, c);

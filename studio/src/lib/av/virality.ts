@@ -190,7 +190,7 @@ function contrastSignal(o: HookInput["opening"]): HookSignal {
 
 function formatSignal(i: Pick<HookInput, "width" | "height" | "duration">): HookSignal {
   const label = "Format";
-  const mins = `${Math.floor(i.duration / 60)}:${String(Math.round(i.duration % 60)).padStart(2, "0")}`;
+  const mins = `${Math.floor(Math.round(i.duration) / 60)}:${String(Math.round(i.duration) % 60).padStart(2, "0")}`;
   const long = i.duration > 90 ? ` · ${mins} long` : "";
   const longTip = i.duration > 90 ? "Short-form feeds favour clips under a minute — consider a cut-down" : undefined;
   if (!i.width || !i.height) return { id: "format", label, verdict: "unknown", detail: "Unknown size" };

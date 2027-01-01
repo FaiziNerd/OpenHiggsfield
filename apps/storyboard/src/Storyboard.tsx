@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { putAsset, useAssetUrl } from "./core/assets.ts";
 import { newShot, type Project, type Shot } from "./core/model.ts";
 import { selectShot, updateProject, updateShot, useProject, useSelectedShot } from "./core/store.ts";
@@ -22,6 +23,17 @@ function Card({ shot, index, selected }: { shot: Shot; index: number; selected: 
       <span className="muted">{shot.durationSec} s, {shot.framing}, {shot.move}</span>
     </button>
   );
+}
+
+/** Keeps what is being typed, so the box can be empty for a moment. The shot only takes lengths from 1 to 60. */
+function Seconds({ shot }: { shot: Shot }) {
+  const [typed, setTyped] = useState<string>();
+  const change = (text: string) => {
+    setTyped(text);
+    const seconds = Number(text);
+    if (seconds >= 1 && seconds <= 60) updateShot(shot.id, { durationSec: seconds });
+  };
+  return <input type="number" min={1} max={60} value={typed ?? shot.durationSec} onChange={(e) => change(e.target.value)} onBlur={() => setTyped(undefined)} />;
 }
 
 export function Storyboard() {
@@ -57,8 +69,7 @@ export function Storyboard() {
         <div className="panel">
           <div className="row">
             <label>Shot title<input value={shot.title} onChange={(e) => updateShot(shot.id, { title: e.target.value })} /></label>
-            <label>Seconds<input type="number" min={1} max={60} value={shot.durationSec}
-              onChange={(e) => { const n = Number(e.target.value); if (n >= 1 && n <= 60) updateShot(shot.id, { durationSec: n }); }} /></label>
+            <label>Seconds<Seconds key={shot.id} shot={shot} /></label>
             <label>Reference image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </div>
           <label>Action<textarea rows={2} value={shot.action} onChange={(e) => updateShot(shot.id, { action: e.target.value })} /></label>

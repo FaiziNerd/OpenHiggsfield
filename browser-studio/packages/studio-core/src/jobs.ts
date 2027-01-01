@@ -1,10 +1,14 @@
 /** Runs generations and keeps their results. A job that was accepted is written down first, so closing the page does not lose it. */
 import { PlainError, type Creation, type GenerateRequest, type MediaResult, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { creations, saveResults, sourceIds, trouble } from './library.ts';
-import { newId } from './store.ts';
+import { creations, savedCreation, saveResults, showSaved, sourceIds, trouble } from './library.ts';
+import { live, newId } from './store.ts';
 
 const running = new Map<string, AbortController>();
 export const isRunning = (id: string) => running.has(id);
+/** Jobs that another open tab is working on. */
+export const elsewhere = live<ReadonlySet<string>>(new Set());
+/** True while this tab or another one works on the job, so it must not be started again. */
+export const isBusy = (id: string) => running.has(id) || elsewhere.get().has(id);
 /** Stops waiting. Work that the service already accepted may still be charged there. */
 export const stop = (id: string) => running.get(id)?.abort(new DOMException('Stopped', 'AbortError'));
 const words = (error: unknown) => (error instanceof PlainError ? error.message : error instanceof Error && error.name === 'AbortError' ? 'Stopped. If the service had already started, it may still charge for it.' : error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
@@ -14,8 +18,28 @@ const unsaved = new Map<string, MediaResult[]>();
 // Let go of the files when their job is removed from the library.
 creations.items.subscribe(() => { for (const id of unsaved.keys()) if (!creations.find(id)) unsaved.delete(id); });
 
+/** One tab at a time works on a job. The browser frees it when that tab finishes or closes. */
+async function alone<T>(id: string, work: () => Promise<T>, taken?: () => void): Promise<T> {
+  const locks = globalThis.navigator?.locks;
+  const name = 'openhiggsfield.job.' + id;
+  let started = false;
+  const run = () => { started = true; return work(); };
+  if (!locks) return run();
+  try {
+    let free = true;
+    const result = await locks.request(name, { ifAvailable: true }, lock => lock ? run() : void (free = false));
+    if (free) return result as T;
+    taken?.();
+    return await locks.request(name, run) as T;
+  } catch (error) {
+    // Some embedded pages refuse locks. The job still has to run there.
+    if (started) throw error;
+    return run();
+  }
+}
+
 async function follow(creation: Creation, provider: Provider, context: ProviderContext, work: (c: ProviderContext) => ReturnType<Provider['generate']>): Promise<Creation> {
-  const control = new AbortController();
+  const control = running.get(creation.id) ?? new AbortController();
   running.set(creation.id, control);
   let now = creation;
   let collecting = true;
@@ -82,11 +106,37 @@ export async function generate(request: GenerateRequest, provider: Provider, con
     ...(request.duration ? { duration: request.duration } : {}),
     ...(request.voice ? { voice: request.voice } : {}),
   };
-  return follow(creation, provider, context, (c) => provider.generate(submission, c));
+  running.set(id, new AbortController());
+  return alone(id, () => follow(creation, provider, context, (c) => provider.generate(submission, c)));
 }
-/** Collects a job from an earlier visit. */
+/** Collects a job from an earlier visit. Waits first when another tab is still working on it. */
 export async function resume(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {
-  if (running.has(creation.id) || creation.status === 'done') return creation;
+  if (isBusy(creation.id) || creation.status === 'done') return creation;
+  running.set(creation.id, new AbortController());
+  const here = () => elsewhere.set(ids => new Set([...ids].filter(id => id !== creation.id)));
+  let waited = false;
+  try {
+    return await alone(creation.id, async () => {
+      // The other tab may have saved a job number since this one read the entry.
+      const saved = await savedCreation(creation.id, creation);
+      // Another tab finished it, or removed it or ended it with an error while this one waited.
+      if (saved?.status === 'done' || waited && (!saved || saved.status === 'failed')) {
+        await showSaved(creation.id);
+        return saved ?? creation;
+      }
+      here();
+      return collect(saved ?? creation, provider, context);
+    }, () => {
+      waited = true;
+      running.delete(creation.id);
+      elsewhere.set(ids => new Set(ids).add(creation.id));
+    });
+  } finally {
+    running.delete(creation.id);
+    here();
+  }
+}
+async function collect(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {
   const { error: _error, ...clean } = creation;
   const waiting = unsaved.get(creation.id);
   if (waiting) return follow({ ...clean, status: 'running', note: 'Saving' }, provider, context, async () => waiting);

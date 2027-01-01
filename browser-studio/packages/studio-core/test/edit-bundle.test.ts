@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
-import { addClip, asset, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition } from '../src/index.ts';
+import { addClip, asset, changeClip, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition, splitAt } from '../src/index.ts';
 
 it('keeps each temporary animatic source once and reuses an existing timeline after export', async () => {
   const picture = previewAsset(new Blob(['pixels'], { type: 'image/png' }));
@@ -138,4 +138,18 @@ it('remaps animatic audio and captions to the copy of their picture', async () =
   expect(copy.clips[1]!.id).not.toBe(shotId);
   expect(copy.sounds[0]!.follow).toEqual({ shotId: copy.clips[1]!.id, delay: 0.25 });
   expect(copy.captions![0]!.shotId).toBe(copy.clips[1]!.id);
+});
+
+it('reopens a split shot with its delayed recording still silent until extended', async () => {
+  const edit = await example();
+  const shot = edit.clips[1]!;
+  edit.sounds[0]!.follow = { shotId: shot.id, delay: 2.5 };
+  const trimmed = changeClip(edit, shot.id, { length: 2 });
+  const cut = splitAt(trimmed, shot.id, shot.start + 1);
+  const copy = await (await readEditBundle(await exportEditBundle(cut))).importCopy();
+  const tail = copy.clips[2]!;
+  expect(copy.sounds).toMatchObject([{ start: shot.start + 2, length: 0 }]);
+  const extended = changeClip(copy, tail.id, { length: 2 });
+  expect(extended.sounds).toMatchObject([{ start: shot.start + 2.5, length: 0.5, from: 2 }]);
+  expect(await (await asset(extended.sounds[0]!.assetId))!.text()).toBe('quiet');
 });

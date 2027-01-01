@@ -33,7 +33,10 @@ export const SINGLE_TAKE = new Set<Operation>([
 
 /** A length as it reads on a chip: seconds up to a minute ("10s"), minutes and seconds after it ("2:00", "4:30": a song). */
 export const durationLabel = (v: number) =>
-  v >= 1000 ? `${Math.round(v / 1000)}s` : v >= 60 ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, "0")}` : `${v}s`;
+  v >= 1000 ? `${Math.round(v / 1000)}s` : v >= 60 ? minutesClock(v) : `${v}s`;
+
+/** "2:00", rounded to the second before the minutes are split off (119.7 s is "2:00", not "1:60"). */
+const minutesClock = (v: number) => `${Math.floor(Math.round(v) / 60)}:${String(Math.round(v) % 60).padStart(2, "0")}`;
 
 export interface SettingsShape {
   /** Show the aspect-ratio control (the model offers several and the operation isn't framed by an input). */
@@ -221,7 +224,7 @@ export function formatOf(params: GenParams, model: Pick<ModelDef, "options" | "d
 // ---------------------------------------------------------------------------
 // What a video tool makes of the attached clip (Upscale hub), from its header.
 
-const clipSeconds = (n: number) => (n >= 60 ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, "0")}` : `${Math.round(n * 10) / 10} s`);
+const clipSeconds = (n: number) => (n >= 60 ? minutesClock(n) : `${Math.round(n * 10) / 10} s`);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
