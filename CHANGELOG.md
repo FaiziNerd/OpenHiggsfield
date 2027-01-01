@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Steady a shaky clip
+
+[Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.
+
 ### Cut the pauses out of a recording
 
 **Find pauses** in a linked timeline marks the silent parts of a voiceover or a talking clip. Choose which to remove and the picture, voice, captions, titles and effects close up together, while music plays on. It runs in the browser, and one Undo brings everything back.

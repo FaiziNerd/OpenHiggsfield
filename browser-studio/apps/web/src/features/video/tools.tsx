@@ -7,12 +7,18 @@ import { go, to } from '../../kit/router.ts';
 import type { Media } from '../../kit/media.ts';
 import type { Mode } from '../../kit/convert.ts';
 
+const TOOLS = {
+  reframe: ['Reframe in browser','Crop and position without a model'],
+  upscale: ['Upscale','Enlarge your clip'],
+  'video/steady': ['Steady in browser','Smooth out a shaky handheld clip'],
+} as const;
+
 export function ClipTools({clip}:{clip?:Media}) {
   const [saving,wait]=useState(false);
   const task=useRef<AbortController|null>(null);
   useEffect(()=>()=>task.current?.abort(),[clip]);
   const id=sourceIds(clip?.assetId)[0];
-  async function open(path:'reframe'|'upscale') {
+  async function open(path:keyof typeof TOOLS) {
     if (!clip || saving) return;
     const control=task.current=new AbortController();
     wait(true);
@@ -22,12 +28,12 @@ export function ClipTools({clip}:{clip?:Media}) {
     } catch { toast('Could not save the clip for editing. Free some browser storage and try again.',{bad:true}); }
     finally { wait(false); }
   }
-  return <>{(['reframe','upscale'] as const).map(path=>{
-    const upscale=path==='upscale';
-    const body=<><Film size={15}/><span><strong>{upscale?'Upscale':'Reframe in browser'}</strong>
-      <small>{clip && !id ? 'Save this clip to Library and open it' : upscale?'Enlarge your clip':'Crop and position without a model'}</small></span></>;
+  return <>{(Object.keys(TOOLS) as (keyof typeof TOOLS)[]).map(path=>{
+    const [name,about]=TOOLS[path];
+    const body=<><Film size={15}/><span><strong>{name}</strong>
+      <small>{clip && !id ? 'Save this clip to Library and open it' : about}</small></span></>;
     return clip && !id ? <button key={path} type="button" disabled={saving} onClick={()=>void open(path)}>{body}</button> :
-      <a key={path} href={to(path,{use:id,kind:upscale?'video':undefined})}>{body}</a>;
+      <a key={path} href={to(path,{use:id,kind:path==='upscale'?'video':undefined})}>{body}</a>;
   })}</>;
 }
 

@@ -1,0 +1,17 @@
+.steady { display:grid; gap:14px }
+.steady p { margin:0 }
+.steady-view { padding:14px; border:1px solid var(--line-2); border-radius:24px; background:var(--page) }
+.steady-view > .compare,.steady-view > .slot { height:clamp(220px,50dvh,500px); border-radius:14px; background:#000 }
+.steady-view .compare .over { background:#000 }
+.steady-view .compare:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+.steady-view video { width:100%; height:100%; max-height:none; object-fit:contain }
+.steady-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; margin:0; padding:12px; border:1px solid var(--line); border-radius:20px; background:var(--raised) }
+.steady-bar .stack { gap:6px; min-width:0 }
+.steady-busy { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-variant-numeric:tabular-nums }
+.steady-busy progress { flex:1 1 160px; accent-color:var(--lime) }
+.steady [role=alert] { color:#ffbd92 }
+@media (max-width:700px) {
+  .steady-view { padding:8px; border-radius:18px }
+  .steady-bar > .grow { display:none }
+  .steady-bar > :is(.btn,.stack) { flex:1 1 100%; min-height:44px }
+}
