@@ -24,7 +24,8 @@ export function enlargedSize(size: PixelSize, factor: 2 | 4, video = false) {
   return { width, height };
 }
 
-async function withClip<T>(file: Blob, signal: AbortSignal, fn: (info: ClipInfo, video: HTMLVideoElement, times: number[], originalAudio?: AudioCopy) => T | Promise<T>) {
+/** Opens an MP4 with its exact frame times, and closes it afterwards. */
+export async function withClip<T>(file: Blob, signal: AbortSignal, fn: (info: ClipInfo, video: HTMLVideoElement, times: number[], originalAudio?: AudioCopy) => T | Promise<T>) {
   signal.throwIfAborted();
   const video = document.createElement('video');
   const url = URL.createObjectURL(file);
@@ -43,6 +44,28 @@ async function withClip<T>(file: Blob, signal: AbortSignal, fn: (info: ClipInfo,
   } finally {
     video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url);
   }
+}
+
+/** Seek inside a frame and wait until the element holds that frame. Chrome can
+ * report `seeked` a few milliseconds early, while drawing still yields the
+ * previous picture, so ask the picture itself when it is from. */
+export async function showFrame(video: HTMLVideoElement, times: number[], index: number, seconds: number, signal: AbortSignal) {
+  const start = times[index]!, middle = (start + (times[index + 1] ?? seconds)) / 2;
+  if (Math.abs(middle - video.currentTime) > 1e-6) {
+    const seek = mediaEvent(video, 'seeked', signal);
+    video.currentTime = middle;
+    await seek;
+  }
+  if (typeof VideoFrame === 'undefined') return;
+  const half = middle - start;
+  for (let tries = 0; tries < 50; tries++) {
+    signal.throwIfAborted();
+    const picture = new VideoFrame(video), at = picture.timestamp / 1e6;
+    picture.close();
+    if (Math.abs(at - start) < half) return;
+    await new Promise(done => setTimeout(done, 4));
+  }
+  // Some files start their clock elsewhere. Keep what the browser settled on.
 }
 
 export const inspectClip = (file: Blob, signal: AbortSignal) => withClip(file, signal, info => info);
@@ -69,13 +92,7 @@ export function processClip(file: Blob, signal: AbortSignal, pass: FramePass) {
       // Variable-rate sources still follow their source timestamps. Seek into
       // a frame rather than to the boundary between two samples.
       const index = Math.round(part*(times.length-1));
-      const middle = (times[index]! + (times[index + 1] ?? info.seconds)) / 2;
-      if (Math.abs(middle - video.currentTime) > 1e-6) {
-        const seek = mediaEvent(video, 'seeked', signal);
-        video.currentTime = middle;
-        await seek;
-      }
-      signal.throwIfAborted();
+      await showFrame(video, times, index, info.seconds, signal);
       await pass.draw(output, video, index, info, time);
       signal.throwIfAborted();
     };
