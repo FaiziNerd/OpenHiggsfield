@@ -1,4 +1,5 @@
 import { momentKinds, type Moment } from './moments.ts';
+import { canShare } from './bundle.ts';
 import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
 import { asset, edits, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
@@ -20,7 +21,7 @@ const object = (v: unknown) => {
 };
 const rows = (v: unknown) => { if (!Array.isArray(v)) throw invalid(); return v.map(object); };
 const mime = (v: unknown) => {
-  if (typeof v !== 'string' || !/^(image\/(png|jpeg|webp|avif|gif)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+)(;[^\r\n]*)?$/i.test(v)) throw new Error('This edit contains an unsupported media type.');
+  if (!canShare(v)) throw new Error('This edit contains an unsupported media type.');
   return v;
 };
 

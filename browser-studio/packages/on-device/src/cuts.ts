@@ -23,7 +23,11 @@ export function components(rgba: Uint8ClampedArray) {
 }
 export function frameScore(a: Uint8Array, b: Uint8Array) {
   let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
+  for (let i = 0; i < a.length; i += 3) {
+    // Hue wraps at 180, so 179 and 0 are adjacent shades of red.
+    const hue = Math.abs(a[i]! - b[i]!);
+    sum += Math.min(hue, 180 - hue) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!);
+  }
   return sum / a.length;
 }
 

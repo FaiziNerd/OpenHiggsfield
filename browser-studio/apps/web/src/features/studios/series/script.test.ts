@@ -15,6 +15,18 @@ it('imports plain paragraphs or Fountain episodes and shares cast references acr
   expect(()=>parseScript('Title: Alone')).toThrow(/scene/);
 });
 
+it('keeps one cast member when a cue has several voice tags', () => {
+  const {cast,episodes} = parseScript("INT. BAR - NIGHT\n\nMIRA (V.O.) (CONT'D)\n(softly)\nHello.\n\nMIRA (O.S.)\nAgain.\n\nMIRA\nBye.");
+  expect(cast.map(m=>m.name)).toEqual(['MIRA']);
+  expect(new Set(episodes[0]!.scenes[0]!.lines.map(line=>line.role))).toEqual(new Set([cast[0]!.id]));
+});
+
+it('leaves out writer notes and emphasis marks but keeps ordinary symbols', () => {
+  const {title,episodes} = parseScript('Title: _**Glass Bay**_\n\nINT. BAR - NIGHT\n\nHe is **very** old. [[check his age]]\n\n[[cut this?]]\n\nMIRA\nI *really* mean it, 5 * 3 is \\*fifteen\\* in snake_case_words.');
+  expect(title).toBe('Glass Bay');
+  expect(episodes[0]!.scenes[0]).toMatchObject({action:'He is very old.',lines:[{text:'I really mean it, 5 * 3 is *fifteen* in snake_case_words.'}]});
+});
+
 it('keeps complete takes through retry, edits and episode reorders, and invalidates only changed inputs', async () => {
   const show = begin(false);
   const ep = show.episodes[0]!;

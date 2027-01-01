@@ -200,9 +200,9 @@ export function serve({ directory, html, token, origin, comfyOrigin, modelDirect
       const route = path.slice('/__comfy'.length)
       const allowed =
         req.method === 'GET'
-          ? /^\/(system_stats|object_info\/[\w.:-]+|history\/[\w-]+|view)$/
+          ? /^\/(system_stats|queue|object_info\/(?:[\w.:-]|%20)+|history\/[\w-]+|view)$/
           : req.method === 'POST'
-            ? /^\/(prompt|upload\/image)$/
+            ? /^\/(prompt|queue|interrupt|upload\/image)$/
             : null
       if (!allowed?.test(route)) return deny()
       for (const key of [

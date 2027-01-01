@@ -10,6 +10,7 @@ import { Logo } from './logo.tsx';
 import { CreationMenu } from './creation-menu.tsx';
 import { menus } from './menus.ts';
 import { SearchPanel } from './search.tsx';
+import { letter } from '../kit/shortcut.ts';
 
 const NAV: { id: string; name: string; href: string; menu?: string; isNew?: boolean }[] = [
   { id: 'home', name: 'Home', href: '#/' }, { id: 'image', name: 'Image', href: '#/ai/image', menu: 'image' }, { id: 'video', name: 'Video', href: '#/ai/video', menu: 'video' }, { id: 'audio', name: 'Audio', href: '#/audio' }, { id: 'mcp', name: 'MCP', href: '#/mcp' }, { id: 'agent', name: 'Agentic', href: '#/supercomputer' },
@@ -31,7 +32,7 @@ export function Header({ current }: { current: string }) {
     return () => window.removeEventListener('resize',position);
   },[open]);
   useEffect(() => { clearTimeout(timer.current); setOpen(undefined); setMobile(false); }, [route]);
-  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true); } if (e.key === 'Escape') {
+  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && letter(e) === 'k') { e.preventDefault(); setSearch(true); } if (e.key === 'Escape') {
       clearTimeout(timer.current);
       if (box.current?.querySelector('.mega')?.contains(document.activeElement)) box.current.querySelector<HTMLElement>('nav a[aria-expanded=true]')?.focus();
       box.current?.querySelector<HTMLButtonElement>('button[aria-label="Close menu"]')?.focus();

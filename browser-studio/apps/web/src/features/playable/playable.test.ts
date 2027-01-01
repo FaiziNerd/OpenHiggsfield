@@ -7,6 +7,14 @@ import { createRoomHub, type RoomReply } from '../../kit/room-access.ts';
 import { choices, edit, example, keep, openDraft, problem, readProject, remove, saveDraft, start, suggestion, versions, type Project } from './project.ts';
 import { downloadPackage, editable, fromFile, packageDesign } from './package.ts';
 
+it('undoes a typed sentence at once', () => {
+  let draft = edit(start(example('apps')), {...example('apps'), title:'Trip list'});
+  draft = edit(draft, {...draft.now, title:'Trip list,'});
+  for (const title of ['Trip list, 2','Trip list, 20','Trip list, 2027']) draft = edit(draft, {again:{...draft.now, title}});
+  expect(draft.now.title).toBe('Trip list, 2027');
+  expect(edit(draft,'undo').now.title).toBe('Trip list');
+});
+
 it('saves full drafts, supports undo and redo and restores separate snapshots', async () => {
   const p = {...example('games'),title:'Signal',icon:'data:image/png;base64,aW1n',seconds:32,players:2 as const};
   const draft = edit(start(p),{...p,title:'Round two'});

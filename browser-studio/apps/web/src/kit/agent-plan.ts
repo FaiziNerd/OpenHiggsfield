@@ -1,5 +1,5 @@
 import type { ChatToolCall } from '@openhiggsfield/contracts';
-import { creations, isRunning, withinCap, type AgentItem, type AgentJob, type Talk, type ToolResult } from '@openhiggsfield/studio-core';
+import { creations, isBusy, withinCap, type AgentItem, type AgentJob, type Talk, type ToolResult } from '@openhiggsfield/studio-core';
 import { TOOLS } from './agent-tools.ts';
 import { prepareMedia } from './assistant.ts';
 import { confirmStep } from './approval.tsx';
@@ -40,10 +40,10 @@ async function propose(call: ChatToolCall, job: AgentJob, signal: AbortSignal, p
   if ('media' in tool) {
     const earlier = pendingId && creations.find(pendingId);
     const result = (creation: string) => ({ text: 'Made the ' + tool.media + ' with id ' + creation + '.', creation });
-    if (earlier && (earlier.handle || earlier.note === 'resume' || earlier.status === 'done' || isRunning(earlier.id))) {
+    if (earlier && (earlier.handle || earlier.note === 'resume' || earlier.status === 'done' || isBusy(earlier.id))) {
       return { id, label, details: 'Collect the existing result', price: 0, ask: false, async run(link) {
         await link(earlier.id);
-        if (isRunning(earlier.id)) throw Error('This is still running in Library. Wait for it to finish, then retry.');
+        if (isBusy(earlier.id)) throw Error('This is still running in Library. Wait for it to finish, then retry.');
         const collected = earlier.status === 'done' ? earlier : await pickUp(earlier);
         if (collected?.status !== 'done') throw Error('Check this job in Library. No new request was sent.');
         return result(collected.id);

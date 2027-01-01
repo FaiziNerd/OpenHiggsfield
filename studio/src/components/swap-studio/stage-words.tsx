@@ -9,12 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Panel } from "@/components/av/tool-shell";
 import { buildShotPrompt, ROLE_LABELS, secondsLabel, shotDialogue, shotSpeaker, SWAP_STUDIO, voiceLabel, voicesOf, type SwapRole } from "@/lib/catalog/swap-studio";
 import { toastError } from "@/lib/refusals";
+import { clock } from "@/lib/trim-range";
 import { useTranscribe } from "./hooks";
 import { GenChip, JobError, Note, SavedText, usePriceText } from "./parts";
 import type { StageProps } from "./workbench";
 
 const ROLES = Object.keys(ROLE_LABELS) as SwapRole[];
-const stamp = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 
 function RoleSelect({ value, onChange, label, auto }: { value: SwapRole | null; onChange: (v: SwapRole | null) => void; label: string; auto?: SwapRole }) {
   return (
@@ -92,7 +92,7 @@ export function WordsStage({ id, project, clip, gens, estimate, edit }: StagePro
             <ol className="max-h-56 space-y-1 overflow-y-auto rounded-lg bg-muted p-2 text-[12px]" aria-label="Transcript lines">
               {t.cues.map((c, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">{stamp(c.start)}</span>
+                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">{clock(c.start)}</span>
                   {voices.length > 1 && <span className="shrink-0 text-muted-foreground">{voiceLabel(voices, c.speaker || "voice")}</span>}
                   <span className="min-w-0">{c.text}</span>
                 </li>
