@@ -8,11 +8,15 @@ const LIST = 'https://api.fal.ai/v1/models';
 const auth = (c: ProviderContext): Record<string, string> => (c.key ? { authorization: `Key ${c.key}` } : {});
 const CATEGORIES: Record<string, MediaKind> = { 'text-to-image': 'image', 'image-to-image': 'image', 'text-to-video': 'video', 'image-to-video': 'video', 'video-to-video': 'video', 'audio-to-video': 'video', 'text-to-speech': 'audio', 'text-to-audio': 'audio' };
 
-/** A field may be wrapped as "this or null". */
-const plain = (p: any): any => p.enum || p.type ? p : { ...p, ...(p.anyOf ?? p.oneOf ?? []).find((x: any) => x.type && x.type !== 'null') };
-export function readFields(schema: { properties?: Record<string, any>; required?: string[] }): Field[] {
+/** A field may be wrapped as "this or null", or point to a schema next to it, as Replicate does for every list of choices. */
+function plain(p: any, schemas: Record<string, any>): any {
+  if (p.enum || p.type) return p;
+  const options = (p.$ref ? [p] : p.allOf ?? p.anyOf ?? p.oneOf ?? []).map((x: any) => x.$ref ? schemas[x.$ref.split('/').pop()] : x);
+  return { ...p, ...(options.find((x: any) => x?.enum) ?? options.find((x: any) => x?.type && x.type !== 'null')) };
+}
+export function readFields(schema: { properties?: Record<string, any>; required?: string[] }, schemas: Record<string, any> = {}): Field[] {
   return Object.entries(schema.properties ?? {}).map(([name, raw]) => {
-    const p = plain(raw); const required = schema.required?.includes(name) ?? false;
+    const p = plain(raw, schemas); const required = schema.required?.includes(name) ?? false;
     const initial = raw.default != null ? { initial: String(raw.default) } : {};
     if (p.enum) return { name, kind: 'enum', required, values: p.enum, ...initial };
     if (p.type === 'array') return { name, kind: 'urls', required, ...(p.maxItems ? { maxItems: p.maxItems } : {}) };
