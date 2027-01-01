@@ -4,7 +4,7 @@ export type Table = (typeof TABLES)[number];
 let opening: Promise<IDBDatabase> | undefined;
 const NAME = 'openhiggsfield';
 
-function open() {
+export function open() {
   opening ??= new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') return reject(new Error('This browser blocks storage, so nothing can be saved here.'));
     const request = indexedDB.open(NAME, 5);

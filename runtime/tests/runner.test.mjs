@@ -39,6 +39,23 @@ test('verify bytes before publishing a checkpoint and never overwrite an existin
   assert.deepEqual(await readFile(join(directory, fixture.name)), data);
 });
 
+test('an interrupted checkpoint download continues where it stopped', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'studio-resume-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const data = Buffer.from('a checkpoint that takes two attempts');
+  const model = { id: 'two', name: 'two.safetensors', size: data.length, sha: createHash('sha256').update(data).digest('hex') };
+  const offsets = [];
+  const source = stopAt => async (_, offset) => { offsets.push(offset); return new Blob([data.subarray(offset, stopAt)]).stream(); };
+  await assert.rejects(install(model, directory, () => {}, source(10)), /resume/);
+  assert.deepEqual(await readdir(directory), ['.' + model.sha + '.partial']);
+  const progress = [];
+  await install(model, directory, n => progress.push(n), source());
+  assert.deepEqual(offsets, [0, 10]);
+  assert.equal(progress[0], Math.floor(1000 / data.length));
+  assert.deepEqual(await readdir(directory), [model.name]);
+  assert.deepEqual(await readFile(join(directory, model.name)), data);
+});
+
 test('loopback server enforces pairing, origin, license and device choice', async t => {
   let installs = 0;
   const server = runner('test', {

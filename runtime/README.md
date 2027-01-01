@@ -14,6 +14,10 @@ For source checkouts, build the web app first. Then from the repository root run
 
 To reproduce the portable archives on macOS or Linux, put the trusted OpenHiggsfield-source.zip and OpenHiggsfield-pages.zip from the same release into a directory named `release`. From the repository root run `python3 runtime/portable.py release --cache /tmp/open-studio-node` with npm 10 and Python 3.10+. The packager verifies [Node.js distribution hashes](https://nodejs.org/dist/v22.24.0/SHASUMS256.txt), installs dependencies from the runtime lockfile and checks each ZIP.
 
+### Check the setup
+
+**Check setup** in the downloaded folder, or `node runtime/launch.mjs --doctor` from a checkout, prints a [report](doctor.mjs) on ComfyUI, the graphics device, model files and disk space without starting the studio. See [troubleshooting](../docs/troubleshooting.md#check-your-setup).
+
 ## Manual pairing and provider settings
 
 Use the studio's browser tools without a server on GitHub Pages. For local image generation or private provider keys, run this helper on your own computer. One copy can serve image and shared media requests from all four studios. Use the OpenFal runner when also using its console or hosted catalog.

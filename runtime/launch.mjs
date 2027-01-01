@@ -54,7 +54,7 @@ async function manualDirectory(origin) {
   }
 }
 
-async function discover(preferred) {
+export async function discover(preferred) {
   const env = process.env
   if (!env.COMFYUI_DIR) {
     const folder =
@@ -283,7 +283,11 @@ export async function launch({ localPort = port, withProvider = false } = {}) {
   }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  launch({ withProvider: process.argv[2] === '--with-provider' }).catch((err) => {
+  const task =
+    process.argv[2] === '--doctor'
+      ? import('./doctor.mjs').then(async ({ runDoctor }) => void (process.exitCode = await runDoctor()))
+      : launch({ withProvider: process.argv[2] === '--with-provider' })
+  task.catch((err) => {
     console.error(
       err.code === 'EADDRINUSE'
         ? studio + ' may already be running. Close the previous window before restarting.'

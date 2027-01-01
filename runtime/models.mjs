@@ -1,12 +1,10 @@
 import { zImage } from './workflows/z-image.mjs';
-import { installPack } from './pack-install.mjs';
+import { fetchVerified, installPack, locked, stepError } from './pack-install.mjs';
 import { download } from './adapters/huggingface.mjs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stat, link, rm, open } from 'node:fs/promises';
-import { randomUUID, createHash } from 'node:crypto';
-import { pipeline } from 'node:stream/promises';
+import { stat } from 'node:fs/promises';
 export { hardware } from './adapters/hardware.mjs';
 
 export const catalog = [
@@ -106,67 +104,13 @@ export function describeFailure(err, { model, variant, fallback = 'Connection in
 
 export { download };
 
-function checkpointError(step, message, file, cause) {
-  const error = new Error(message, cause ? { cause } : undefined);
-  error.step = step;
-  if (file) error.file = file;
-  if (cause?.code) error.code = cause.code;
-  return error;
-}
-
-// Publish only verified files. A hard link fails safely if another install won the race.
+// Publish only verified files. An interrupted checkpoint download continues where it stopped.
 export async function install(model, directory, report, source = download) {
   if(model.files) return installPack(model,directory,report,source);
-  const destination = join(directory, model.name);
-  const partial = join(directory, '.' + randomUUID() + '.part');
-  const hash = createHash('sha256');
-  let bytes = 0;
-  try {
-    if (await stat(destination).then(() => true, () => false))
-      throw checkpointError('existing-file', 'File already exists. Check your ComfyUI folder and refresh ComfyUI.', model.name);
-    let stream;
-    try {
-      stream = await source(model);
-    } catch (error) {
-      throw checkpointError(
-        error?.code === 'ENOSPC' ? 'disk-space' : 'download',
-        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : (error?.message || 'Connection interrupted. Select Download again to resume.'),
-        model.name,
-        error,
-      );
-    }
-    const file = await open(partial, "wx", 0o600);
-    try {
-      await pipeline(stream, async function* (chunks) {
-        for await (const chunk of chunks) {
-          bytes += chunk.length;
-          if (bytes > model.size) throw checkpointError('download', 'Download larger than expected.', model.name);
-          hash.update(chunk);
-          report(Math.min(99, Math.floor(bytes * 100 / model.size)));
-          yield chunk;
-        }
-      }, file.createWriteStream());
-    } catch (error) {
-      if (error?.step) throw error;
-      throw checkpointError(
-        error?.code === 'ENOSPC' ? 'disk-space' : 'download',
-        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : 'Connection interrupted. Select Download again to resume.',
-        model.name,
-        error,
-      );
-    }
-    if (bytes !== model.size || hash.digest('hex') !== model.sha)
-      throw checkpointError('verify', 'Download failed size or SHA-256 verification.', model.name);
-    try {
-      await link(partial, destination);
-    } catch (error) {
-      throw checkpointError(
-        error?.code === 'ENOSPC' ? 'disk-space' : 'publish',
-        error?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : 'Could not save the verified model file. Check folder permissions and retry.',
-        model.name,
-        error,
-      );
-    }
-    report(100);
-  } finally { await rm(partial, { force: true }); }
+  await locked(join(directory, '.studio-' + (model.id ?? model.name) + '.lock'),
+    'Another studio is installing this model. Check again after it finishes.', async () => {
+      if (await stat(join(directory, model.name)).then(() => true, () => false)) throw stepError('existing-file', 'File already exists. Check your ComfyUI folder and refresh ComfyUI.', model.name);
+      await fetchVerified(directory, model, source, bytes => report(Math.min(99, Math.floor(bytes * 100 / model.size))));
+      report(100);
+    });
 }
