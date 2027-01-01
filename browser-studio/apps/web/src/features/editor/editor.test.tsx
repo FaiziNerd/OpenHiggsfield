@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { addClip, edits, EditConflictError, getEditDrafts, keep, newEdit, reloadEdit, setTransition, type TransitionKind } from '@openhiggsfield/studio-core';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Toasts } from '@openhiggsfield/ui';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { drawFrame, mixSound, Pictures } from '../../kit/edit-renderer/film.ts';
 import Editor from './index.tsx';
+import { editingRoomTabIdentity } from './edit-tab-identity.ts';
 
 const picture = { name: 'Picture', assetId: '', kind: 'image' as const, full: 4, length: 4 };
 const pair = () => addClip(addClip(newEdit(), picture), picture);
@@ -89,6 +90,16 @@ test('edits a legacy timeline with keyboard controls, including undo and caption
   const cue = screen.getByRole('button', { name: 'A word' }); fireEvent.keyDown(cue, { key: 'Delete' });
   expect(edits.find(e.id)!.captions).toEqual([]); fireEvent.click(screen.getByLabelText('Undo'));
   expect(edits.find(e.id)!.captions?.[0]?.text).toBe('A word'); expect(edits.find(e.id)!.titles).toEqual([]);
+});
+
+test('reports a failed tab claim and clears the warning when recovery becomes available', async () => {
+  const edit = newEdit();
+  await edits.save(edit);
+  vi.spyOn(editingRoomTabIdentity, 'claim').mockRejectedValueOnce(new Error('Tab storage blocked.')).mockResolvedValue('retry');
+  render(<Editor path={[edit.id]} query={new URLSearchParams()} />);
+  expect(await screen.findByText(/Tab storage blocked.*recovery drafts/, {}, { timeout: 4000 })).toBeTruthy();
+  fireEvent(window, new Event('pageshow'));
+  await waitFor(() => expect(screen.queryByText(/Tab storage blocked/)).toBeNull());
 });
 
 test('a stale save keeps local changes and never reports a successful save', async () => {

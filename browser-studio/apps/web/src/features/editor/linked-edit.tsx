@@ -110,7 +110,8 @@ export default function Editor({ path, query }: PageProps) {
   }, [markConflict, updateLocalDrafts]);
   useEffect(() => {
     const claim = () => {
-      void getTabId().catch(() => {});
+      // getTabId shows the recovery warning. A failed reclaim also invalidates the old owner.
+      void getTabId().catch(() => setTabId(undefined));
     };
     const release = () => {
       setTabId(undefined);
