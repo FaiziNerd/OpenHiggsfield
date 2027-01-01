@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Archive, FolderOpen, Film, ImagePlus, Music, Plus, Save, Video } from 'lucide-react';
-import { addClip, addCreation, asset, creations, editDraftUpdates, edits, getEditDrafts, lengthOf, newEdit, type Edit } from '@openhiggsfield/studio-core';
+import { addClip, addCreation, asset, creations, editDraftUpdates, edits, getEditDrafts, lengthOf, newEdit, notesFor, type Edit } from '@openhiggsfield/studio-core';
 import { Button, Empty, toast } from '@openhiggsfield/ui';
 import type { PageProps } from '../../features.ts';
 import { lengthOfMedia } from '../../kit/duration.ts';
+import { IncludedFiles, type FileReview } from '../../kit/included-files.tsx';
 import { useLive } from '../../kit/live.ts';
 import { clock, ending, kindOf, save, type Media } from '../../kit/media.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
@@ -100,6 +101,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
   const [error, fail] = useState('');
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [included, check] = useState<FileReview>();
   const [control] = useState(() => new AbortController());
   const room = useRef<Room>(undefined);
   const sourceId = source?.id ?? draft.room?.sourceId;
@@ -219,7 +221,12 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
           <MediaButton accept="audio" label="Add sound from Library" many onPick={add}><Music size={16}/>Sound</MediaButton>
           <button className="chip" onClick={() => void run(async editor => { await editor.save(); toast('Project saved.'); })}><Save size={15}/>Save</button>
           <button className="chip" title="Include the original media and editable timeline" onClick={() => void run(async editor => {
-            save(await editor.archive(), title.replace(/[^\p{L}\p{N} -]/gu,'_') + '.studio.zip');
+            setStatus('Checking project files…');
+            const files = (await editor.sources()).map(({ full, uses, ...file }) => ({ ...file, notes: notesFor(file.kind, full, uses) }));
+            check({ files, skipsMissing: true, async save() {
+              try { save(await editor.archive(), title.replace(/[^\p{L}\p{N} -]/gu,'_') + '.studio.zip'); }
+              finally { setStatus(''); }
+            } });
           })}><Archive size={15}/>Download project</button>
         </fieldset>
         {sourceId && <a className="chip" href={to(pathFor(sourceId))}>Original timeline</a>}
@@ -227,6 +234,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
       {status && <span role="status">{status}</span>}
       {error && <span role="alert">{error}</span>}
     </div>
+    {included && <IncludedFiles review={included} onClose={() => check(undefined)} />}
     <div className="room-window"><iframe src="./editing-room.html" title="Multitrack editor" allow="fullscreen" onLoad={e => void open(e.currentTarget)}/></div>
   </section>;
 }

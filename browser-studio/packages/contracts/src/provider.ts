@@ -20,6 +20,8 @@ export interface ProviderContext {
   /** Supplied by the page so providers stay independent of the on-device package. */
   speak?: (options: { text: string; voice: string; speed: number; signal?: AbortSignal; onStatus?: (text: string) => void }) => Promise<Blob>;
   makeSprite?: (options: { prompt: string; seed: number; signal?: AbortSignal; onProgress: (percent: number, label: string) => void }) => Promise<Blob>;
+  /** False once the user disconnects the source or changes its key. Checked before a waiting request is sent again. */
+  connected?: () => boolean;
   fetch?: typeof fetch;
   /** Pause between status checks. Tests set it to 0. */
   pause?: number;

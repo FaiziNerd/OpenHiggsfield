@@ -177,3 +177,40 @@ it('refreshes the shelf after queued stale saves conflict and allows a later sav
   expect(await first.readOne<{ name: string; _revision: number }>('edits', edit.id))
     .toMatchObject({ name: 'Saved after reload', _revision: 2 });
 });
+
+/** The first tab holds the job while the second one, loaded before the job number arrived, waits. */
+async function waiting(provider: Provider) {
+  let accept!: () => void, close!: () => void;
+  const accepted = new Promise<void>(resolve => { accept = resolve; });
+  const one = await tab();
+  const old = { id: 'made_1', kind: 'image', status: 'running', prompt: 'cat', provider: 'test', model: 'm', modelName: '', from: 'image', createdAt: 1 } as const;
+  await one.creations.save(old);
+  const two = await tab();
+  await two.creations.load();
+  const held = locks.request('openhiggsfield.job.made_1', () => new Promise<void>(resolve => { close = resolve; accept(); }));
+  await accepted;
+  const again = two.resume(two.creations.items.get()[0]!, provider, context);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  return { one, two, old, again, close: async () => { close(); await held; } };
+}
+
+it('collects with the job number saved after the second tab started waiting', async () => {
+  const { provider, finish, collected } = slow(true);
+  const { one, old, again, close } = await waiting(provider);
+  await one.creations.save({ ...old, handle: { id: 'job' } });
+  await close();
+  finish();
+  expect(await again).toMatchObject({ id: old.id, status: 'done' });
+  expect(collected).toHaveBeenCalledWith({ id: 'job' }, expect.anything());
+});
+
+it('does not bring back a job that was removed while the second tab waited', async () => {
+  const { provider, collected } = slow(true);
+  const { one, two, old, again, close } = await waiting(provider);
+  await one.removeCreation(old.id);
+  await close();
+  await again;
+  expect(await one.readAll('creations')).toHaveLength(0);
+  expect(two.creations.items.get()).toHaveLength(0);
+  expect(collected).not.toHaveBeenCalled();
+});

@@ -6,6 +6,7 @@ import { launcher } from './launcher.ts';
 import { useLive } from './live.ts';
 import { applyDeviceStatus, disconnect } from './studio.ts';
 import { checkpointLabel } from './setup-models.ts';
+import { SetupDiagnostics } from './setup-diagnostics.tsx';
 
 export function DeviceCard({ onDone }: { onDone?: () => void }) {
   const saved = useLive(sources).device;
@@ -84,5 +85,7 @@ export function DeviceCard({ onDone }: { onDone?: () => void }) {
         <a className="btn btn-soft" key={name} href={'#/ai/image?model=' + encodeURIComponent('device/' + name)} onClick={onDone}>Open {checkpointLabel(name)} manually</a>)}
     </div>}
     {(error || status?.error) && <p className="bad-text small" role="alert">{error || status?.error}</p>}
+    {(error || status?.error || (status && (!status.comfy || (!choice && !status.models.length && !status.installing)))) &&
+      <SetupDiagnostics status={status} error={error} />}
   </section>;
 }

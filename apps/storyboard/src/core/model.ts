@@ -68,30 +68,44 @@ const clamp = (value: unknown, low: number, high: number, fallback: number) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : fallback;
 const optional = (key: "imageId" | "videoId", value: unknown) => (typeof value === "string" ? { [key]: value } : {});
 
+/** Keeps a stored id unless it is missing or already taken. */
+const uniqueId = (value: unknown, prefix: string, taken: Set<string>) => {
+  const id = text(value) && !taken.has(text(value)) ? text(value) : newId(prefix);
+  taken.add(id);
+  return id;
+};
+
 /** Turns stored or imported data into a safe Project. Throws if it is not a project at all. */
 export function normalizeProject(input: unknown): Project {
   const raw = record(input);
   if (raw.version !== 1 || !Array.isArray(raw.shots)) throw new Error("Not an OpenHiggsfield project");
+  const charIds = new Set<string>();
+  const shotIds = new Set<string>();
+  // A shot that lists a repeated character id keeps both characters.
+  const copies: [from: string, to: string][] = [];
+  const characters = list(raw.characters).map((c) => {
+    const id = uniqueId(c.id, "char", charIds);
+    if (text(c.id) && id !== c.id) copies.push([text(c.id), id]);
+    return { id, name: text(c.name), description: text(c.description), wardrobe: text(c.wardrobe), ...optional("imageId", c.imageId) };
+  });
+  const cast = (value: unknown) => {
+    const ids: string[] = Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
+    return [...ids, ...copies.filter(([from]) => ids.includes(from)).map(([, to]) => to)];
+  };
   return {
     version: 1,
     title: text(raw.title, "Untitled"),
     look: text(raw.look),
-    characters: list(raw.characters).map((c) => ({
-      id: text(c.id) || newId("char"),
-      name: text(c.name),
-      description: text(c.description),
-      wardrobe: text(c.wardrobe),
-      ...optional("imageId", c.imageId),
-    })),
+    characters,
     shots: list(raw.shots).map((s) => ({
-      id: text(s.id) || newId("shot"),
+      id: uniqueId(s.id, "shot", shotIds),
       title: text(s.title, "Shot"),
       durationSec: clamp(s.durationSec, 1, 60, 3),
       framing: FRAMINGS.includes(s.framing as Framing) ? (s.framing as Framing) : "medium",
       move: MOVES.includes(s.move as Move) ? (s.move as Move) : "static",
       speed: clamp(s.speed, 0.25, 2, 1),
       action: text(s.action),
-      characterIds: Array.isArray(s.characterIds) ? s.characterIds.filter((id) => typeof id === "string") : [],
+      characterIds: cast(s.characterIds),
       ...optional("imageId", s.imageId),
       ...optional("videoId", s.videoId),
       extras: record(s.extras),

@@ -19,6 +19,12 @@ export async function downloadButton(page, control, timeout = 15000) {
   const path = await bounded(file.path(), timeout, 'Completing download from ' + control);
   return readFile(path);
 }
+// Editable projects list their originals before the download starts.
+export async function downloadProject(page, control) {
+  await control.click();
+  const list = page.getByRole('dialog', { name: 'Check included files' });
+  return downloadButton(page, list.getByRole('button', { name: 'Save project file', exact: true }));
+}
 
 // This function is serialized into the browser by Playwright. Pausing or seeking can
 // return a decoded video to HAVE_METADATA without ever firing loadeddata again.

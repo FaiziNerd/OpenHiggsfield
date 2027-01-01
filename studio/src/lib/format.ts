@@ -30,8 +30,11 @@ export function elapsed(from: number, to = Date.now()): string {
 /** File space in binary units, as the account limits are written (1 GB = 2^30 bytes): "0 MB", "512 KB", "340 MB", "1.3 GB", "3 GB". */
 export function storageSize(bytes: number): string {
   if (bytes <= 0) return "0 MB";
-  if (bytes < 2 ** 20) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  if (bytes < 2 ** 30) return `${Math.round(bytes / 2 ** 20)} MB`;
+  // Round first: just under the next unit reads as "1 MB", not "1024 KB".
+  const kb = Math.max(1, Math.round(bytes / 1024));
+  if (kb < 1024) return `${kb} KB`;
+  const mb = Math.round(bytes / 2 ** 20);
+  if (mb < 1024) return `${mb} MB`;
   return `${Number((bytes / 2 ** 30).toFixed(1))} GB`;
 }
 

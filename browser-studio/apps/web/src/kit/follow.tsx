@@ -105,7 +105,7 @@ function TrackDialog({ source, assetId, framing, change, url, close }: Props & {
         step={.001} value={time} show={time.toFixed(3) + ' s'} onChange={seek} />}
       <div className="row wrap">
         {marks.map(mark => <Button key={mark.time} size="small" disabled={busy} onClick={() => seek(mark.time)}>
-          {mark.time ? 'Correction ' + mark.time.toFixed(2) + ' s' : 'Start'}
+          {mark.time ? <>Correction {mark.time.toFixed(2)} s</> : 'Start'}
         </Button>)}
         {marked && marked.time > 0 && <Button size="small" disabled={busy} onClick={() => {
           setMarks(marks.filter(p => p !== marked)); setPath(undefined);

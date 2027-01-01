@@ -1710,7 +1710,10 @@ function notesFor(settings: EpisodeSettings, seconds: number): { notes?: string[
   if (m.music) {
     const clip = clipBedFor(settings);
     const plan = musicPlan(getModel(m.music), m.loop ? getModel(m.loop) : undefined, seconds, clip?.seconds);
-    const minutes = (s: number) => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min${Math.round(s % 60) ? ` ${Math.round(s % 60)} s` : ""}`);
+    const minutes = (s: number) => {
+      const whole = Math.round(s);
+      return whole < 60 ? `${whole} s` : `${Math.floor(whole / 60)} min${whole % 60 ? ` ${whole % 60} s` : ""}`;
+    };
     if (clip) notes.push("The music bed is your clip's soundtrack with the talking taken out.");
     if (clip && plan.loop?.crossfade) notes.push(`Your clip is ${minutes(plan.bed)} long, so its soundtrack loops with a ${plan.loop.crossfade}-second crossfade to cover the film.`);
     else if (plan.loop?.crossfade) notes.push(`The music is made ${minutes(plan.bed)} long, then looped with a ${plan.loop.crossfade}-second crossfade to cover the film.`);

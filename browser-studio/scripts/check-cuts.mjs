@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkBrowser, root } from './check-browser.mjs';
-import { delta, downloadButton, exportMovie, frame } from './editor-output.mjs';
+import { delta, downloadProject, exportMovie, frame } from './editor-output.mjs';
 
 const path = join(root, 'docs/animatic/last-bend.mp4');
 const original = await readFile(path);
@@ -112,7 +112,7 @@ await checkBrowser(async context => {
   assert.ok(errors.every(e => e < 5) && delta(end, originalEnd) > 10);
   await link('Reopen edit').click();
   await link('Share editable timeline').click();
-  const edit = await downloadButton(page, button('Save editable timeline'));
+  const edit = await downloadProject(page, button('Save editable timeline'));
   const at = 12 + edit.readUInt32BE(8), data = JSON.parse(edit.toString('utf8', 12, at));
   assert.deepEqual(data.clips.map(c => [c.start, c.length, c.volume]), [[0, 4, 0], [4, 1, 0], [5, 1, 0]]);
   assert.ok(edit.subarray(at, at + original.length).equals(original));

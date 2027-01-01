@@ -1,6 +1,7 @@
 import { PlainError, type ProviderContext } from '@openhiggsfield/contracts';
+import { inLine } from './line.ts';
 
-const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+export const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) return reject(signal.reason);
   const stop = () => { clearTimeout(timer); reject(signal!.reason); };
   const timer = setTimeout(() => { signal?.removeEventListener('abort', stop); resolve(); }, ms);
@@ -9,7 +10,8 @@ const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, r
 
 /** Pulls the readable part out of the many shapes services use for errors. */
 export function reason(body: unknown, status: number): string {
-  const b = body as Record<string, any> | null;
+  // Google wraps some errors in a list.
+  const b = (Array.isArray(body) ? body[0] : body) as Record<string, any> | null;
   const first = Array.isArray(b?.detail) ? b.detail[0]?.msg : b?.detail;
   const text = b?.error?.message ?? b?.message ?? (typeof first === 'string' ? first : first?.message) ?? (typeof b?.error === 'string' ? b.error : undefined);
   if (typeof text === 'string' && text.trim()) return text.trim().slice(0, 300);
@@ -19,20 +21,21 @@ export function reason(body: unknown, status: number): string {
   return `it answered with code ${status}`;
 }
 
-export interface Call { method?: string; headers?: Record<string, string>; json?: unknown; body?: BodyInit; /** The request may cost money, so an unclear answer says so. */ paid?: boolean }
+export interface Call { method?: string; headers?: Record<string, string>; json?: unknown; body?: BodyInit; /** The request may cost money, so an unclear answer says so. */ paid?: boolean; /** Wait and send again while the service answers that it gets too many requests. */ patient?: boolean }
 
 export async function call(service: string, url: string, context: ProviderContext, options: Call = {}): Promise<Response> {
   const run = context.fetch ?? fetch;
   let response: Response;
   try {
-    response = await run(url, {
+    const send = () => run(url, {
       method: options.method ?? (options.json !== undefined || options.body ? 'POST' : 'GET'),
       headers: { ...(options.json !== undefined ? { 'content-type': 'application/json' } : {}), ...options.headers },
       ...(options.json !== undefined ? { body: JSON.stringify(options.json) } : options.body ? { body: options.body } : {}),
       ...(context.signal ? { signal: context.signal } : {}),
     });
+    response = await (options.patient ? inLine(service, context, send) : send());
   } catch (error) {
-    if (context.signal?.aborted) throw error;
+    if (context.signal?.aborted || error instanceof PlainError) throw error;
     throw new PlainError(`Could not reach ${service}.${options.paid ? ' It may still have started the job, so check your history there before you try again.' : ''}`, options.paid);
   }
   if (!response.ok) {
@@ -40,8 +43,9 @@ export async function call(service: string, url: string, context: ProviderContex
     if (url.startsWith('/api/imagineart/') && response.status === 429) {
       throw new FinalError(reason(body, response.status));
     }
+    if (response.status === 404) throw new NotFoundError(`${service}: ${reason(body, 404)}.`.replace('..', '.'));
     const unclear = Boolean(options.paid && response.status >= 500);
-    throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}`.replace('..', '.'), unclear);
+    throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}${options.patient && response.status === 429 ? ' This request was refused, so it is not charged.' : ''}`.replace('..', '.'), unclear);
   }
   return response;
 }
@@ -71,8 +75,24 @@ export async function poll<T>(service: string, context: ProviderContext, seconds
 /** The service said the job is over and there is nothing to collect. */
 export class FinalError extends PlainError { constructor(message: string) { super(message); this.name = 'FinalError'; } }
 
+function isAllowedDownloadUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'data:') return true;
+    if (parsed.username || parsed.password || !parsed.hostname) return false;
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === '[::1]');
+  } catch {
+    return false;
+  }
+}
+
+/** The address is unknown, so nothing was started or charged there. */
+export class NotFoundError extends PlainError { constructor(message: string) { super(message); this.name = 'NotFoundError'; } }
+
 export async function download(service: string, url: string, context: ProviderContext, headers: Record<string, string> = {}): Promise<Blob> {
-  if (!/^(https:\/\/|data:|http:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/])/.test(url)) throw new PlainError(`${service} sent a link this app will not open.`);
+  if (!isAllowedDownloadUrl(url)) throw new PlainError(`${service} sent a link this app will not open.`);
   const response = await call(service, url, context, { headers });
   const blob = await response.blob().catch((error: unknown) => {
     if (context.signal?.aborted) throw error;

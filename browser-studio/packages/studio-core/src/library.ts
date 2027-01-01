@@ -302,10 +302,11 @@ export async function showSaved(id: string) {
   const rows = await readAll<Creation>('creations');
   creations.items.set(now => {
     const news = rows.filter(row => row.id === id || !now.some(item => item.id === row.id));
-    return [...now.filter(item => !news.some(row => row.id === item.id)), ...news].sort(newest);
+    return [...now.filter(item => item.id !== id && !news.some(row => row.id === item.id)), ...news].sort(newest);
   });
 }
-export const savedCreation = (id: string) => readOne<Creation>('creations', id).catch(() => undefined);
+/** The stored entry, or `unread` when storage cannot be read. */
+export const savedCreation = (id: string, unread?: Creation) => readOne<Creation>('creations', id).catch(() => unread);
 export async function removeCreation(id: string) {
   const item = creations.find(id);
   // A job that failed here may have been finished by another tab since. Show that result instead of deleting it.

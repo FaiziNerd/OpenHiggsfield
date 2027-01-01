@@ -5,9 +5,19 @@ import { mediaConflict } from '../spec.ts';
 export interface DeviceChoice {
   id: string; name: string; url: string; license: string; gb: number; installed: boolean;
 }
+export interface SetupFailure {
+  step: string;
+  model?: string;
+  variant?: string;
+  file?: string;
+  reason: string;
+}
 export interface Device {
   gpu: string; memoryGB: number; vramGB: number; diskGB: number | null; reason: string;
   comfy: boolean; installing: boolean; progress: number; error?: string; models: string[];
+  failure?: SetupFailure;
+  installingModel?: string;
+  unified?: boolean;
   recommendation: DeviceChoice | null;
   manualOptions?: DeviceChoice[];
   providers?: string[];
@@ -19,6 +29,7 @@ export interface VideoChoice {
   model: string; name: string; license: string; gb: number;
   installed: boolean; ready: boolean; canInstall: boolean; reason?: string;
   variant?: 'standard' | 'compact';
+  missingNodes?: string[];
   supportsReference?: boolean;
   referenceMode?: 'guide' | 'first-frame' | 'none';
 }
