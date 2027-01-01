@@ -26,6 +26,7 @@ import {
   exportProjectBundleStreaming,
   downloadBundle,
 } from '../services/bundle-export-service'
+import type { Project } from '@/types/project'
 import { formatDuration } from '@/shared/utils/time-utils'
 import { formatBytes } from '@/shared/utils/format-utils'
 
@@ -33,9 +34,10 @@ export interface BundleExportDialogProps {
   open: boolean
   onClose: () => void
   projectId: string
-  onBeforeExport?: () => Promise<void>
+  projectSnapshot: Project
   /** Pre-acquired file handle for streaming export (avoids native picker inside modal) */
   fileHandle?: FileSystemFileHandle
+  onRecoveryExported?: () => void
 }
 
 type ExportStatus = 'idle' | 'saving' | 'exporting' | 'completed' | 'failed'
@@ -59,8 +61,9 @@ export function BundleExportDialog({
   open,
   onClose,
   projectId,
-  onBeforeExport,
+  projectSnapshot,
   fileHandle,
+  onRecoveryExported,
 }: BundleExportDialogProps) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<ExportStatus>('idle')
@@ -107,25 +110,26 @@ export function BundleExportDialog({
     setProgress({ percent: 0, stage: 'collecting' })
 
     try {
-      // Save project first if callback provided
-      if (onBeforeExport) {
-        await onBeforeExport()
-      }
-
       setStatus('exporting')
 
       let exportResult: ExportResult
 
       if (fileHandle) {
         // Streaming path: write directly to the pre-acquired file handle
-        exportResult = await exportProjectBundleStreaming(projectId, fileHandle, (p) => {
-          setProgress(p)
-        })
+        exportResult = await exportProjectBundleStreaming(
+          projectId,
+          fileHandle,
+          (p) => setProgress(p),
+          projectSnapshot,
+        )
+        onRecoveryExported?.()
       } else {
         // Fallback: in-memory export
-        exportResult = await exportProjectBundle(projectId, (p) => {
-          setProgress(p)
-        })
+        exportResult = await exportProjectBundle(
+          projectId,
+          (p) => setProgress(p),
+          projectSnapshot,
+        )
       }
 
       setResult(exportResult)
@@ -134,7 +138,7 @@ export function BundleExportDialog({
       setError(err instanceof Error ? err.message : t('projects.bundleExport.exportFailed'))
       setStatus('failed')
     }
-  }, [projectId, onBeforeExport, fileHandle, t])
+  }, [projectId, projectSnapshot, fileHandle, onRecoveryExported, t])
 
   // Auto-start export when dialog opens
   useEffect(() => {
@@ -159,6 +163,7 @@ export function BundleExportDialog({
   const handleDownload = () => {
     if (result) {
       downloadBundle(result)
+      onRecoveryExported?.()
     }
   }
 

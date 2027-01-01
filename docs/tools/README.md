@@ -36,6 +36,7 @@ Start with a task below. Each guide links to the hosted studio. If you’re usin
 | --- | --- |
 | Generate a clip or animate a portrait | [Create video](video.md) · [Recreate](recreate.md) · [Lip sync](lip-sync.md) |
 | Change frame rate, crop or aspect ratio | [Edit video](video-edit.md) · [Reframe](reframe.md) |
+| Smooth out shaky footage | [Steady a clip](steady.md) |
 | Assemble a movie, edit a time range or follow another clip’s timing | [Editing Room](editing-room.md) · [Moments](moments.md) · [Match cuts](match-cuts.md) |
 | Create a voiceover, dialogue, music or sound effects | [Audio](audio.md) · [Chatterbox](audio.md#record-with-chatterbox) · [Two speakers](two-speakers.md) |
 | Add sounds or replace a soundtrack | [Mix with video](mix-audio.md) · [Translate](translate.md) |

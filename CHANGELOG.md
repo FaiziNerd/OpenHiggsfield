@@ -10,6 +10,18 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list shows what your browser can write. In browsers without H.264, movies across the studio are now encoded frame by frame as VP9 instead of being recorded while they play. See [Editing Room](docs/tools/editing-room.md#choose-an-export-format).
 
+### Steady a shaky clip
+
+[Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.
+
+### Cut the pauses out of a recording
+
+**Find pauses** in a linked timeline marks the silent parts of a voiceover or a talking clip. Choose which to remove and the picture, voice, captions, titles and effects close up together, while music plays on. It runs in the browser, and one Undo brings everything back.
+
+### Export at the right loudness
+
+Check the loudness and peaks of a linked timeline in Editing Room before you export it. **Export loudness** can prevent distortion or match a level for online video, speech or broadcast. **Mix with video** has the same choice. Existing edits export as before.
+
 ### Cut a storyboard on the beat
 
 Storyboard Generator finds the tempo of an animatic soundtrack in the browser and moves every cut to the nearest beat, or every two, four or eight beats. A beat line compares the old and new cuts before anything changes, and Undo restores the previous timing. Production files keep shot lengths to the hundredth of a second. See [Animatic](docs/tools/animatic.md).

@@ -11,6 +11,8 @@ Under **Local video export**, choose a conversion and select **Convert locally**
 - **Smoother video** estimates intermediate frames for a 30, 48 or 60 fps export. Try a slow pan first and check moving edges for distortion.
 - **SDR to HDR** maps Rec. 709 colour to BT.2020 with a 10-bit PQ transfer curve. Clipped highlights stay clipped. Use a browser that can encode 10-bit VP9 and a player that supports it.
 
+To smooth out handheld movement, choose [Steady in browser](steady.md).
+
 ## Ask a model to change the scene
 
 Select a connected model that accepts video and text instructions. Choose **Edit video** and describe a change, or choose **Extend** and describe what happens next. Review the settings and choose **Generate**. Each preset adds a request to the prompt, so results depend on the model.
