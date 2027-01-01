@@ -11917,7 +11917,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-i18next 26.7.2
+i18next 27.2.17
 MIT
 https://www.npmjs.com/package/i18next
 ==============================================================================

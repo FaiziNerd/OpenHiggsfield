@@ -291,7 +291,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | guid-typescript 1.0.9 | ISC |
 | hachure-fill 0.5.2 | MIT |
 | html-parse-stringify 4.0.1 | MIT |
-| i18next 26.7.2 | MIT |
+| i18next 27.2.17 | MIT |
 | i18next-browser-languagedetector 8.3.2 | MIT |
 | iconv-lite 0.6.3 | MIT |
 | idb 8.0.4 | ISC |
