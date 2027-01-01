@@ -21,7 +21,8 @@ Choose **Edit a tracked or masked section** or open an existing **Linked timelin
 1. In **Media**, use **Add clips** or **Picture**. Drag clips to reorder them. To split a shot, select it, place the playhead inside it and press **S**. Use the **+** between clips to add a transition and adjust **Overlap**.
 2. Add a **Title** or **Sound** and drag it to the right time. Open **Moments** to change a selected range.
 3. Under **Captions**, enter lines or import SRT or VTT. **Transcribe English** runs Whisper Tiny in the browser after a first download of up to 69 MB. Check the words and timing.
-4. Choose **Export** to download the movie and save a copy to Library. The timeline saves separately. Wait for **Saving…** to clear before leaving.
+4. Under **Loudness**, choose **Check loudness** to measure the finished mix. Sounds that play together add up, and peaks above 0 dB distort. Set **Export loudness** to **Prevent distortion only**, or pick a level for online video, speech or broadcast. A quiet mix is raised by up to 20 dB, with its highest peaks held at −1 dB. If that would flatten the peaks too much, the export stays quieter than the target. The preview keeps the timeline levels.
+5. Choose **Export** to download the movie and save a copy to Library. The timeline saves separately. Wait for **Saving…** to clear before leaving.
 
 To keep the effects editable on another computer, choose **Edits → Share or import timeline → Save editable timeline**. See [Share or import projects](projects.md) to reopen the `.ohfedit` file.
 

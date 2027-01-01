@@ -10,9 +10,29 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 **Find pauses** in a linked timeline marks the silent parts of a voiceover or a talking clip. Choose which to remove and the picture, voice, captions, titles and effects close up together, while music plays on. It runs in the browser, and one Undo brings everything back.
 
+### Export at the right loudness
+
+Check the loudness and peaks of a linked timeline in Editing Room before you export it. **Export loudness** can prevent distortion or match a level for online video, speech or broadcast. **Mix with video** has the same choice. Existing edits export as before.
+
+### Cut a storyboard on the beat
+
+Storyboard Generator finds the tempo of an animatic soundtrack in the browser and moves every cut to the nearest beat, or every two, four or eight beats. A beat line compares the old and new cuts before anything changes, and Undo restores the previous timing. Production files keep shot lengths to the hundredth of a second. See [Animatic](docs/tools/animatic.md).
+
+### Google Gemini as a source
+
+Connect a Google AI Studio key in Sources to make Nano Banana pictures, Gemini Omni video and Gemini speech directly with Google. See [the setup guide](docs/provider.md#google-gemini).
+
+### Batches wait for busy providers
+
+When a provider answers that it gets too many requests, the studio waits and sends the refused job again instead of losing it. Refused jobs wait in one line per account, show how long they wait and can be stopped. This covers paid pictures, video and sound from ImagineArt, fal, Replicate, OpenRouter and ElevenLabs.
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.
+
+### Fixes
+
+- The list of elements that opens on `@` in a prompt can be used from the keyboard: the arrow keys choose, and Enter or Tab inserts. Enter no longer inserts an element while an input method is still composing a word.
 
 ## [1.0.0](https://github.com/imagine-art/OpenHiggsfield/releases/tag/v1.0.0) · 29 December 2026
 

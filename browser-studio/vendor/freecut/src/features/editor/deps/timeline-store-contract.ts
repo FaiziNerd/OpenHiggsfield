@@ -89,4 +89,8 @@ export {
   updateMarker,
   updateTransition,
 } from '@/features/timeline/stores/timeline-actions'
-export { loadTimeline, saveTimeline } from '@/features/timeline/stores/timeline-persistence'
+export {
+  buildTimelineFromStores,
+  loadTimeline,
+  saveTimeline,
+} from '@/features/timeline/stores/timeline-persistence'

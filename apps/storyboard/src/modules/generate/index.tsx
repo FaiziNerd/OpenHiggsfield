@@ -4,13 +4,17 @@ import type { Project, Shot } from "../../core/model.ts";
 import { updateProject, useProject, useSelectedShot } from "../../core/store.ts";
 import type { UiModule } from "../../modules.ts";
 import { saveTake } from "../takes/takes.ts";
-import { api, clipSeconds, defaultPrompt } from "./request.ts";
+import { api, ApiError, clipSeconds, defaultPrompt } from "./request.ts";
 
 /** Changes one shot's data without overwriting edits made while a job was running. */
 const change = (shotId: string, edit: (shot: Shot) => Shot) =>
   updateProject((p) => ({ ...p, shots: p.shots.map((s) => (s.id === shotId ? edit(s) : s)) }));
 const jobOf = (shot: Shot) => (shot.extras.generate as { jobId?: string } | undefined)?.jobId;
-const setJob = (shotId: string, jobId?: string) => change(shotId, (s) => ({ ...s, extras: { ...s.extras, generate: { jobId } } }));
+const setGenerate = (shotId: string, generate: { jobId?: string; pending?: boolean }) =>
+  change(shotId, (s) => ({ ...s, extras: { ...s.extras, generate } }));
+const setJob = (shotId: string, jobId?: string) => setGenerate(shotId, { jobId });
+// Saved with the project, so a start whose answer never arrived is still known after a reload.
+const pendingOf = (shot: Shot) => !!(shot.extras.generate as { pending?: boolean } | undefined)?.pending;
 
 // Kept in memory only, so it survives switching tabs but not a reload.
 let rememberedKey = "";
@@ -30,6 +34,7 @@ function Form({ project, shot }: { project: Project; shot: Shot }) {
   const stop = useRef(new AbortController());
   const clip = useAssetUrl(shot.videoId);
   const jobId = jobOf(shot);
+  const unanswered = pendingOf(shot) && !starting.has(shot.id);
   const seconds = clipSeconds(shot);
 
   useEffect(() => {
@@ -86,10 +91,20 @@ function Form({ project, shot }: { project: Project; shot: Shot }) {
       }
       setStatus("Starting...");
       const model = useImage ? "kling-4.0-frames" : "kling-4.0";
-      const job = (await (await api("start", key, { method: "POST", body: JSON.stringify({ model, prompt, duration: seconds, resolution, image_url }) })).json()) as { id: string };
-      setJob(shot.id, job.id);
+      setGenerate(shot.id, { pending: true });
+      let id: string;
+      try {
+        ({ id } = (await (await api("start", key, { method: "POST", body: JSON.stringify({ model, prompt, duration: seconds, resolution, image_url }) })).json()) as { id: string });
+        if (!id) throw new Error("ImagineArt did not return a job id.");
+      } catch (error) {
+        starting.delete(shot.id);
+        // Only a refusal proves nothing was charged. Otherwise the shot stays blocked.
+        setGenerate(shot.id, { pending: !(error instanceof ApiError && error.rejected) });
+        throw error;
+      }
       starting.delete(shot.id);
-      await follow(job.id);
+      setJob(shot.id, id);
+      await follow(id);
     }).finally(() => starting.delete(shot.id));
   };
 
@@ -107,10 +122,12 @@ function Form({ project, shot }: { project: Project; shot: Shot }) {
         <span className="muted">{seconds} s clip{seconds !== shot.durationSec ? " (the model takes 3 to 30 s)" : ""}</span>
       </div>
       <div className="row">
-        <button disabled={busy || starting.has(shot.id) || !key || !prompt.trim() || !!jobId} onClick={generate}>Generate video (uses credits)</button>
+        <button disabled={busy || starting.has(shot.id) || unanswered || !key || !prompt.trim() || !!jobId} onClick={generate}>Generate video (uses credits)</button>
         {jobId && <button disabled={busy || !key} onClick={() => void run(() => follow(jobId))}>Check job</button>}
         {jobId && <button disabled={busy} onClick={() => confirm("Stop tracking this job? It may still finish and be charged.") && setJob(shot.id)}>Forget job</button>}
+        {unanswered && <button disabled={busy} onClick={() => confirm("Did you check your ImagineArt history? Generating again can charge you twice.") && setJob(shot.id)}>Allow another try</button>}
       </div>
+      {unanswered && <p className="muted">A start for this shot got no clear answer and may have been charged. Check your ImagineArt history before trying again.</p>}
       <p role="status">{status}</p>
       {clip && <video src={clip} controls className="frame" />}
     </>

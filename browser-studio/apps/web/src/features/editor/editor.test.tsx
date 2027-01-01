@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { addClip, edits, keep, newEdit, setTransition, type TransitionKind } from '@openhiggsfield/studio-core';
+import { addClip, edits, EditConflictError, getEditDrafts, keep, newEdit, reloadEdit, setTransition, type TransitionKind } from '@openhiggsfield/studio-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Toasts } from '@openhiggsfield/ui';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { drawFrame, mixSound, Pictures } from '../../kit/edit-renderer/film.ts';
 import Editor from './index.tsx';
@@ -12,12 +13,23 @@ function surface() {
   return { canvas: { width: 1280, height: 720 }, save: vi.fn(), restore: vi.fn(), translate: vi.fn(), scale: vi.fn(), drawImage: vi.fn(), fillRect: vi.fn(), fillText: vi.fn(), strokeText: vi.fn(), measureText: () => ({ width: 20 }), beginPath: vi.fn(), rect: vi.fn(), clip: vi.fn(), globalAlpha: 1, filter: 'none' };
 }
 let g: ReturnType<typeof surface>;
+function makeRoomLocks(): LockManager {
+  const held = new Set<string>();
+  return {
+    request: (name: string, _options: LockOptions, callback: (lock: Lock | null) => Promise<void> | void) => {
+      if (held.has(name)) return Promise.resolve(callback(null));
+      held.add(name);
+      return Promise.resolve(callback({ name } as Lock)).finally(() => held.delete(name));
+    },
+  } as LockManager;
+}
 beforeEach(() => {
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks: makeRoomLocks() }));
   edits.ready.set(true);
   g = surface(); const layer = surface();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) { return (this.width === 1280 && this.dataset.main ? g : layer) as unknown as CanvasRenderingContext2D; });
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.dispatchEvent(new Event('pagehide')); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 test('a broken clip stops export before a blank replacement frame is written', async () => {
   const pictures = new Pictures();
@@ -77,6 +89,159 @@ test('edits a legacy timeline with keyboard controls, including undo and caption
   const cue = screen.getByRole('button', { name: 'A word' }); fireEvent.keyDown(cue, { key: 'Delete' });
   expect(edits.find(e.id)!.captions).toEqual([]); fireEvent.click(screen.getByLabelText('Undo'));
   expect(edits.find(e.id)!.captions?.[0]?.text).toBe('A word'); expect(edits.find(e.id)!.titles).toEqual([]);
+});
+
+test('a stale save keeps local changes and never reports a successful save', async () => {
+  const edit = newEdit();
+  await edits.save(edit);
+  const save = vi.spyOn(edits, 'save').mockRejectedValue(new EditConflictError(edit.id));
+  render(<><Editor path={[edit.id]} query={new URLSearchParams()} /><Toasts /></>);
+
+  const name = await screen.findByLabelText('Name');
+  fireEvent.change(name, { target: { value: 'Local unsaved timeline' } });
+  expect(await screen.findByText(/Another tab saved a newer version/)).toBeTruthy();
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Local unsaved timeline');
+  expect(screen.getByRole('group', { name: 'Conflict recovery' })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save edit' }));
+  expect(save).toHaveBeenCalledOnce();
+  expect((screen.getByRole('button', { name: 'Save edit' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByText('Edit saved in this browser.')).toBeNull();
+});
+
+test('a late conflict recovers the latest snapshot after navigating to another edit', async () => {
+  const edit = newEdit();
+  const other = newEdit();
+  other.name = 'Different edit for late conflict';
+  await edits.save(edit);
+  await edits.save(other);
+
+  const actualSave = edits.save.bind(edits);
+  let rejectFirstSave!: (error: Error) => void;
+  const firstSave = new Promise<void>((_resolve, reject) => { rejectFirstSave = reject; });
+  const save = vi.spyOn(edits, 'save').mockImplementation(item =>
+    item.id === edit.id && item.name === 'Version N'
+      ? firstSave
+      : actualSave(item),
+  );
+  const { rerender } = render(<><Editor path={[edit.id]} query={new URLSearchParams()} /><Toasts /></>);
+
+  fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Version N' } });
+  await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Version N+1' } });
+  await vi.waitFor(() => expect(edits.find(edit.id)?.name).toBe('Version N+1'));
+
+  rerender(<><Editor path={[other.id]} query={new URLSearchParams()} /><Toasts /></>);
+  expect(await screen.findByLabelText('Name')).toHaveProperty('value', other.name);
+
+  rejectFirstSave(new EditConflictError(edit.id));
+  await vi.waitFor(() => expect(getEditDrafts(edit.id)).toHaveLength(1));
+  expect(getEditDrafts(edit.id)[0]?.edit.name).toBe('Version N+1');
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', other.name);
+
+  rerender(<><Editor path={[edit.id]} query={new URLSearchParams()} /><Toasts /></>);
+  expect(await screen.findByLabelText('Name')).toHaveProperty('value', 'Version N+1');
+  expect(screen.getByRole('group', { name: 'Conflict recovery' })).toBeTruthy();
+  await vi.waitFor(() => expect((screen.getByRole('button', { name: 'Save local work as new edit' }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(screen.getByRole('button', { name: 'Save local work as new edit' }));
+
+  await vi.waitFor(() => expect(edits.items.get().some(item =>
+    item.id !== edit.id && item.id !== other.id && item.name === 'Version N+1 (recovered)',
+  )).toBe(true));
+  const recoveredId = edits.items.get().find(item =>
+    item.id !== edit.id && item.id !== other.id && item.name === 'Version N+1 (recovered)',
+  )!.id;
+  expect((await reloadEdit(recoveredId)).name).toBe('Version N+1 (recovered)');
+});
+
+test('keeps editing and undo/redo available after a conflict, and saves the full draft as a new edit', async () => {
+  const edit = addClip(newEdit(), picture);
+  edit.titles = [{ id: 'preserved-title', text: 'Keep this title', start: 0, length: 2 }];
+  await edits.save(edit);
+  const other = newEdit();
+  await edits.save(other);
+  const actualSave = edits.save.bind(edits);
+  const save = vi.spyOn(edits, 'save').mockImplementation(item => item.id === edit.id
+    ? Promise.reject(new EditConflictError(edit.id))
+    : actualSave(item));
+  const { rerender } = render(<><Editor path={[edit.id]} query={new URLSearchParams()} /><Toasts /></>);
+
+  const name = await screen.findByLabelText('Name');
+  fireEvent.change(name, { target: { value: 'Local first change' } });
+  expect(await screen.findByText(/Another tab saved a newer version/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Complete local timeline' } });
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Complete local timeline');
+  await vi.waitFor(() => expect(getEditDrafts(edit.id)).toHaveLength(1));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', edit.name);
+  fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Complete local timeline');
+  expect(save).toHaveBeenCalledTimes(1);
+
+  const closing = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(closing);
+  expect(closing.defaultPrevented).toBe(true);
+
+  rerender(<><Editor path={[other.id]} query={new URLSearchParams()} /><Toasts /></>);
+  expect(await screen.findByLabelText('Name')).toHaveProperty('value', other.name);
+  rerender(<><Editor path={[edit.id]} query={new URLSearchParams()} /><Toasts /></>);
+  expect(await screen.findByLabelText('Name')).toHaveProperty('value', 'Complete local timeline');
+  expect(screen.getByRole('group', { name: 'Conflict recovery' })).toBeTruthy();
+
+  await vi.waitFor(() => expect((screen.getByRole('button', { name: 'Save local work as new edit' }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(screen.getByRole('button', { name: 'Save local work as new edit' }));
+  await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+  const recoveredId = save.mock.calls[1]?.[0].id;
+  expect(recoveredId).toBeTruthy();
+  expect(recoveredId).not.toBe(edit.id);
+  const recovered = await reloadEdit(recoveredId!);
+  expect(recovered.name).toBe('Complete local timeline (recovered)');
+  expect(recovered.clips).toEqual(edit.clips);
+  expect(recovered.titles).toEqual(edit.titles);
+  expect((await reloadEdit(edit.id)).name).toBe(edit.name);
+  expect(getEditDrafts(edit.id)).toHaveLength(0);
+});
+
+test('replaces a conflicted draft only after the user explicitly reloads', async () => {
+  const edit = newEdit();
+  await edits.save(edit);
+  vi.spyOn(edits, 'save').mockRejectedValue(new EditConflictError(edit.id));
+  render(<Editor path={[edit.id]} query={new URLSearchParams()} />);
+
+  fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Unsaved local title' } });
+  expect(await screen.findByText(/Another tab saved a newer version/)).toBeTruthy();
+  expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Unsaved local title');
+  await vi.waitFor(() => expect(getEditDrafts(edit.id)).toHaveLength(1));
+
+  await vi.waitFor(() => expect((screen.getByRole('button', { name: 'Reload saved version' }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(screen.getByRole('button', { name: 'Reload saved version' }));
+  await vi.waitFor(() => expect(screen.getByLabelText('Name')).toHaveProperty('value', edit.name));
+  expect(screen.queryByRole('group', { name: 'Conflict recovery' })).toBeNull();
+  await vi.waitFor(() => expect(getEditDrafts(edit.id)).toHaveLength(0));
+});
+
+test('asks only once before switching when conflict recovery could not be stored', async () => {
+  const edit = newEdit();
+  const other = newEdit();
+  other.name = 'Other edit';
+  await edits.save(edit);
+  await edits.save(other);
+  vi.spyOn(edits, 'save').mockRejectedValue(new EditConflictError(edit.id));
+  const core = await import('@openhiggsfield/studio-core');
+  vi.spyOn(core, 'saveEditDraft').mockRejectedValue(new Error('simulated draft storage failure'));
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  render(<Editor path={[edit.id]} query={new URLSearchParams()} />);
+
+  fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Unstored local work' } });
+  expect(await screen.findByRole('group', { name: 'Conflict recovery' })).toBeTruthy();
+  await vi.waitFor(() => expect(screen.getByText('simulated draft storage failure')).toBeTruthy());
+
+  fireEvent.click(screen.getByRole('button', { name: 'Edits' }));
+  fireEvent.click(await screen.findByText(other.name));
+
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(window.location.hash).toContain(`editor/${other.id}`);
 });
 
 test('preview follows both source offsets and fades both video players', async () => {

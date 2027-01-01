@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
-import { addClip, asset, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition } from '../src/index.ts';
+import { addClip, asset, changeClip, edits, exportEditBundle, keep, newEdit, previewAsset, readEditBundle, saveAnimatic, setTransition, splitAt } from '../src/index.ts';
+import { readOne } from '../src/database.ts';
 
 it('keeps each temporary animatic source once and reuses an existing timeline after export', async () => {
   const picture = previewAsset(new Blob(['pixels'], { type: 'image/png' }));
@@ -54,6 +55,17 @@ it('round-trips subject tracking with corrections and rejects unordered or out-o
   await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
 });
 
+it('keeps the export loudness, leaves older files without one and refuses an unknown target', async () => {
+  const edit = await example();
+  const plain = await (await readEditBundle(await exportEditBundle(edit))).importCopy();
+  expect(plain).not.toHaveProperty('loudness');
+  for (const loudness of ['peak', -14] as const) {
+    const copy = await (await readEditBundle(await exportEditBundle({ ...edit, loudness }))).importCopy();
+    expect(copy.loudness).toBe(loudness);
+  }
+  await expect(exportEditBundle({ ...edit, loudness: 3 as never })).rejects.toThrow('incomplete');
+});
+
 it('previews a self-contained timeline without changing the edit shelf or copying duplicate media', async () => {
   const edit = await example();
   const count = edits.items.get().length;
@@ -78,6 +90,10 @@ it('restores the source bytes, trims, audio, crop, transitions, titles and capti
   expect(copy).toMatchObject({ captionStyle: 'yellow', aspect: '9:16', titles: [{ text: 'Intro' }], captions: [{ text: 'Caption' }] });
   const media = [copy.clips[0]!, copy.clips[2]!, copy.sounds[0]!];
   expect(await Promise.all(media.map(async clip => (await asset(clip.assetId))?.text()))).toEqual(['pixels', 'video', 'quiet']);
+  expect(await readOne<{ _revision: number }>('edits', copy.id)).toMatchObject({ _revision: 0 });
+  await edits.save({ ...copy, name: 'Imported update' });
+  expect(await readOne<{ name: string; _revision: number }>('edits', copy.id))
+    .toMatchObject({ name: 'Imported update', _revision: 1 });
 });
 it('rejects missing source files instead of sharing dead references', async () => {
   const edit = await example();
@@ -127,4 +143,18 @@ it('remaps animatic audio and captions to the copy of their picture', async () =
   expect(copy.clips[1]!.id).not.toBe(shotId);
   expect(copy.sounds[0]!.follow).toEqual({ shotId: copy.clips[1]!.id, delay: 0.25 });
   expect(copy.captions![0]!.shotId).toBe(copy.clips[1]!.id);
+});
+
+it('reopens a split shot with its delayed recording still silent until extended', async () => {
+  const edit = await example();
+  const shot = edit.clips[1]!;
+  edit.sounds[0]!.follow = { shotId: shot.id, delay: 2.5 };
+  const trimmed = changeClip(edit, shot.id, { length: 2 });
+  const cut = splitAt(trimmed, shot.id, shot.start + 1);
+  const copy = await (await readEditBundle(await exportEditBundle(cut))).importCopy();
+  const tail = copy.clips[2]!;
+  expect(copy.sounds).toMatchObject([{ start: shot.start + 2, length: 0 }]);
+  const extended = changeClip(copy, tail.id, { length: 2 });
+  expect(extended.sounds).toMatchObject([{ start: shot.start + 2.5, length: 0.5, from: 2 }]);
+  expect(await (await asset(extended.sounds[0]!.assetId))!.text()).toBe('quiet');
 });

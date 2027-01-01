@@ -107,3 +107,110 @@ it('asking twice for the same result collects it once', async () => {
   await Promise.all(both);
   expect(collected).toHaveBeenCalledOnce();
 });
+
+it('rejects a stale edit save from another tab without replacing the first tab timeline', async () => {
+  const first = await tab();
+  const edit = { id: 'edit_shared', name: 'Original', aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: 1 };
+  await first.edits.save(edit);
+  expect(await first.readOne<{ _revision: number }>('edits', edit.id)).toMatchObject({ _revision: 0 });
+  const second = await tab();
+  await Promise.all([first.edits.load(), second.edits.load()]);
+  const firstCopy = { ...first.edits.find(edit.id)!, name: 'Saved by first tab' };
+  const staleCopy = { ...second.edits.find(edit.id)!, name: 'Stale second tab' };
+
+  await first.edits.save(firstCopy);
+  await expect(second.edits.save(staleCopy)).rejects.toBeInstanceOf(second.EditConflictError);
+  expect(await first.readOne<{ name: string; _revision: number }>('edits', edit.id))
+    .toMatchObject({ name: 'Saved by first tab', _revision: 1 });
+});
+
+it('updates legacy edits without revision metadata as revision zero', async () => {
+  const one = await tab();
+  const edit = { id: 'edit_legacy', name: 'Legacy', aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: 1 };
+  await one.readAll('edits');
+  const request = indexedDB.open('openhiggsfield', 5);
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction('edits', 'readwrite');
+    tx.objectStore('edits').add(edit);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  await one.edits.load();
+  await one.edits.save({ ...one.edits.find(edit.id)!, name: 'Updated legacy' });
+  expect(await one.readOne<{ name: string; _revision: number }>('edits', edit.id))
+    .toMatchObject({ name: 'Updated legacy', _revision: 1 });
+});
+
+it('serializes rapid saves from one tab and advances each revision', async () => {
+  const one = await tab();
+  const edit = { id: 'edit_rapid', name: 'Initial', aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: 1 };
+  await one.edits.save(edit);
+  const first = one.edits.save({ ...edit, name: 'First update' });
+  const second = one.edits.save({ ...edit, name: 'Latest update' });
+  await Promise.all([first, second]);
+  expect(await one.readOne<{ name: string; _revision: number }>('edits', edit.id))
+    .toMatchObject({ name: 'Latest update', _revision: 2 });
+});
+
+it('refreshes the shelf after queued stale saves conflict and allows a later save', async () => {
+  const first = await tab(), second = await tab();
+  const edit = { id: 'edit_queued_conflict', name: 'Original', aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: 1 };
+  await first.edits.save(edit);
+  await Promise.all([first.edits.load(), second.edits.load()]);
+  await first.edits.save({ ...first.edits.find(edit.id)!, name: 'Won by first tab' });
+
+  const stale = second.edits.find(edit.id)!;
+  const results = await Promise.allSettled([
+    second.edits.save({ ...stale, name: 'Stale save one' }),
+    second.edits.save({ ...stale, name: 'Stale save two' }),
+  ]);
+  expect(results.every(result => result.status === 'rejected')).toBe(true);
+  expect(second.edits.find(edit.id)?.name).toBe('Won by first tab');
+  expect(await first.readOne<{ name: string }>('edits', edit.id)).toMatchObject({ name: 'Won by first tab' });
+
+  const fresh = await second.reloadEdit(edit.id);
+  await second.edits.save({ ...fresh, name: 'Saved after reload' });
+  expect(await first.readOne<{ name: string; _revision: number }>('edits', edit.id))
+    .toMatchObject({ name: 'Saved after reload', _revision: 2 });
+});
+
+/** The first tab holds the job while the second one, loaded before the job number arrived, waits. */
+async function waiting(provider: Provider) {
+  let accept!: () => void, close!: () => void;
+  const accepted = new Promise<void>(resolve => { accept = resolve; });
+  const one = await tab();
+  const old = { id: 'made_1', kind: 'image', status: 'running', prompt: 'cat', provider: 'test', model: 'm', modelName: '', from: 'image', createdAt: 1 } as const;
+  await one.creations.save(old);
+  const two = await tab();
+  await two.creations.load();
+  const held = locks.request('openhiggsfield.job.made_1', () => new Promise<void>(resolve => { close = resolve; accept(); }));
+  await accepted;
+  const again = two.resume(two.creations.items.get()[0]!, provider, context);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  return { one, two, old, again, close: async () => { close(); await held; } };
+}
+
+it('collects with the job number saved after the second tab started waiting', async () => {
+  const { provider, finish, collected } = slow(true);
+  const { one, old, again, close } = await waiting(provider);
+  await one.creations.save({ ...old, handle: { id: 'job' } });
+  await close();
+  finish();
+  expect(await again).toMatchObject({ id: old.id, status: 'done' });
+  expect(collected).toHaveBeenCalledWith({ id: 'job' }, expect.anything());
+});
+
+it('does not bring back a job that was removed while the second tab waited', async () => {
+  const { provider, collected } = slow(true);
+  const { one, two, old, again, close } = await waiting(provider);
+  await one.removeCreation(old.id);
+  await close();
+  await again;
+  expect(await one.readAll('creations')).toHaveLength(0);
+  expect(two.creations.items.get()).toHaveLength(0);
+  expect(collected).not.toHaveBeenCalled();
+});

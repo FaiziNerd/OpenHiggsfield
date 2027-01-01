@@ -117,14 +117,15 @@ export async function resume(creation: Creation, provider: Provider, context: Pr
   let waited = false;
   try {
     return await alone(creation.id, async () => {
-      const saved = await savedCreation(creation.id);
-      // Another tab finished it, or ended it with an error, while this one waited.
-      if (saved && (saved.status === 'done' || waited && saved.status === 'failed')) {
+      // The other tab may have saved a job number since this one read the entry.
+      const saved = await savedCreation(creation.id, creation);
+      // Another tab finished it, or removed it or ended it with an error while this one waited.
+      if (saved?.status === 'done' || waited && (!saved || saved.status === 'failed')) {
         await showSaved(creation.id);
-        return saved;
+        return saved ?? creation;
       }
       here();
-      return collect(creation, provider, context);
+      return collect(saved ?? creation, provider, context);
     }, () => {
       waited = true;
       running.delete(creation.id);

@@ -33,6 +33,11 @@ describe('English speech', () => {
     ['1st 2nd 3rd 8th 12th 20th 101st', 'first second third eighth twelfth twentieth one hundred first'],
     ['007 1234567890123456', 'zero zero seven one two three four five six seven eight nine zero one two three four five six'],
     ['Café — don’t', "Cafe, don't"],
+    ['COVID-19, F-16 and mid-2024', 'COVID nineteen, F sixteen and mid two thousand twenty four'],
+    ['from -5 to -$2', 'from minus five to minus two dollars'],
+    ['$3 million, $1.5 Billion and $20 each', 'three million dollars, one point five Billion dollars and twenty dollars each'],
+    ['9:00am, 12:30 pm, 7:05 p.m. or 10AM', 'nine AM, twelve thirty PM, seven oh five PM or ten AM'],
+    ['the 1990s, 1920’s, 1900s, 2000s and 2010s', 'the nineteen nineties, nineteen twenties, nineteen hundreds, two thousands and twenty tens'],
   ])('normalizes %s', (text, expected) => expect(normalize(text)).toBe(expected));
 
   it('uses the first pronunciation, stress, rhotic vowels, single-token affricates and diphthongs', () => {

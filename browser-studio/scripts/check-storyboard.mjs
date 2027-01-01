@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { checkBrowser, root } from './check-browser.mjs';
-import { downloadButton } from './editor-output.mjs';
+import { downloadButton, downloadProject } from './editor-output.mjs';
 
 const filenames = ['amber-dunes.jpg', 'after-hours.jpg', 'product-shot.jpg'];
 const inputs = filenames.map(file => join(root, 'apps/web/public/reel', file));
@@ -108,7 +108,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write }) =
   await page.waitForFunction(() => document.querySelector('.board-frame img')?.naturalWidth === 1280);
   await capture('cinema');
   await goto('#/community/projects');
-  const { project, assets } = JSON.parse(await downloadButton(page, button('Download with media')));
+  const { project, assets } = JSON.parse(await downloadProject(page, button('Download with media')));
   const file = id => hash(Buffer.from(assets[id].data, 'base64'));
   assert.equal(project.shots.length, 2);
   assert.deepEqual(project.shots.map(s => s.action), actions);

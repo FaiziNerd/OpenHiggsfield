@@ -1,14 +1,25 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { addClip, changeClip, edits, newEdit, newMoment, splitAt } from '@openhiggsfield/studio-core';
 import { uninterruptedSource } from '../../kit/edit-renderer/transport.ts';
 import { inspectLongVideo, interruptedExport, markExport } from './long-video.tsx';
 import Editor from './index.tsx';
 
 const source = { assetId: 'full-source', name: 'Long film', kind: 'video' as const, full: 600, length: 600 };
-afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
+beforeEach(() => {
+  const held = new Set<string>();
+  const locks = {
+    request: (name: string, _options: LockOptions, callback: (lock: Lock | null) => Promise<void> | void) => {
+      if (held.has(name)) return Promise.resolve(callback(null));
+      held.add(name);
+      return Promise.resolve(callback({ name } as Lock)).finally(() => held.delete(name));
+    },
+  } as LockManager;
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks }));
+});
+afterEach(() => { cleanup(); window.dispatchEvent(new Event('pagehide')); localStorage.clear(); sessionStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it('keeps the original sample clock through multiple scene splits and invalidates it after trimming', () => {
   const edit = addClip(newEdit(), source);
@@ -26,7 +37,9 @@ it('restores a ten-minute timeline, its playhead, zoom, active section and inter
   const query = new URLSearchParams('tool=moments');
   markExport(edit.id, true);
   render(<Editor path={[edit.id]} query={query} />);
-  fireEvent.click(await screen.findByRole('button', { name: /1\. Relight/ }, { timeout: 4000 }));
+  const relight = await screen.findByRole('button', { name: /1\. Relight/ }, { timeout: 4000 });
+  fireEvent.click(relight);
+  await waitFor(() => expect(relight.getAttribute('aria-pressed')).toBe('true'));
   fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '28' } });
   const jump = screen.getByLabelText('Jump to (s)');
   fireEvent.change(jump, { target: {value:'585.25'} });
