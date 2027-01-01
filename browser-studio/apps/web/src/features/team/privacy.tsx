@@ -6,6 +6,7 @@ import { Button, Field, LinkButton } from '@openhiggsfield/ui';
 import { useLive } from '../../kit/live.ts';
 import { disconnect } from '../../kit/studio.ts';
 import { RequestLimitPanel } from '../../kit/request-limit.tsx';
+import { BackupPanel } from '../../kit/backup-panel.tsx';
 import { save } from '../../kit/media.ts';
 import { bytes, secureLink } from './client.ts';
 
@@ -83,11 +84,12 @@ export function Privacy() {
         <p>Local projects, generated files and edits stay in this browser unless you share a copy or send them to a service.</p>
         {storage?.usage !== undefined && <p><strong>{bytes(storage.usage)}</strong> used by this site{storage.quota ? ' of about ' + bytes(storage.quota) : ''}</p>}
         {storage?.usage !== undefined && !!storage.quota && <meter aria-label="Storage on this device" max={storage.quota} value={storage.usage} />}
-        <p className="dim">Download projects before clearing site data. To remove a library file permanently, empty it from Trash.</p>
+        <p className="dim">Download a backup before clearing site data. To remove a library file permanently, empty it from Trash.</p>
         <div className="row wrap"><LinkButton href="#/community/projects">My projects</LinkButton><LinkButton href="#/gallery/all">Library</LinkButton></div>
       </section>
       <Suspense fallback={<p role="status">Reading connection settings…</p>}><SharedAccess/></Suspense>
     </div>
+    <BackupPanel/>
     <section className="panel stack">
       <h2><KeyRound aria-hidden/> Saved sources</h2>
       {saved.length ? <>

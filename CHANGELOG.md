@@ -6,6 +6,23 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Back up the whole studio
+
+**Library → Back up** downloads everything the studio keeps in this browser as one file and restores it in another browser, computer or address, without provider keys. The same page can ask the browser to keep the studio's storage.
+
+### Finish an edit in another editor
+
+A linked timeline in Editing Room now exports with its original files as OpenTimelineIO and Final Cut Pro 7 XML, with captions as SRT, so the work can continue in DaVinci Resolve, Premiere Pro or Kdenlive.
+
+### Check a local setup
+
+**Check setup** in the downloaded studio, or `node runtime/launch.mjs --doctor`, explains why local generation is not working: the connection to ComfyUI, the graphics device, missing or interrupted model files and disk space. The report hides home folders and keys, so it can go into an issue.
+
+### Fixed
+
+- An interrupted SDXL or SD 1.5 download now continues where it stopped, as the model packs already did, instead of starting 4 to 7 GB again.
+- Splitting a shot that had been trimmed shorter than a voice line's start delay left an empty sound behind, and the edit could no longer be saved as a shareable timeline. The line now waits on the second part, and affected edits can be shared again.
+
 ### Steady a shaky clip
 
 [Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.

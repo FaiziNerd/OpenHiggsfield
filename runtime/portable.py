@@ -108,10 +108,12 @@ def create(directory, platform, cache):
         if windows:
             add(f'Start {NAME}.cmd', b'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0node.exe" runtime\\launch.mjs\r\nif errorlevel 1 pause\r\n')
             add('Start with provider.cmd', b'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0node.exe" runtime\\launch.mjs --with-provider\r\nif errorlevel 1 pause\r\n')
+            add('Check setup.cmd', b'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0node.exe" runtime\\launch.mjs --doctor\r\npause\r\n')
         else:
             suffix = 'sh' if target == 'linux' else 'command'
             add(f'Start {NAME}.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./node runtime/launch.mjs\n', True)
             add('Start with provider.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./node runtime/launch.mjs --with-provider\n', True)
+            add('Check setup.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\n./node runtime/launch.mjs --doctor\nprintf "\\nPress Enter to close. "\nread -r _\n', True)
         for name in sorted(site.namelist()):
             if not name.endswith('/'):
                 add('site/'+name, site.read(name))
