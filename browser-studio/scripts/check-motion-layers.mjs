@@ -43,6 +43,14 @@ await checkBrowser(async ({ page, goto, button, capture, width }) => {
     return ink;
   };
 
+  // Match the renderer across both snapshots. Chrome can switch from GPU to
+  // software after repeated readbacks, changing antialiasing on untouched layers.
+  await page.addInitScript(() => {
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(kind, options) {
+      return context.call(this, kind, kind === '2d' && this.matches('.md-canvas > canvas') ? { ...options, willReadFrequently: true } : options);
+    };
+  });
   await goto('#/motion-design');
   await stage.waitFor({ timeout: 2000 }).catch(() => button('Pause').click());
   await stage.waitFor();
@@ -117,8 +125,13 @@ await checkBrowser(async ({ page, goto, button, capture, width }) => {
   await page.reload();
   await stage.or(page.getByRole('group', { name: 'الطبقات على المعاينة' })).waitFor();
   const arabic = page.getByRole('group', { name: 'الطبقات على المعاينة' });
-  await settle();
-  assert.ok(await drawing() === drawn, 'The design looks the same in a right-to-left page');
+  // The layer controls can mount before the worker returns the saved frame.
+  // Require the same pixels after restore, including on slower mobile browsers.
+  await page.waitForFunction(expected => {
+    const canvas = document.querySelector('.md-canvas[aria-busy="false"] > canvas');
+    return canvas && canvas.toDataURL() === expected;
+  }, drawn);
+  assert.equal(await drawing() === drawn, true, 'The design looks the same in a right-to-left page');
   const english = [];
   for (const index of [0, 1, 2, 3]) {
     await page.locator('.md-form [role=tablist]').first().getByRole('tab').nth(index).click();
