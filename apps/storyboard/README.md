@@ -15,7 +15,7 @@ Open `http://127.0.0.1:5173`. It needs Node 22.13 or newer.
 | **Scene to shots** | Turn a written scene into a shot list. |
 | **Camera** | Direct each shot and reuse director presets. |
 | **Characters** | Keep people and wardrobe the same across shots. |
-| **Animatic** | Play the board and export it as a video. |
+| **Animatic** | Play the board with a soundtrack and shot audio, and export it as a video. |
 | **Takes** | Compare takes of one shot without touching the others. |
 | **Coverage** | Compare nine camera setups and spot axis crossings. |
 | **Performance** | Time each character's reactions within a shot. |
