@@ -29,12 +29,12 @@ async function collect(h: JobHandle, c: ProviderContext): Promise<MediaResult[]>
 /** Only official models have their own address for new jobs. Every other model answers 404 there and runs by version. */
 async function submit(model: string, input: Record<string, unknown>, c: ProviderContext) {
   const api = `${base(c)}/api/replicate`; const headers = auth(c);
-  try { return await callJson(NAME, `${api}/models/${model}/predictions`, c, { headers, json: { input }, paid: true }); }
+  try { return await callJson(NAME, `${api}/models/${model}/predictions`, c, { headers, json: { input }, paid: true, patient: true }); }
   catch (error) {
     if (!(error instanceof NotFoundError)) throw error;
     const version = (await callJson(NAME, `${api}/models/${model}`, c, { headers })).latest_version?.id;
     if (!version) throw error;
-    return callJson(NAME, `${api}/predictions`, c, { headers, json: { version, input }, paid: true });
+    return callJson(NAME, `${api}/predictions`, c, { headers, json: { version, input }, paid: true, patient: true });
   }
 }
 export const replicate: Provider = {

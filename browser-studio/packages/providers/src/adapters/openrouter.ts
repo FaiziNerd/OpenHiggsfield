@@ -88,7 +88,7 @@ export const openrouter: Provider = {
     const put = (choice: Choice | undefined, value?: string) => { if (choice && value && choice.values.includes(value)) body[choice.key] = choice.numeric ? Number(value) : value; };
     if (model.output === 'audio') {
       put(model.voice, r.voice ?? model.voice?.values[0]);
-      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: 'mp3' }, paid: true });
+      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: 'mp3' }, paid: true, patient: true });
       return [{ kind: 'audio', blob: new Blob([await response.arrayBuffer()], { type: 'audio/mpeg' }) }];
     }
     if (r.prompt.trim()) body.prompt = r.prompt.trim();
@@ -98,7 +98,7 @@ export const openrouter: Provider = {
     const references: unknown[] = await Promise.all((r.references ?? []).slice(0, model.slots.references?.max ?? 0).map((m) => picture(m.blob)));
     if (model.output === 'image') {
       if (references.length) body.input_references = references;
-      const answer = await callJson(NAME, `${API}/images`, c, { headers: auth(c), json: body, paid: true });
+      const answer = await callJson(NAME, `${API}/images`, c, { headers: auth(c), json: body, paid: true, patient: true });
       return Promise.all((answer.data ?? []).map(async (d: any) => ({ kind: 'image' as const, blob: d.b64_json ? fromBase64(d.b64_json, d.media_type ?? 'image/png') : await download(NAME, d.url, c) })));
     }
     if (model.sound && r.sound !== undefined) body.generate_audio = r.sound;
@@ -115,7 +115,7 @@ export const openrouter: Provider = {
       references.push({ type: 'audio_url', audio_url: { url: await toDataUrl(r.audio.blob) } });
     }
     if (references.length) body.input_references = references;
-    const job = await callJson(NAME, `${API}/videos`, c, { headers: auth(c), json: body, paid: true });
+    const job = await callJson(NAME, `${API}/videos`, c, { headers: auth(c), json: body, paid: true, patient: true });
     const handle = { url: String(job.polling_url), kind: 'video' };
     c.onAccepted?.(handle);
     return collect(handle, c);
