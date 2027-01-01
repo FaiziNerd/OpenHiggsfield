@@ -138,6 +138,17 @@ test('interrupted install preserves verified work, resumes at the right offset a
   await install(model, directory, ignore, async () => assert.fail('downloaded an existing component'))
 })
 
+test('a download that drops before its first byte can be started again', async (t) => {
+  const { directory, model, source, dest, raw } = await setup(t)
+  const dropped = async () =>
+    new ReadableStream({
+      start: (controller) => controller.error(Object.assign(Error('socket hang up'), { code: 'ECONNRESET' })),
+    })
+  await assert.rejects(install(model, directory, ignore, dropped), /hang up/)
+  await install(model, directory, ignore, source)
+  assert.deepEqual(await readFile(dest(0)), raw[0])
+})
+
 test('damaged bytes are never exposed and an existing local file is never replaced', async (t) => {
   const { directory, model, source, dest, root, files, raw } = await setup(t)
   await assert.rejects(

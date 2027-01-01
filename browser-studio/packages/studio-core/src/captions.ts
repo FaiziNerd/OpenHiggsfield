@@ -35,7 +35,9 @@ export function writeCaptions(captions: Caption[], format: 'srt' | 'vtt') {
     return `${pad(Math.floor(ms / 3600000))}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)}${vtt ? '.' : ','}${pad(ms % 1000, 3)}`;
   };
   return (vtt ? 'WEBVTT\n\n' : '') + captions.toSorted((a, b) => a.start - b.start).map((c, i) => {
-    const text = c.text.trim().replace(/\n(?:[ \t]*\n)+/g, '\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const plain = c.text.trim().replace(/\n(?:[ \t]*\n)+/g, '\n');
+    // Players show SRT text exactly as written. Only WebVTT has escapes.
+    const text = vtt ? plain.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') : plain;
     if (!text) throw new Error('Fill in or remove empty captions first.');
     return `${vtt ? '' : (i + 1) + '\n'}${stamp(c.start)} --> ${stamp(c.start + c.length)}\n${text}\n`;
   }).join('\n');

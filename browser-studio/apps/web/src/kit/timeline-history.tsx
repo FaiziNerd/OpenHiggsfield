@@ -2,6 +2,7 @@ import { Button } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { usePictureHistory } from './picture-history.ts';
 import { useUndoKeys } from './use-document-history.ts';
+import { letter } from './shortcut.ts';
 
 // Each command gets its own checkpoint. Successive changes within a field
 // (typing a word or dragging a range) travel as a single edit.
@@ -43,7 +44,7 @@ export function useDraftSave<T>(value: T, ready: boolean, save: (value:T) => Pro
   useEffect(() => {
     if (!ready) return;
     function key(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !e.defaultPrevented && !e.altKey) {
+      if ((e.ctrlKey || e.metaKey) && letter(e) === 's' && !e.defaultPrevented && !e.altKey) {
         e.preventDefault(); persist();
       }
     }
