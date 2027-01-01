@@ -45,11 +45,19 @@ Close the launcher to end the session. To switch services, reopen **Start with p
 
 For [ImagineArt models](#use-imagineart-for-images-and-video), start the local helper with your key. For other providers, open [Sources](https://imagine-art.github.io/OpenHiggsfield/#/sources) and expand **Advanced → With your own key**. Available inputs depend on the model.
 
-1. Select **Connect** for fal, OpenRouter, ElevenLabs or Replicate. **Get a key** opens the service's account page.
+1. Select **Connect** for fal, Google Gemini, OpenRouter, ElevenLabs or Replicate. **Get a key** opens the service's account page.
 2. Enter your own key. For Replicate, first run the [local web helper](api.md#web-helper) with `npm start` in `browser-studio/`, open the local studio and use the helper address shown in the terminal. The default is `http://127.0.0.1:4747`.
 3. Choose **Test and connect**. Open the relevant tool, select a model under the connected provider and review the inputs before generating.
 
-Keys entered on these four cards use browser session storage. **Remember on this computer** stores them in local storage across visits. Leave that option off on shared devices. Replicate requests pass through the local helper. The other three connections call their services from the browser. Use **Disconnect** on the provider card to remove the saved connection.
+Keys entered on these five cards use browser session storage. **Remember on this computer** stores them in local storage across visits. Leave that option off on shared devices. Replicate requests pass through the local helper. The other four connections call their services from the browser. Use **Disconnect** on the provider card to remove the saved connection.
+
+### Google Gemini
+
+Create a key in [Google AI Studio](https://aistudio.google.com/apikey). It connects Nano Banana for pictures, Gemini Omni for video with sound, and Gemini speech. Video needs a project on Google's paid tier.
+
+- **Pictures** take reference images. The available sizes and the transparent background depend on the model.
+- **Video** runs for 3 to 15 seconds from text, a start image or up to 6 reference images. With both a start and an end image the limit is 10 seconds.
+- **Storage:** the studio asks Google not to store picture and speech requests. Google has to store a video request, including its images, so that the clip can be collected. It keeps the request for up to 55 days and the clip for 48 hours. Collect an unfinished video from Library within that time.
 
 ## Use a key with the runner API
 

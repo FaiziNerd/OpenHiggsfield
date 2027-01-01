@@ -12,7 +12,7 @@ import { sound } from './inputs.ts';
 export const key=(model:ModelSpec)=>model.provider+'/'+model.id;
 export const imageModel=(m:ModelSpec)=>!!m.promptKey&&!m.partial&&!Object.values(m.slots).some(s=>s?.required);
 export const speechModel=(m:ModelSpec)=>!!m.voice?.values.length&&
-  (key(m)===localVoice||m.provider==='openrouter'||(m.provider==='elevenlabs'&&m.id.startsWith('tts/')));
+  (key(m)===localVoice||m.provider==='openrouter'||m.provider==='google'||(m.provider==='elevenlabs'&&m.id.startsWith('tts/')));
 
 export async function scriptFromTopic(ep:Episode,source:string,signal:AbortSignal){
   const provider=talkers().find(p=>p.id===source);

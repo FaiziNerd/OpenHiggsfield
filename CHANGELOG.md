@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Google Gemini as a source
+
+Connect a Google AI Studio key in Sources to make Nano Banana pictures, Gemini Omni video and Gemini speech directly with Google. See [the setup guide](docs/provider.md#google-gemini).
+
 ### Batches wait for busy providers
 
 When a provider answers that it gets too many requests, the studio waits and sends the refused job again instead of losing it. Refused jobs wait in one line per account, show how long they wait and can be stopped. This covers paid pictures, video and sound from ImagineArt, fal, Replicate, OpenRouter and ElevenLabs.

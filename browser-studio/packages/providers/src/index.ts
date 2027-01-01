@@ -11,12 +11,13 @@ import { chatServer } from './adapters/chat-server.ts';
 import { comfyui } from './adapters/comfyui.ts';
 import { elevenlabs } from './adapters/elevenlabs.ts';
 import { fal } from './adapters/fal.ts';
+import { google } from './adapters/google.ts';
 import { computerVoice, replicate } from './adapters/helper.ts';
 export { imagineModels, connectImagine } from './adapters/imagineart.ts';
 import { imagineart } from './adapters/imagineart.ts';
 import { openrouter } from './adapters/openrouter.ts';
 
-export const PROVIDERS: Provider[] = [device, browserVoice, imagineart, comfyui, browserImage, openrouter, fal, replicate, elevenlabs, computerVoice, chatServer, launcherImage];
+export const PROVIDERS: Provider[] = [device, browserVoice, imagineart, comfyui, browserImage, openrouter, google, fal, replicate, elevenlabs, computerVoice, chatServer, launcherImage];
 export const providerById = (id: string) => PROVIDERS.find((p) => p.id === id);
 export { browserSpeech } from './adapters/browser-voice.ts';
 export { pixelArt } from './adapters/browser-image.ts';
