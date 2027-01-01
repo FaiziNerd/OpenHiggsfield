@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import type { Choice, GenerateRequest, ModelSpec } from '@openhiggsfield/contracts';
 import { providerById } from '@openhiggsfield/providers';
 import { addCreation, asset, sourceIds, sources } from '@openhiggsfield/studio-core';
@@ -307,9 +308,7 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
   function example() {
     void work('Opening example…',async signal=>{
       const name=kind==='image'?'after-hours.jpg':'after-hours.mp4';
-      const response=await fetch('./reel/'+name,{signal});
-      if(!response.ok)throw Error('Could not load the example. Choose your own file.');
-      await read(toMedia(await response.blob(),name),signal);
+      await read(toMedia(await examplePicture('./reel/after-hours'+(kind==='image'?'.avif':'.mp4'),signal),name),signal);
     });
   }
   function saveToLibrary(blob:Blob,size:Size) {
@@ -429,7 +428,7 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
           : attached ? <MediaSlot accept={kind} label="Your file" value={attached} onChange={pick}/> :
           <div className="upscale-empty">
             <button type="button" className="upscale-example" onClick={example} disabled={!!busy}>
-              {kind==='image' ? <img src="./reel/after-hours.jpg" alt=""/> : <video src="./reel/after-hours.mp4" poster="./reel/after-hours.jpg" muted playsInline preload="metadata"/>}
+              {kind==='image' ? <img src="./reel/after-hours.avif" alt=""/> : <video src="./reel/after-hours.mp4" poster="./reel/after-hours.avif" muted playsInline preload="metadata"/>}
               <span>Use example {kind==='image'?'picture':'clip'}</span>
             </button>
             <MediaSlot accept={kind} label={kind==='image'?'Add a picture':'Add a clip'} hint="Drop a file or choose from Library" value={undefined} onChange={pick}/>

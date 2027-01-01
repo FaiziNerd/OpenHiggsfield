@@ -12,7 +12,17 @@ export const input = (m: Media | undefined) => (m ? {
   ...(m.assetId ? { assetId: m.assetId } : {}),
 } : undefined);
 export function save(blob: Blob, name: string) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000); }
-export const ending = (type: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/mov': 'mov', 'video/x-matroska': 'mkv', 'video/matroska': 'mkv', 'audio/mpeg': 'mp3', 'audio/aac': 'aac', 'audio/aacp': 'aac', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mp4': 'm4a', 'application/x-subrip': 'srt', 'text/vtt': 'vtt' })[type.split(';')[0]!.trim().toLowerCase()] ?? 'bin';
-export const fileName = (words: string, type: string) => `${words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 48) || 'openhiggsfield'}.${ending(type)}`;
+const ENDINGS: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/bmp': 'bmp',
+  'video/mp4': 'mp4', 'video/x-m4v': 'm4v', 'video/webm': 'webm', 'video/ogg': 'ogv', 'video/quicktime': 'mov', 'video/mov': 'mov',
+  'video/x-matroska': 'mkv', 'video/matroska': 'mkv',
+  'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/aac': 'aac', 'audio/aacp': 'aac', 'audio/wav': 'wav', 'audio/x-wav': 'wav',
+  'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/ogg': 'ogg', 'audio/webm': 'weba',
+  'application/x-subrip': 'srt', 'text/vtt': 'vtt',
+};
+export const ending = (type: string) => ENDINGS[type.split(';')[0]!.trim().toLowerCase()] ?? 'bin';
+// Hindi, Thai and many other scripts write vowels as marks (\p{M}). The excluded range only styles emoji.
+const GAPS = /(?:[^\p{L}\p{M}\p{N}]|[\ufe00-\ufe0f])+/gu;
+export const fileName = (words: string, type: string) => `${words.toLowerCase().replace(GAPS, '-').replace(/^-|-$/g, '').slice(0, 48) || 'openhiggsfield'}.${ending(type)}`;
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export async function picture(blob: Blob): Promise<ImageBitmap> { try { return await createImageBitmap(blob); } catch { throw new Error('That picture could not be opened.'); } }

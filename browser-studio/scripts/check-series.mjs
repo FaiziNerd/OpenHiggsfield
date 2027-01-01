@@ -65,7 +65,7 @@ async function review(context, stage) {
   await tab('Cast').click();
   assert.equal(await box('Cast name').count(),2);
   await button('Portrait for RAE').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/character-sheet.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/character-sheet.avif'));
   await page.getByAltText('RAE reference').waitFor();
   await box('Continuity notes').first().fill('Station operator');
   await box('Cast name').first().fill('RAE L.');

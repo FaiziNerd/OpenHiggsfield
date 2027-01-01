@@ -108,6 +108,9 @@ test('launcher keeps pairing out of public responses and restricts ComfyUI to th
   assert.equal((await get('/__comfy/system_stats', script)).code, 403)
   assert.equal((await get('/__comfy/admin', authorized)).code, 403)
   assert.equal((await get('/__comfy/prompt', authorized)).code, 403)
+  assert.equal((await get('/__comfy/interrupt', authorized)).code, 403)
+  assert.equal((await get('/__comfy/interrupt', script, 'POST')).code, 403)
+  assert.equal((await get('/__comfy/object_info/a%2Fb', authorized)).code, 403)
   assert.equal(
     (await get('/__comfy/prompt', { ...authorized, origin: 'https://example.org' }, 'POST')).code,
     403,
@@ -116,6 +119,10 @@ test('launcher keeps pairing out of public responses and restricts ComfyUI to th
     ['/prompt', 'POST'],
     ['/system_stats', 'GET'],
     ['/object_info/Example', 'GET'],
+    ['/object_info/Video%20Slice', 'GET'],
+    ['/queue', 'GET'],
+    ['/queue', 'POST'],
+    ['/interrupt', 'POST'],
     ['/view?filename=x.png', 'GET'],
   ]) {
     const data = await get('/__comfy' + url, authorized, method)

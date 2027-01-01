@@ -44,7 +44,7 @@ export function ShotGallery({ shots }: { shots: { f: Film; action: string; index
     group: f.id,
     card: <article className="com-idea stack" key={f.id + '-' + index}>
       <a href={'#/community/projects/' + f.id} aria-label={'Open ' + f.title}>
-        <img loading="lazy" src={'./reel/' + f.cover + '.jpg'} alt=""/>
+        <img loading="lazy" src={'./reel/' + f.cover + '.avif'} alt=""/>
       </a>
       <h3>{f.title} · {index + 1}</h3><p className="dim">{action}</p>
       <div className="row wrap">

@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import type { Board } from '@openhiggsfield/contracts';
 import { boards, elements, keep, mainColours, newId } from '@openhiggsfield/studio-core';
 import { Button, Empty, IconButton, LinkButton, toast } from '@openhiggsfield/ui';
@@ -163,9 +164,7 @@ export default function Moodboard({ path }: PageProps) {
     try {
       const imageIds: string[] = [];
       if (example) for (const name of ['amber-dunes', 'night-crossing', 'ember-tide']) {
-        const response = await fetch('./reel/' + name + '.jpg');
-        if (!response.ok) throw Error('The example is unavailable. Reload or choose your own pictures.');
-        imageIds.push(await keep(await response.blob(), name + '.jpg'));
+        imageIds.push(await keep(await examplePicture('./reel/' + name + '.avif'), name + '.jpg'));
       }
       const b: Board = { id: newId('board'), name: example ? 'Example · After sunset' : 'New moodboard',
         note: example ? 'A quiet harbour after sunset, pinpoints of orange reflected in dark water.' : '', imageIds, palette: [], createdAt: Date.now() };

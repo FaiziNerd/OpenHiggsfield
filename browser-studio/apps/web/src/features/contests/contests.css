@@ -17,7 +17,7 @@
 .event-dates { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .event-dates > div { display: grid; gap: 8px; padding: 16px; background: var(--soft); border-radius: 14px; }
 .event-dates span { font-size: 13px; color: var(--dim); }
-.contest-cover { display: grid; align-items: end; min-height: 370px; padding: clamp(20px,4vw,60px); border-radius: 22px; background: linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.3)),url('/reel/night-crossing.jpg') center/cover; }
+.contest-cover { display: grid; align-items: end; min-height: 370px; padding: clamp(20px,4vw,60px); border-radius: 22px; background: linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.3)),url('/reel/night-crossing.avif') center/cover; }
 .contest-cover > div { display: grid; gap: 18px; max-width: 540px; }
 .contest-cover h1 { font-size: clamp(46px,7vw,86px); line-height: 1; }
 @media (max-width:720px) {
@@ -28,5 +28,5 @@
   .contest-page .contest-create input[type=datetime-local] { width: 100%; }
   .contest-cover { min-height: 295px; }
 }
-.contest-cover.grant-cover { background-image: linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.1)),url('/reel/amber-dunes.jpg'); min-height: 260px; }
+.contest-cover.grant-cover { background-image: linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.1)),url('/reel/amber-dunes.avif'); min-height: 260px; }
 .grant-cover h2 { font-size: clamp(30px, 4vw, 50px); }

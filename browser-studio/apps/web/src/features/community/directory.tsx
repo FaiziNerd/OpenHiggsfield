@@ -19,7 +19,7 @@ export function CreatorStrip({ films, profile = false }: { films: Film[]; profil
       </div>
     </div>
     <CreatorRow name={STUDIO_NAME}>{films.map(film => <a key={film.id} className="card" href={profile ? exampleRoute(film) : '#/community/projects/' + film.id}>
-      <span className="card-art"><img loading="lazy" src={'./reel/' + film.cover + '.jpg'} alt=""/></span>
+      <span className="card-art"><img loading="lazy" src={'./reel/' + film.cover + '.avif'} alt=""/></span>
       <strong>{film.title}</strong><small>{film.shots.length} shots</small>
     </a>)}</CreatorRow>
   </section>;

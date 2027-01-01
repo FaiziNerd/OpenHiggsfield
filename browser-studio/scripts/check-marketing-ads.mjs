@@ -30,7 +30,7 @@ await checkBrowser(async({page,goto,route,button,capture,write})=>{
   await open.click();
   await route('#/studios/marketing/variants');
   await button('Product photo').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/product-shot.avif'));
   await button('Change Product photo').waitFor();
   const title = page.getByLabel('Product name',{exact:true});
   const price = page.getByLabel('Price on the ad',{exact:true});
@@ -68,7 +68,7 @@ await checkBrowser(async({page,goto,route,button,capture,write})=>{
   await button('Hillside').click();
   assert.equal(await page.getByLabel('Brand name',{exact:true}).inputValue(),'Hillside');
   await button('Add presenter photos').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/headshot.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/headshot.avif'));
   await button('Change Presenter 1').waitFor();
   await button('Add your own translation').click();
   const localized = page.locator('.ad-copy').nth(1);

@@ -48,7 +48,7 @@ await checkBrowser(async ({page,goto,capture,button})=>{
   await page.locator('.track-picture .clip').first().waitFor();
   await goto('#/studios/genjutsu');
   await upload('Choose a video','apps/web/public/reel/night-crossing.mp4');
-  await upload('Add reference pictures','apps/web/public/reel/character-sheet.jpg');
+  await upload('Add reference pictures','apps/web/public/reel/character-sheet.avif');
   const subject=page.getByRole('textbox',{name:'Which subject'});
   await subject.fill('The actor on the right');
   await button('Set up ComfyUI').waitFor();

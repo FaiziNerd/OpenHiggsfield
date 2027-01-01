@@ -12,7 +12,7 @@ import { makesVideo } from '../../kit/video-create.ts';
 import '../../kit/creation-guide.css';
 
 function Cover({file}: {file:string}) {
-  return <img alt="" src={'./reel/'+file+'.jpg'} loading="lazy" draggable={false}/>;
+  return <img alt="" src={'./reel/'+file+'.avif'} loading="lazy" draggable={false}/>;
 }
 
 export function ContinueWork() {

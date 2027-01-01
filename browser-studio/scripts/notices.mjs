@@ -10,8 +10,8 @@ const wrong = []; const parts = [];
 // Only these exact, unmodified npm releases are included under MPL-2.0.
 // The upstream source links use each published package's gitHead.
 const mplSources = {
-  'mediabunny 1.54.0': 'https://github.com/Vanilagy/mediabunny/tree/6a87647d67470ff12b051c63b447ab063bd61c9c',
-  '@mediabunny/prores 1.54.0': 'https://github.com/Vanilagy/mediabunny/tree/6a87647d67470ff12b051c63b447ab063bd61c9c/packages/prores',
+  'mediabunny 1.66.8': 'https://github.com/Vanilagy/mediabunny/tree/4a470008c6ec73c0ae614d7446e84374f78770ac',
+  '@mediabunny/prores 1.66.8': 'https://github.com/Vanilagy/mediabunny/tree/4a470008c6ec73c0ae614d7446e84374f78770ac/packages/prores',
   'turbores 1.2.7': 'https://github.com/Vanilagy/turbores/tree/bfe7b4f8f4954f991819ad3501cb98d3e63e422f',
 };
 // These npm tarballs supply a licence identifier without a separate text file.
@@ -19,9 +19,8 @@ const separate = {
   'embla-carousel 8.6.0':'embla-carousel.txt',
   'embla-carousel-react 8.6.0':'embla-carousel.txt',
   'embla-carousel-reactive-utils 8.6.0':'embla-carousel.txt',
-  'onnxruntime-common 1.30.0':'onnxruntime.txt',
-  'onnxruntime-web 1.30.0':'onnxruntime.txt',
-  'react-hotkeys-hook 5.2.4':'react-hotkeys-hook.txt',
+  'onnxruntime-common 1.31.1':'onnxruntime.txt',
+  'onnxruntime-web 1.31.1':'onnxruntime.txt',
   'react-resizable-panels 3.0.6':'react-resizable-panels.txt',
   'signalsmith-stretch 1.3.2':'signalsmith-stretch.txt',
   'guid-typescript 1.0.9':'guid-typescript.txt'

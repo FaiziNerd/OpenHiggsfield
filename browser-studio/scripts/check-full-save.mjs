@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {checkBrowser,root} from './check-browser.mjs';
 import {imageSeed,selectFullImage} from './image-proof-options.mjs';
-const original=await readFile(join(root,'apps/web/public/reel/product-shot.jpg'));
+const original=await readFile(join(root,'apps/web/public/reel/product-shot.avif'));
 const prompt='Offline fixture for testing a full resolution request and a second unchanged download.';
 await checkBrowser(async({page,base,goto,button,width,write})=>{
   const origin='http://127.0.0.1:47859',token='offline-save-only';
@@ -61,7 +61,7 @@ await checkBrowser(async({page,base,goto,button,width,write})=>{
   assert.equal(await page.getByPlaceholder('Random').inputValue(),String(imageSeed));
   assert.deepEqual(errors,[]);
   assert.deepEqual(requests,[{provider:'comfyui',model:choice.name,prompt,seed:imageSeed,width:768,height:768,quality:'full'}]);
-  await write('simulated-save',{fixture:'apps/web/public/reel/product-shot.jpg',originalBytes:original.length,
+  await write('simulated-save',{fixture:'apps/web/public/reel/product-shot.avif',originalBytes:original.length,
     identicalDownloads:2,simulatedRequest:requests[0],restored:['prompt','shape','quality','model','seed']});
   console.log(width,'full image controls and two unchanged downloads in offline simulation');
 });

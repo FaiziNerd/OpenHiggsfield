@@ -27,7 +27,7 @@ export function Preview({version:v}:{version?:Variant}) {
     {v?.product.photo && <p className="small ad-version" aria-live="polite">
       {[productText(v).name,words(v).offer,v.presenter?.name,v.copy.language,v.ratio].filter(Boolean).join(' · ')}
     </p>}
-    {!v?.product.photo && <div className="ad-blank"><img src="./reel/product-shot.jpg" alt="Example product lighting"/><span>Example photo</span></div>}
+    {!v?.product.photo && <div className="ad-blank"><img src="./reel/product-shot.avif" alt="Example product lighting"/><span>Example photo</span></div>}
     {problem && <p role="alert">{problem}</p>}
   </div>;
 }

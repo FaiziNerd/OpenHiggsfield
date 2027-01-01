@@ -4,13 +4,13 @@ import { expect, it, vi } from 'vitest';
 import { movieSource } from '../src/movie-source.ts';
 import { MovieParts } from '../src/movie-parts.ts';
 
-it('keeps the 96 source presentation times without a whole-file allocation', async () => {
+it('keeps all 121 source presentation times without a whole-file allocation', async () => {
   const file = new Blob([Uint8Array.from(readFileSync(new URL('../../../apps/web/public/reel/after-hours.mp4', import.meta.url)))]);
   const read = vi.spyOn(file, 'arrayBuffer');
   const source = await movieSource(file);
   expect(read).not.toHaveBeenCalled();
-  expect(source?.duration).toBeCloseTo(4);
-  expect(source?.times).toHaveLength(96);
+  expect(source?.duration).toBeCloseTo(121 / 24);
+  expect(source?.times).toHaveLength(121);
   expect(source?.hasAudio).toBe(false);
   const control = new AbortController();
   control.abort();

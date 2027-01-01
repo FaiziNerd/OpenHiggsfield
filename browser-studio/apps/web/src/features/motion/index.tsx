@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { MOVES } from '@openhiggsfield/catalog';
 import { addCreation, sourceIds } from '@openhiggsfield/studio-core';
 import { Button, Pick, Range, Segments, Spinner, toast } from '@openhiggsfield/ui';
@@ -11,7 +12,6 @@ import { MoveGrid } from '../../kit/move-pick.tsx';
 import { Results, useMade } from '../../kit/results.tsx';
 import { ratioOf } from '../../kit/local.ts';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
-import { sceneFor, scenePicture } from '@openhiggsfield/scenes';
 import Transfer from './transfer.tsx';
 import { applyMove, readCamera, saveCamera, start, withPhoto, type CameraDraft } from './draft.ts';
 import './motion.css';
@@ -19,8 +19,8 @@ import './motion.css';
 type Kit = typeof import('@openhiggsfield/on-device');
 type Operation = { at?: number; words: string };
 async function example() {
-  const blob = await scenePicture({ ...sceneFor('Old car on a road'), world:'temple', mood:'golden', seed:.7 });
-  return { blob, name:'Example picture' };
+  // A long corridor shows the depth in every move.
+  return { blob: await examplePicture('./reel/world-tunnel.avif'), name:'Example picture' };
 }
 
 export default function Motion({ path, query }: PageProps) {

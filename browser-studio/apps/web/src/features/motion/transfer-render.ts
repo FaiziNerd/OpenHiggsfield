@@ -6,7 +6,7 @@
 import type { GenerateRequest, MediaInput, ModelSpec } from '@openhiggsfield/contracts';
 import { mediaEvent, movieSource, scanCuts, selectCuts, writeMovie, type Movie } from '@openhiggsfield/on-device';
 import { LOCAL_MODELS, providerById } from '@openhiggsfield/providers';
-import { addCreation, asset, creations, isRunning, resume, sourceIds } from '@openhiggsfield/studio-core';
+import { addCreation, asset, creations, isBusy, resume, sourceIds } from '@openhiggsfield/studio-core';
 import { contextOf, isOn, run } from '../../kit/studio.ts';
 import { instruction, layers, modes, position, problem, sourceTime, visible, windows, type Draft, type Role, type Window } from './transfer-plan.ts';
 
@@ -126,7 +126,7 @@ async function guide(part: Window, size: Size, signal: AbortSignal, draw: (ctx: 
 async function take(id: string, build: () => Promise<GenerateRequest>, signal: AbortSignal, onStatus: (note:string)=>void) {
   signal.throwIfAborted();
   let record = creations.find(id);
-  if (isRunning(id)) throw Error('This take is still being collected. Check Library, then retry.');
+  if (isBusy(id)) throw Error('This take is still being collected. Check Library, then retry.');
   if (record && (record.note === 'resume' || record.handle && (record.status !== 'failed' || record.error?.startsWith('Stopped.')))) {
     const provider = providerById(record.provider);
     if (!provider || !isOn(record.provider)) throw Error('Reconnect the source to collect this take.');

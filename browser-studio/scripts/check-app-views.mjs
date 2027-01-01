@@ -18,7 +18,7 @@ const selected=group==='--native'?APPS:group==='--recipes'?recipes:group==='--al
 assert.ok(selected.length,'Choose --all, --native, --recipes or --app=slug');
 const source=await sourceId();
 const examples=new Set(['headshot','3d-render','face-swap','recast','asmr-add-on','skin-enhancer','soundscape','video-background-remover','ai-stylist','angles','meme-generator','billboard','talking','virality-predictor']);
-const files={image:join(root,'apps/web/public/reel/amber-dunes.jpg'),video:join(root,'apps/web/public/reel/after-hours.mp4'),audio:join(root,'docs/local-runs/speech.wav')};
+const files={image:join(root,'apps/web/public/reel/amber-dunes.avif'),video:join(root,'apps/web/public/reel/after-hours.mp4'),audio:join(root,'docs/local-runs/speech.wav')};
 await checkBrowser(async({page,goto,width,button,route,capture,write})=>{
   const base='#/apps/';
   if(group==='--recipes'||group==='--all'){

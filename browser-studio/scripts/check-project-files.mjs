@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkBrowser, root } from './check-browser.mjs';
 
-const jpg = join(root, 'apps/web/public/reel/amber-dunes.jpg');
+const jpg = join(root, 'apps/web/public/reel/amber-dunes.avif');
 const mp4 = join(root, 'apps/web/public/reel/after-hours.mp4');
 const wav = join(root, 'docs/local-runs/speech.wav');
 const media = await Promise.all([jpg, mp4, wav].map(path => readFile(path)));
@@ -68,7 +68,7 @@ await checkBrowser(async ({ page, width, base, goto, button, capture, write, bro
     const click = label => buttonOn(source, label).click();
     await source.goto(base + '#/assets');
     await source.getByLabel('Library files').setInputFiles([jpg, mp4, wav]);
-    for (const name of ['amber-dunes.jpg', 'after-hours.mp4', 'speech.wav']) await click('Select ' + name);
+    for (const name of ['amber-dunes.avif', 'after-hours.mp4', 'speech.wav']) await click('Select ' + name);
     await click('New edit');
     await source.getByLabel('Edit name').fill('Road study');
     await source.getByRole('tab', { name: 'Fade', exact: true }).click();

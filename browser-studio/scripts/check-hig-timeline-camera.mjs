@@ -11,7 +11,7 @@ await checkBrowser(async ({page, goto, button, capture}) => {
   const enable = () => page.locator('.motion-bar button:enabled').filter({hasText:'Save video'}).waitFor();
   await enable();
   await button('Change Your photo').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/after-hours.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/after-hours.avif'));
   await enable();
   await slider('Length').fill('1');
   await slider('Strength').fill('1.3');

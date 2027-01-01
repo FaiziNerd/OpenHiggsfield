@@ -1,5 +1,6 @@
 import "server-only";
 import { BRAND } from "@/lib/brand";
+import { ILLUSTRATED } from "@/lib/illustrated";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -394,6 +395,7 @@ export function standIn(kind: "image" | "video" | "audio"): string {
   const cache = (globalThis.__fuobeStandIns ??= new Map());
   const known = cache.get(kind);
   if (known && storedExists(decodeURIComponent(known.slice("/api/files/".length)))) return known;
+  if (ILLUSTRATED && kind !== "audio") throw new SkillError(`This edition has no sample ${kind}. Add an example ${kind} to the skill, then test it again.`, 422);
   const samples = path.join(process.cwd(), "public", "samples");
   const file =
     kind === "image"
@@ -748,6 +750,8 @@ const REAL_RUN_MS = 15 * 60_000;
 
 /** The free dry run: one run on the demo provider, its rows hidden (skill-check) and moved to the Trash at the end. */
 async function dryRun(skill: { name: string; title: string }, recipe: Recipe, engine: Engine): Promise<NonNullable<EngineCheck["dryRun"]>> {
+  // Placeholder results are made from the sample files, which the source edition leaves out (as settings.ts says of demo mode).
+  if (ILLUSTRATED) return { ok: true, problems: [], skipped: "Placeholder media is unavailable in this edition, so its steps are priced only, not test-run" };
   const c = compileRun(skill, recipe, valuesForCheck(recipe, true), engine, { run: nanoid(10), demo: true });
   // A run in stages: its studio steps run as demos (runAsDemo), each when the steps before are done; then every record a
   // studio made for it (a dub session, a Layers project…) is deleted and its rows go to the Trash.

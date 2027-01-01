@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { addClip, addCreation, sources, creations, edits, keep, newEdit, sourceIds, type Framing } from '@openhiggsfield/studio-core';
 import { Button, Pick, Segments, toast } from '@openhiggsfield/ui';
 import { ArrowRight, Crop, Download, Film, ImageIcon, Pause, Play } from 'lucide-react';
@@ -62,8 +63,8 @@ export default function Reframe({ query }: PageProps) {
   const [source, pick] = useState<Media>();
   const history = usePictureSteps<Expansion & { result?:Blob }>({aspect:'9:16',framing:centered,fill:'texture',prompt:''});
   const {aspect, framing, fill, prompt, result} = history.steps.current;
-  const change = (patch:Partial<Expansion>) => history.change({...patch,result:undefined});
-  const adjust = (frame:Framing) => change({framing:frame});
+  const change = (patch:Partial<Expansion>,field?:string) => history.change({...patch,result:undefined},field);
+  const adjust = (frame:Framing,field?:string) => change({framing:frame},field);
   const [status,report] = useState('');
   const job = useRef<AbortController|null>(null);
   const [preview,show] = useState('');
@@ -124,10 +125,8 @@ export default function Reframe({ query }: PageProps) {
   }
   async function example() {
     try {
-      const response = await fetch('./reel/after-hours.jpg');
-      if (!response.ok) throw Error();
-      const blob = await response.blob();
-      select({name:'Street at dusk',kind:'image',blob,url:URL.createObjectURL(blob)});
+      const blob = await examplePicture('./reel/after-hours.avif');
+      select({name:'Petrol station at night',kind:'image',blob,url:URL.createObjectURL(blob)});
     } catch { toast('The example could not load. Choose a picture.',{bad:true}); }
   }
   async function saveStill() {
@@ -185,7 +184,7 @@ export default function Reframe({ query }: PageProps) {
         <PictureDraft name="reframe" file={source} state={history.steps} restore={(next,steps) => {enable(!!steps.current.result); pick(next); history.replace(steps);}}/>
       </div>
       <div className="row between"><span className="label">Output shape</span><Pick label="Shape" value={aspect} values={shapes} onChange={value => change({aspect:value})} /></div>
-      <FramingControls label="Crop and zoom" value={framing} change={(next) => adjust(next ?? centered)} />
+      <FramingControls label="Crop and zoom" value={framing} change={(next,group) => adjust(next ?? centered,group ? 'framing' : undefined)} />
       {source?.kind === 'video' && ready && <TrackButton key={source.url} source={source} framing={framing} change={adjust} />}
       {source && !result && (framing.mode !== 'fit' ?
         <Button onClick={() => adjust({...framing,mode:'fit',zoom:100})}>Extend the edges</Button> :
@@ -196,7 +195,7 @@ export default function Reframe({ query }: PageProps) {
             fill === 'computer' ? <p className="dim small">{video ? 'Wan VACE generates moving borders on your connected computer. Choose a quarter-second to five-second MP4.' : 'Use Z-Image Turbo on this computer or Qwen Image Edit on your connected server.'}</p> :
             <p className="dim small">{video?'LTX Reframe on fal uses a centered Fit at 100% zoom. Use a square, 4:5, 16:9 or 9:16 MP4 up to 60 seconds.':'Qwen Image Edit Plus on fal receives your picture and a border mask.'} Review the upload first. Your account may be charged.</p>}
           {(fill==='computer' || fill==='cloud' && !video) && <textarea className="input" aria-label="What to add" value={prompt}
-            placeholder="Continue the trees under a pink sky" maxLength={1500} onChange={e=>change({prompt:e.target.value})}/>}
+            placeholder="Continue the trees under a pink sky" maxLength={1500} onChange={e=>change({prompt:e.target.value},'prompt')}/>}
           <Button tone="lime" disabled={!ready} onClick={() => void extend()}>{setup?'Set up edge fill':'Generate edges'}</Button>
         </section>)}
       {result ? <><Button tone="lime" onClick={() => save(result,fileName('extended',result.type))}>Download extended {video?'MP4':'PNG'}</Button>
@@ -215,7 +214,7 @@ export default function Reframe({ query }: PageProps) {
         <img className="reframe-result" src={preview} alt="Extended picture"/> :
         source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
         <div className="reframe-example">
-          <img src="./reel/after-hours.jpg" alt="" />
+          <img src="./reel/after-hours.avif" alt="" />
           <div style={{ aspectRatio: String(ratioOf(aspect)), width: `min(88cqw, ${88 * ratioOf(aspect)}cqh)` }}><Crop size={24} />{aspect}</div>
         </div>}
       <span className="small cut">{source ? source.name : 'Choose a video or image to start'}</span>

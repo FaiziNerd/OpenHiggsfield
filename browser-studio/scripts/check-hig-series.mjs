@@ -53,7 +53,7 @@ await checkBrowser(async context=>{
   await capture('script-to-video-import');
   page.once('dialog',dialog=>dialog.accept());
   await button('Import episodes').click();
-  await upload('Background picture','apps/web/public/reel/amber-dunes.jpg');
+  await upload('Background picture','apps/web/public/reel/amber-dunes.avif');
   await upload('Choose prop','apps/web/public/example-cutout.png');
   await upload('Scene recording','docs/local-runs/speech.wav');
   await page.getByRole('slider',{name:'Prop size'}).press('ArrowRight');

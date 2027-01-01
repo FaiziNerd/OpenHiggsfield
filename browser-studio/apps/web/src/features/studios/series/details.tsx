@@ -4,7 +4,7 @@ import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { useRef, useState } from 'react';
 import { MediaButton } from '../../../kit/media-pick.tsx';
 import { fileName, save } from '../../../kit/media.ts';
-import { Art } from '../../../kit/scene.tsx';
+import { Drawn } from '../../../kit/scene.tsx';
 import { STAGE_MOVES } from '@openhiggsfield/studio-core';
 import { member, selected, type Member, type Part, type Series } from './script.ts';
 
@@ -98,7 +98,7 @@ export function Preview({show,scene,choose}:{show:Series;scene:Part;choose:(id:s
         onLoadedMetadata={e=>{measure(e.currentTarget.duration);seek(0);play(false);}}
         onClick={toggle} onPlay={()=>play(true)} onPause={e=>{play(false);seek(e.currentTarget.currentTime);}} onTimeUpdate={e=>seek(e.currentTarget.currentTime)}/> :
         <img src={url} alt="Scene take"/> :
-        scene.backdrop ? <LocationPreview scene={scene}/> : <Art name={scene.title} about={scene.action} scene={{world:scene.world||undefined,mood:show.mood||undefined}} move={scene.move}/>}
+        scene.backdrop ? <LocationPreview scene={scene}/> : <Drawn name={scene.title} about={scene.action} scene={{world:scene.world||undefined,mood:show.mood||undefined}} move={scene.move}/>}
       {!take && <PropPreview scene={scene}/>}
     </div>
     {take?.file.type.startsWith('video/') && <div className="row series-transport">

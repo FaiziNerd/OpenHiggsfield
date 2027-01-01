@@ -20,7 +20,7 @@ await checkBrowser(async ({page,goto,button,capture})=>{
   const choose = name=>page.getByRole('tab',{name,exact:true}).click();
   await goto('#/image-editing');
   await button('Edit it now').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/relight.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/relight.avif'));
   async function preview(task) {
     await button('Preview edit').click();
     const download = button('Download PNG');

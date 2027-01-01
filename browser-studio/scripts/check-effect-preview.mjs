@@ -7,7 +7,7 @@ const hash = async name => createHash('sha256').update(await readFile(name)).dig
 const dir='docs/effect-previews/';
 const source='docs/local-runs/image.png';
 const files=['look-studio.tsx','looks.ts','look-studio.css'];
-const stamps=await Promise.all([source,'apps/web/public/reel/amber-dunes.jpg','apps/web/src/shell/app.tsx',...files.map(name=>'apps/web/src/features/effects/'+name)].map(hash));
+const stamps=await Promise.all([source,'apps/web/public/reel/amber-dunes.avif','apps/web/src/shell/app.tsx',...files.map(name=>'apps/web/src/features/effects/'+name)].map(hash));
 const proof=dir+'review.json';
 const filename=(key,width)=>dir+key+'-'+width+'.jpg';
 const [option]=process.argv.slice(2);

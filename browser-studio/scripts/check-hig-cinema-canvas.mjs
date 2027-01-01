@@ -8,7 +8,7 @@ import { checkBrowser, root } from './check-browser.mjs';
 import { downloadButton } from './editor-output.mjs';
 
 await checkBrowser(async ({ page, button, link, capture, goto }) => {
-  const photo = join(root, 'apps/web/public/reel/night-crossing.jpg');
+  const photo = join(root, 'apps/web/public/reel/night-crossing.avif');
   const name = page.getByLabel('Name', { exact: true });
   const move = page.getByLabel('Camera move', { exact: true }).first();
   const zoom = page.locator('.desk-in');

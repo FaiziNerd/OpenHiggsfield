@@ -14,7 +14,7 @@ await checkBrowser(async ({ page, goto, button, link, capture }) => {
   await label('Film title').fill('After the rain');
   await button('Add one shot').click();
   const url = page.url();
-  const photo = join(root, 'apps/web/public/reel/night-crossing.jpg');
+  const photo = join(root, 'apps/web/public/reel/night-crossing.avif');
   await button('Use my own file').click();
   await page.locator('dialog[open] input[type=file]').setInputFiles(photo);
   await shot.waitFor();

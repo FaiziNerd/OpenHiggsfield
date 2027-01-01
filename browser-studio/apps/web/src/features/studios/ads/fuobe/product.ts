@@ -34,7 +34,9 @@ function resolve(href: string | undefined, base: string): string | null {
 
 type Json = Record<string, unknown>;
 
-const typeOf = (o: Json): string[] => (Array.isArray(o["@type"]) ? (o["@type"] as string[]) : [String(o["@type"] ?? "")]).map((t) => String(t).toLowerCase());
+const typeOf = (o: Json): string[] => (Array.isArray(o["@type"]) ? (o["@type"] as string[]) : [String(o["@type"] ?? "")]).map((t) =>
+  // Some stores write the whole address, as in "https://schema.org/Product".
+  String(t).toLowerCase().replace(/^(?:https?:\/\/schema\.org\/|schema:)/, ''));
 const str = (v: unknown): string => (typeof v === "string" ? v : v && typeof v === "object" && typeof (v as Json).name === "string" ? ((v as Json).name as string) : "");
 
 function urlsOf(v: unknown, depth = 0): string[] {
@@ -75,10 +77,27 @@ const priceOf = (v: unknown): number | null => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
 };
 
-function offerOf(v: unknown): { price: number | null; currency: string | null } {
-  const o = (Array.isArray(v) ? v[0] : v) as Json | undefined;
-  if (!o || typeof o !== "object") return { price: null, currency: null };
-  return { price: priceOf(o.price ?? o.lowPrice ?? (o.priceSpecification as Json | undefined)?.price), currency: str(o.priceCurrency) || null };
+interface Offer { price: number | null; currency: string | null }
+/** The first offer with a price. Stores also nest it in a price list or in a group of offers. */
+function offerOf(v: unknown, depth = 0): Offer {
+  const none: Offer = { price: null, currency: null };
+  if (!v || typeof v !== 'object' || depth > 4) return none;
+  if (Array.isArray(v)) {
+    const found = v.slice(0, 50).map((item) => offerOf(item, depth + 1));
+    return found.find((offer) => offer.price !== null) ?? found[0] ?? none;
+  }
+  const o = v as Json;
+  const currency = str(o.priceCurrency) || null;
+  const price = priceOf(o.price) ?? priceOf(o.lowPrice);
+  if (price !== null) return { price, currency };
+  // A list price is the one crossed out during a sale.
+  const specs = [o.priceSpecification].flat() as (Json | undefined)[];
+  const current = specs.filter((spec) => !/(?:List|Strikethrough)Price$/.test(str(spec?.priceType)));
+  for (const nested of [current, specs, o.offers]) {
+    const offer = offerOf(nested, depth + 1);
+    if (offer.price !== null) return { price: offer.price, currency: offer.currency ?? currency };
+  }
+  return { price: null, currency };
 }
 
 /** Products in JSON-LD (Product, ProductGroup, and Products inside an ItemList). */
@@ -87,7 +106,7 @@ export function jsonLdProducts(blocks: Json[], base: string): ProductDraft[] {
   for (const o of blocks) {
     const types = typeOf(o);
     if (!types.some((t) => t === "product" || t === "productgroup")) continue;
-    const name = clean(str(o.name), 140);
+    const name = stripHtml(str(o.name)).slice(0, 140);
     if (!name || out.some((p) => p.name === name)) continue;
     const { price, currency } = offerOf(o.offers);
     out.push({
@@ -100,7 +119,7 @@ export function jsonLdProducts(blocks: Json[], base: string): ProductDraft[] {
         .map((u) => resolve(u, base))
         .filter((u): u is string => !!u)
         .slice(0, MAX_PRODUCT_IMAGES),
-      brand: clean(str(o.brand), 80) || undefined,
+      brand: stripHtml(str(o.brand)).slice(0, 80) || undefined,
     });
   }
   return out;

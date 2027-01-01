@@ -1,7 +1,7 @@
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MediaButton } from '../../../kit/media-pick.tsx';
-import { Art } from '../../../kit/scene.tsx';
+import { Drawn } from '../../../kit/scene.tsx';
 import { newerDraft } from '../../../kit/shared-draft.ts';
 import { begin,bookDraft,chapter,move,page,panel,paper,replace,slots,
   type Book,type Chapter,type Layout,type Page,type Panel } from './book.ts';
@@ -102,7 +102,7 @@ export default function ComicStudio() {
         {cues.map(cue=><button type="button" key={cue} disabled={busy || !!art.image} aria-label={'Use '+cue}
             aria-pressed={!art.image && art.scene===cue}
             onClick={()=>{paint({scene:cue});focusEditor('art');}}>
-          <Art name={cue}/><span>{cue}</span>
+          <Drawn name={cue}/><span>{cue}</span>
         </button>)}
       </div>
     </section>}

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { checkBrowser, root } from './check-browser.mjs';
 
 const original = 'Summer #18 + 海';
-const image = join(root, 'apps/web/public/reel/amber-dunes.jpg');
+const image = join(root, 'apps/web/public/reel/amber-dunes.avif');
 const button = (page, name) => page.getByRole('button', { name, exact:true });
 
 // Observe the files kept by the UI. Never inject data into either profile.

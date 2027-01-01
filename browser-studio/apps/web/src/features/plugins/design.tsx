@@ -1,3 +1,4 @@
+import { examplePicture } from '../../kit/example-picture.ts';
 import { addCreation, creations } from '@openhiggsfield/studio-core';
 import { Button, Empty, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { ArrowDownToLine, ArrowLeft, Redo2, Undo2 } from 'lucide-react';
@@ -18,6 +19,7 @@ import figma from './vendor/figma.LICENSE.txt?raw';
 import openreel from './vendor/openreel.LICENSE.txt?raw';
 import slack from './vendor/slack.LICENSE.txt?raw';
 import './style.css';
+import { letter } from '../../kit/shortcut.ts';
 
 async function libraryImage(id: string) {
   const media = await fromCreation(id);
@@ -88,7 +90,7 @@ export default function Design({host,incoming}:{host:Host;incoming?:string}) {
     let decoded:ImageBitmap|undefined;
     warn('');
     void (async()=>{
-      const blob=source ?? await (await fetch(SIGNAL[0]!,{signal:controller.signal})).blob();
+      const blob=source ?? await examplePicture(SIGNAL[0]!,controller.signal);
       decoded=await picture(blob);
       if (controller.signal.aborted) decoded.close();
       else show({blob:source,value:decoded});
@@ -110,7 +112,7 @@ export default function Design({host,incoming}:{host:Host;incoming?:string}) {
     function shortcut(event:KeyboardEvent) {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || busy ||
         (event.target instanceof HTMLElement && event.target.matches('input,textarea,select,[contenteditable]'))) return;
-      const k=event.key.toLowerCase();
+      const k=letter(event);
       if (k!=='z' && k!=='y') return;
       event.preventDefault();
       update(d=>d && revise(d,k==='y' || event.shiftKey?'redo':'undo'));

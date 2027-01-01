@@ -49,7 +49,7 @@ export async function verify(group) {
       assert.deepEqual(facts.tasks,['Z-Image Turbo','SDXL Base 1.0','Real-ESRGAN x4+','Wan 2.2 TI2V 5B','FLUX.1 schnell']);
       assert.equal(facts.selection,'Real-ESRGAN x4+');
       assert.equal(facts.notebook,hash(await readFile(join(root,'../runtime/Studio-Colab.ipynb'))));
-      assert.equal(facts.returned,hash(await readFile(join(root,'apps/web/public/reel/amber-dunes.jpg'))));
+      assert.equal(facts.returned,hash(await readFile(join(root,'apps/web/public/reel/amber-dunes.avif'))));
       assert.equal(facts.limit,'2');
       assert.match(facts.preview,/\$0\.30 for 2/);
       assert.ok(facts.noProvider&&facts.retry&&facts.reload);

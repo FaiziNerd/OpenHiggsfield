@@ -76,7 +76,7 @@ function Brief({idea,prompt,write}:{idea:Idea;prompt:string;write:(value:string)
 
 function StudioIdea({idea}:{idea:Idea}) {
   const index=ideas.indexOf(idea);
-  const style={...displayBox(idea,false),...displayBox(idea,true),'--shift':(index*41%360)+'deg'} as CSSProperties;
+  const style={...displayBox(idea,false),...displayBox(idea,true)} as CSSProperties;
   const [prompt,write]=useState('');
   const plan=idea.intro && idea.desktop[7]!<600;
   const deck=idea.slug==='ai-presentation-maker';

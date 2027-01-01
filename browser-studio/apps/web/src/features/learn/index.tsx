@@ -4,6 +4,7 @@ import { useStoredValue } from '../../kit/live.ts';
 import { Button, LinkButton } from '@openhiggsfield/ui';
 import { useState } from 'react';
 import type { PageProps } from '../../features.ts';
+import { photosFor } from '../../kit/photos.ts';
 import { Art } from '../../kit/scene.tsx';
 import './learn.css';
 interface Lesson { id: string; topic: string; name: string; scene: string; move: string; steps: string[]; href: string; go: string }
@@ -33,6 +34,8 @@ export default function Learn({path,query}: PageProps) {
   const lesson = query.get('lesson');
   return <LessonBrowser key={lesson} first={LESSONS.find(l=>l.id===lesson)?.id ?? 'film'} />;
 }
+const lessonPhotos = photosFor(LESSONS.map(x=>({name:x.scene})));
+const photoOf = (id:string) => lessonPhotos[LESSONS.findIndex(x=>x.id===id)];
 function LessonBrowser({first}:{first:string}) {
   const [topic, setTopic] = useState('All');
   const [query,search] = useState('');
@@ -59,7 +62,7 @@ function LessonBrowser({first}:{first:string}) {
       {['All',...new Set(LESSONS.map(x=>x.topic))].map(t=><button key={t} type="button" className="pill" aria-pressed={t===topic} onClick={()=>setTopic(t)}>{t}</button>)}
     </div>
     {l ? <section className="lesson">
-      <div className="lesson-art"><Art key={l.id} name={l.scene} move={l.move} live seconds={8}/></div>
+      <div className="lesson-art"><Art key={l.id} name={l.scene} photo={photoOf(l.id)} live seconds={8}/></div>
       <div>
         <p className="faint row">{l.steps.length} steps · {l.topic}</p>
         <h2 className="display">{l.name}</h2>
@@ -77,7 +80,7 @@ function LessonBrowser({first}:{first:string}) {
         setId(x.id);
         window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       }}>
-        <span className="card-art"><Art name={x.scene} move={x.move}/></span>
+        <span className="card-art"><Art name={x.scene} photo={photoOf(x.id)}/></span>
         <strong>{x.name}</strong><small>{x.steps.length} steps · {x.topic}{done.includes(x.id)?' · Complete':''}</small>
       </button>)}
     </div>

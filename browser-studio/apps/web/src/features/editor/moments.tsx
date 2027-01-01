@@ -127,7 +127,7 @@ export function Sample({ add }: { add: (source: { blob: Blob; name: string; kind
     finally { wait(false); }
   }
   return <div className="moment-demo">
-    <img src="./reel/after-hours.jpg" alt="Camera drifting around a car" />
+    <img src="./reel/after-hours.avif" alt="Camera drifting around a car" />
     <div><span>Demo · 2 edits</span><Button tone="lime" busy={loading} onClick={() => void open()}><Film size={14} />Use sample</Button></div>
   </div>;
 }

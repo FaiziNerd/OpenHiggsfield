@@ -218,6 +218,8 @@ describe("the reference link guard", () => {
       <meta content="https://cdn.example.com/v/clip.mp4?sig=1&amp;t=2" property="og:video:secure_url">
       <meta property="og:image" content="/thumb.jpg"></head></html>`;
     expect(pageMedia(html, "https://example.com/p/1")).toEqual({ video: "https://cdn.example.com/v/clip.mp4?sig=1&t=2", title: "A & B", image: "https://example.com/thumb.jpg" });
+    expect(pageMedia('<meta property="og:title" content="How to write &amp;lt;b&amp;gt; &amp; &quot;i&quot;">', "https://example.com").title).toBe('How to write &lt;b&gt; & "i"');
+    expect(pageMedia("<title> A &amp;amp; B\n &amp; C </title>", "https://example.com").title).toBe("A &amp; B & C");
     expect(pageMedia('<video controls src="media/a.webm"></video>', "https://example.com/x/").video).toBe("https://example.com/x/media/a.webm");
     // A player page isn't the file.
     expect(pageMedia('<meta property="og:video" content="https://www.youtube.com/embed/abc">', "https://youtube.com").video).toBeNull();

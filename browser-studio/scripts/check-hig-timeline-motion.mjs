@@ -17,7 +17,7 @@ await checkBrowser(async ({ page, button, goto, capture }) => {
   });
   await tab('Logo').click();
   await button('Upload your logo').click();
-  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/after-hours.jpg'));
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'apps/web/public/reel/after-hours.avif'));
   await button('Change Upload your logo').waitFor();
   await page.getByRole('textbox', {name:'Headline'}).fill('The night ride');
   await slider('Duration').fill('4');

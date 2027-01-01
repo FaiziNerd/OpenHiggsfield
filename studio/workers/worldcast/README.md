@@ -18,7 +18,7 @@ you download.
 
 ## Install
 
-Pin everything to the versions Fuobe was written against:
+Use Python 3.11 or newer, and pin everything to the versions Fuobe was written against:
 
 ```bash
 git clone https://github.com/PixCtrol/WorldCast /opt/WorldCast

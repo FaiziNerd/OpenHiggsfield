@@ -17,8 +17,8 @@ export const FILMS: Film[] = [
   {
     id: 'five-minutes', title: 'Five Minutes Late', cover: 'after-hours', move: 'tracking',
     description: 'The best man has the rings, a city to cross and five minutes left.',
-    look: 'Bright autumn colours, high noon, a crisp black tuxedo and a slightly frantic pace.',
-    shots: ['A man in a tuxedo checks the time at an empty tram stop.', 'He sprints down a tree-lined avenue, brushing yellow leaves from his jacket.', 'Two gold rings glint in his open palm as a door swings wide.']
+    look: 'Cold petrol station light, a dark road, a crisp black tuxedo and a slightly frantic pace.',
+    shots: ['A man in a tuxedo checks the time beside his car at an empty petrol station.', 'He sprints along the dark road, holding his jacket shut against the wind.', 'Two gold rings glint in his open palm as a door swings wide.']
   },
   {
     id: 'low-tide', title: 'Low Tide', cover: 'ember-tide', move: 'dolly-out',
@@ -28,9 +28,9 @@ export const FILMS: Film[] = [
   },
   {
     id: 'two-strangers', title: 'Two Strangers', cover: 'night-crossing', move: 'dolly-in',
-    description: 'Two people on the last train discover they have been drawing the same place.',
+    description: 'Two people on the last bus discover they have been drawing the same place.',
     look: 'Rain on glass, reflections in the city at night and soft backlight.',
-    shots: ['The last two passengers sit opposite each other as streetlights flicker past.', 'Their sketchbooks slide to the floor when the train stops.', 'They hold the matching drawings side by side and smile.']
+    shots: ['The last two passengers sit opposite each other as streetlights flicker past.', 'Their sketchbooks slide to the floor when the bus stops.', 'They hold the matching drawings side by side and smile.']
   }
 ];
 function scene(film: Film, i: number) {

@@ -16,7 +16,7 @@ function samples(data:ArrayBuffer) {
 it('keeps every original video packet and presentation time on a dub',()=>{
   const data=Uint8Array.from(readFileSync(new URL('../../../apps/web/public/reel/after-hours.mp4',import.meta.url))).buffer;
   const source=passthrough(data)!;
-  expect(source.seconds).toBeCloseTo(4);
+  expect(source.seconds).toBeCloseTo(121 / 24);
   const target=new ArrayBufferTarget();
   const mux=new Muxer({video:source.video,target,fastStart:'in-memory'});
   const reordered=source.copy(mux);

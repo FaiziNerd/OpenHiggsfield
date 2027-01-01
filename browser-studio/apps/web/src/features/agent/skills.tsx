@@ -90,7 +90,7 @@ export function Skills({ draft, useSkill }: { draft: string; useSkill: (prompt:s
     {error && !edit && !chosen && <p role="alert">{error}</p>}
     <div className="agent-skill-grid">
       {shown.map(s => <article className="stack" key={s.id}>
-        {s.image && <img src={'./reel/' + s.image + '.jpg'} alt=""/>}
+        {s.image && <img src={'./reel/' + s.image + '.avif'} alt=""/>}
         <small>{s.tool ? 'Runs here · $0' : 'Needs a chat model'}</small>
         <h2>{s.name}</h2><p className="dim">{describe(s)}</p>
         <div className="row wrap">

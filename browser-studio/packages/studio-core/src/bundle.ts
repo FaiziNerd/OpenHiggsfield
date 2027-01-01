@@ -36,6 +36,10 @@ export async function deleteFilmForever(id: string) {
   freed.forEach(discardCachedAsset);
 }
 
+/** Kinds of file a shared project may hold: what the studio accepts and a browser may open. SVG is left out because it can hold scripts. */
+const SHARED = /^(?:image\/(?:png|jpeg|webp|avif|gif|bmp)|video\/(?:mp4|x-m4v|webm|ogg|quicktime|x-matroska|matroska)|audio\/[a-z0-9.+-]+)(?:;[^\r\n]*)?$/i;
+export const canShare = (type: unknown): type is string => typeof type === 'string' && SHARED.test(type);
+
 function checkProject(project: Project) {
   const [width, height] = project.aspect.split(':').map(Number);
   if (!/^\d{1,3}:\d{1,3}$/.test(project.aspect) || !width || !height || width / height > 4 || width / height < .25)
@@ -73,8 +77,7 @@ export async function readBundle(json: string, inspect?: (file: Blob) => Promise
   for (const [id, kind] of references(project)) {
     const row = file.assets?.[id];
     if (!row) throw Error('This project is missing a source file. Export it again with all media.');
-    if (typeof row.type !== 'string' || !/^(image\/(png|jpeg|webp|avif|gif)|video\/(mp4|webm|quicktime))(;[^\r\n]*)?$/i.test(row.type)
-      || !row.type.toLowerCase().startsWith(kind + '/')) throw Error('This file holds a kind of media that is not allowed.');
+    if (!canShare(row.type) || !row.type.toLowerCase().startsWith(kind + '/')) throw Error('This file holds a kind of media that is not allowed.');
     const invalid = () => Error('A source file in this project is incomplete.');
     if (typeof row.data !== 'string' || !row.data) throw invalid();
     let blob: Blob;

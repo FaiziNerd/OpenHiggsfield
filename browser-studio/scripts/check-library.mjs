@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { checkBrowser, root } from './check-browser.mjs';
 
 const reel = join(root, 'apps/web/public/reel');
-const fixtures = ['amber-dunes.jpg', 'after-hours.jpg', 'after-hours.mp4'].map(name => join(reel, name));
+const fixtures = ['amber-dunes.avif', 'after-hours.avif', 'after-hours.mp4'].map(name => join(reel, name));
 fixtures.push(join(root, 'docs/local-runs/speech.wav'));
 await checkBrowser(async ({ page, goto, button, link, capture, write, width }) => {
   const count = n => page.waitForFunction(n => document.querySelectorAll('.library-item').length === n, n);

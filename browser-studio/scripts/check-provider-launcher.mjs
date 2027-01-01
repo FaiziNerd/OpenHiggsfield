@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { checkBrowser,root } from './check-browser.mjs';
 import { downloadButton } from './editor-output.mjs';
 
-const image=await readFile(join(root,'apps/web/public/reel/product-shot.jpg'));
+const image=await readFile(join(root,'apps/web/public/reel/product-shot.avif'));
 await checkBrowser(async({page,base,goto,button,capture,write,width})=>{
   const origin='http://127.0.0.1:47691',token='offline-review';
   const services=[['fal','fal','FLUX.1 Schnell'],['replicate','Replicate','FLUX.1 Schnell'],['imagineart','ImagineArt','ImagineArt 1.5']];
@@ -94,6 +94,6 @@ await checkBrowser(async({page,base,goto,button,capture,write,width})=>{
   assert.equal(await page.getByRole('button',{name:/Open Image with/}).count(),0);
   assert.deepEqual(errors,[]);
   await write('simulated-launcher',{providers,blockedUnknown:true,declinedWithoutSubmission:true,
-    setupCalls:0,requests:calls,fixture:'apps/web/public/reel/product-shot.jpg',externalRequests:0});
+    setupCalls:0,requests:calls,fixture:'apps/web/public/reel/product-shot.avif',externalRequests:0});
   console.log(width,'all launcher choices, decline, single explicit simulation, exact downloads and unknown provider fallback passed');
 });

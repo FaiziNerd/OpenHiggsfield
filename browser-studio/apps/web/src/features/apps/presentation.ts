@@ -64,5 +64,5 @@ export function coverFor(app:AppData){
   const related=APPS.find(item=>families[item.id]===app.id);
   const sameGroup=APPS.find(item=>item.group===app.group&&item.output===app.output);
   const id=(original??related??sameGroup)?.id??'product-shot';
-  return './reel/'+id+'.jpg';
+  return './reel/'+id+'.avif';
 }

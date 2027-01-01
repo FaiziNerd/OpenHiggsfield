@@ -241,7 +241,7 @@ function Summary({ selected }: { selected: typeof tracks[number] }) {
   const completed = journal.rounds.slice(journal.season).filter(r => r.ballot).length;
   return <div className="stack">
     <section className="arena-hero">
-      <img alt="" src={import.meta.env.BASE_URL + 'reel/' + picture + '.jpg'}/>
+      <img alt="" src={import.meta.env.BASE_URL + 'reel/' + picture + '.avif'}/>
       <div>
         <div className="display"><h1>Arena</h1>{title} rankings</div>
         <p>Compare two results with the names hidden, then vote to build your own ranking.</p>
@@ -275,7 +275,7 @@ export default function Arena({ path, query }: PageProps) {
         onChange={id => { setTab(id); if (route) window.location.hash = '#/arena'; }}/>
       <h2>Blind comparisons</h2>
       {tracks.map(([id,name,pic,about]) => <a href={href(id)} key={id} aria-label={'Compare ' + name.toLowerCase() + ' models'}>
-        <img alt="" src={import.meta.env.BASE_URL + 'reel/' + pic + '.jpg'} />
+        <img alt="" src={import.meta.env.BASE_URL + 'reel/' + pic + '.avif'} />
         <strong>{name}</strong><ArrowUpRight size={16}/><span>{about}</span>
       </a>)}
     </nav>

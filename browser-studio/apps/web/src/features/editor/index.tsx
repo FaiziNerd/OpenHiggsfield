@@ -68,7 +68,7 @@ function Projects({ list }: {list: Edit[]}) {
         <a className="chip" href={to('editor', {tool:'moments'})}>Edit a tracked or masked section</a>
       </div>
       <a className="room-example" href={to('editor/new', {example:'car'})}>
-        <img src="./reel/after-hours.jpg" alt="Car on a night drive" />
+        <img src="./reel/after-hours.avif" alt="Car on a night drive" />
         <span>Try a sample clip</span>
       </a>
     </div>

@@ -10,11 +10,12 @@ import { MediaButton, MediaSlot } from '../../kit/media-pick.tsx';
 import { picture, save, toMedia, type Media } from '../../kit/media.ts';
 import { modelLists } from '../../kit/studio.ts';
 import { go } from '../../kit/router.ts';
-import { Art } from '../../kit/scene.tsx';
+import { Art, Drawn } from '../../kit/scene.tsx';
 import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
 import { copyBoard, renderStill, sketch } from './takes.ts';
+import { emptyFrames, fillSketches } from './fill-sketches.ts';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
 import { files, historyFiles, initialStory, readStoryHistory, saveStory, type StoryDraft } from './draft.ts';
 import './storyboard.css';
@@ -134,6 +135,21 @@ export default function Storyboard({ query }: PageProps){
       lock(false); setActive(undefined); controller.current = undefined;
     }
   }
+  async function fillEmpty() {
+    if (busy || controller.current || !emptyFrames(board).length) return;
+    const job = controller.current = new AbortController();
+    lock(true); warn('');
+    try {
+      const next = await fillSketches(board, job.signal, shot => setActive({ shot, controller: job }));
+      if (!activePage.current || job.signal.aborted) {
+        for (const [id, file] of Object.entries(next)) if (!images[id]) release(file);
+        return;
+      }
+      edit({ images: next });
+      toast('Empty frames filled. Undo restores the previous storyboard.');
+    } catch (e) { if (!job.signal.aborted) warn((e as Error).message); }
+    finally { lock(false); setActive(undefined); controller.current = undefined; }
+  }
   async function restore(id: string) {
     const project = films.find(film => film.id === id);
     if (!project || busy || (shots.length || refs.length) && !confirm('Replace the draft and attached audio with a copy of these shots and cast pictures? The saved film stays unchanged.')) return;
@@ -179,6 +195,16 @@ export default function Storyboard({ query }: PageProps){
       save(await productionZip(board), 'storyboard.zip');
     } catch { warn('The files could not be packed. Free some space or use smaller source files.'); }
     finally { lock(false); }
+  }
+  async function exportSheet() {
+    if (busy || !shots.length) return;
+    lock(true); warn('');
+    try {
+      const { contactSheet } = await import('./contact-sheet.ts');
+      const png = await contactSheet(board);
+      if (activePage.current) save(png, 'storyboard-contact-sheet.png');
+    } catch { if (activePage.current) warn('Could not export the contact sheet. Check the source pictures and try again.'); }
+    finally { if (activePage.current) lock(false); }
   }
   async function openProduction(file: File) {
     if (busy) return;
@@ -270,7 +296,7 @@ export default function Storyboard({ query }: PageProps){
         script.current?.scrollIntoView({block:'center'});
       }}>Start a storyboard</button>
       <figure className="hover-play">
-        <Art name="First light on the water" scene={{world:'ocean',mood:'golden'}} move="dolly-in" seconds={6} />
+        <Art name="First light on the water" photo="ember-tide" move="dolly-in" seconds={6} />
         <figcaption>
           <span>Camera<strong>Dolly in</strong></span>
           <span>Lighting<strong>Sunrise</strong></span>
@@ -331,7 +357,8 @@ export default function Storyboard({ query }: PageProps){
         {sound('score','Soundtrack',duration)}
       </div>
       <div className="section-head"><h2>{shots.length} shots · {duration}s</h2>
-        <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button></div>
+        <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button>
+        <Button disabled={!emptyFrames(board).length} onClick={()=>void fillEmpty()}>Fill empty sketches ({emptyFrames(board).length})</Button></div>
       <p className="dim small">Sketch draws a rough camera view from built-in scenes. Cast pictures travel to Cinema.
         {model ? ' Z-Image renders one draft on this computer. Its guide can influence the composition.' : <> For a locally generated picture, <a href="#/gpu">set up Z-Image Turbo</a>.</>}</p>
       {model && !!refs.length && <Field label="Guide for Z-Image"><select className="input" value={guide?.url ?? ''} onChange={e => edit({guideId:e.target.value})}>
@@ -345,7 +372,7 @@ export default function Storyboard({ query }: PageProps){
             <Button size="small" disabled={shots.length===1} onClick={()=>removeShot(shot.id)}>Remove</Button></div>
         </div>
         <div className="story-stage" style={{aspectRatio:String(ratioOf(aspect))}}>
-          {!images[shot.id] && <Art name={shot.action} about={look} move={shot.move}/>}
+          {!images[shot.id] && <Drawn name={shot.action} about={look} move={shot.move}/>}
           <MediaSlot accept="image" label={'Set still '+(i+1)} value={images[shot.id]} onChange={m=>void pickImage(shot.id,m)}/>
         </div>
         <textarea className="input" rows={3} aria-label={'Action '+(i+1)} value={shot.action} onChange={e=>patch(shot.id,{action:e.target.value})}/>
@@ -368,6 +395,7 @@ export default function Storyboard({ query }: PageProps){
         <Button tone="lime" disabled={invalid} onClick={()=>void open('cinema')}>Open in Cinema Studio</Button>
         <Button disabled={invalid} onClick={()=>void open('editor')}>Create animatic</Button>
         <Button onClick={()=>save(new Blob([toCsv(storyProject(title,aspect,look,shots,[]))],{type:'text/csv'}),'shot-list.csv')}>Export shot list</Button>
+        <Button disabled={!shots.length} onClick={()=>void exportSheet()}>Export contact sheet (PNG)</Button>
         <Button onClick={()=>void exportProduction()}>Export production files</Button>
         <Button onClick={()=>{if(confirm('Clear the draft? Pictures and sounds stay in Undo history on this device.'))edit({
           images:{}, previous:{}, refs:[], shots:[], sounds:{}, guideId:'', text:'', title:'', look:''
