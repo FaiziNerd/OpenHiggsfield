@@ -26,6 +26,21 @@ Choose **Edit a tracked or masked section** or open an existing **Linked timelin
 
 To keep the effects editable on another computer, choose **Edits → Share or import timeline → Save editable timeline**. See [Share or import projects](projects.md) to reopen the `.ohfedit` file.
 
+### Choose an export format
+
+Open the arrow beside **Export** on a linked timeline. The list shows what this browser can write, and your choice is kept for the next export.
+
+| Format | Use it for |
+| --- | --- |
+| **Automatic** | H.264 in an MP4. Without H.264, as in some Linux browsers, it writes VP9 in an MP4. |
+| **MP4 · H.264** | Sharing, and most players and editors. |
+| **WebM · VP9** | Web pages and open-source editors. |
+| **MP4 · AV1** | Usually the smallest file. Older phones, televisions and editors may not open it. |
+
+A greyed-out format has no encoder in this browser. Try current Chrome or Edge on a computer, or pick another format. The browser's audio encoders decide the sound: Opus where it can play from an MP4, and AAC otherwise. WebM always uses Opus. If another program opens the movie without sound, it may not support Opus in an MP4.
+
+A multitrack project has its own list under **Export → Export Video**.
+
 ## Finish a linked timeline in another editor
 
 Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolve, Premiere Pro, Kdenlive or another tool. The download is a zip with the original files in `media/`, the timeline as `timeline.otio` ([OpenTimelineIO](https://opentimeline.io/)) and `timeline.xml` (Final Cut Pro 7 XML), and `captions.srt` when there are captions. Unzip everything, import one of the two timeline files and, if asked, point your editor to `media/`.

@@ -10,6 +10,7 @@ import { ratioOf } from '../../kit/local.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
 import { clock, picture, type Media } from '../../kit/media.ts';
 import { go, to } from '../../kit/router.ts';
+import { ExportFormat, useExportFormat } from './export-format.tsx';
 import { CaptionTools, Join, Seconds } from './controls.tsx';
 import { LoudnessTools } from './loudness.tsx';
 import { TrackButton } from '../../kit/follow.tsx';
@@ -371,6 +372,7 @@ export default function Editor({ path, query }: PageProps) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });
+  const [format, setFormat] = useExportFormat();
   const exportFilm = async () => {
     if (!edit || !total || busy !== undefined) return;
     setPlaying(false);
@@ -378,7 +380,7 @@ export default function Editor({ path, query }: PageProps) {
     stop.current = control;
     setBusy(0); setInterrupted(false); markExport(edit.id, true);
     try {
-      await exportTimeline(edit, control.signal, setBusy);
+      await exportTimeline(edit, control.signal, setBusy, undefined, undefined, format === 'auto' ? undefined : format);
       if (!control.signal.aborted) {
         markExport(edit.id, false); toast('Exported and saved to your library.');
       } else if (now.current?.id === edit.id) setInterrupted(true);
@@ -537,7 +539,7 @@ export default function Editor({ path, query }: PageProps) {
       <CaptionTools key={edit.id} edit={edit} time={time} chosen={chosen} put={put} select={(c) => { setChosen(c.id); jump(c.start); }} drop={drop} />
       <LoudnessTools key={'loudness-' + edit.id} edit={edit} put={put} /></>}
     </aside>
-    <section className="edit-view"><header className="row"><Pop label="Edits" className="btn btn-plain" width={250} face={<><FolderOpen size={15} /><ChevronDown size={13} /></>}>{(close) => <>{list.map((e) => <MenuItem key={e.id} onClick={() => { if (!canNavigate()) return; close(); navigate(`editor/${e.id}`, true); }} end={getEditDrafts(e.id).length ? `${clock(lengthOf(e))} · Recovery needed` : clock(lengthOf(e))}>{e.name}</MenuItem>)}<MenuItem icon={<Plus size={14} />} onClick={() => { if (!canNavigate()) return; close(); const e = newEdit(); void edits.save(e).then(() => navigate(`editor/${e.id}`, true)).catch(() => toast('The new edit could not be saved. Free some space and try again.', { bad: true })); }}>New edit</MenuItem><MenuItem href={to('editor')}>All projects</MenuItem><MenuItem href={to('editor/new', { copy: edit.id })}>Copy into multitrack editor</MenuItem><MenuItem href={to('community/projects', { edit: edit.id })} icon={<FolderOpen size={14} />}>Share or import timeline</MenuItem><MenuItem icon={<Download size={14} />} onClick={() => { close(); void handOff(); }}>Export for another editor</MenuItem></>}</Pop><input className="board-title" aria-label="Name" value={edit.name} onChange={(e) => put((n) => ({ ...n, name: e.target.value }), true)} /><span className="grow" /><a className="icon-btn" aria-label="Share editable timeline" title="Share editable timeline" href={to('community/projects', { edit: edit.id })}><Share2 size={15}/></a><Pick label="Shape" value={edit.aspect} values={shapes} onChange={(aspect) => put((e) => ({ ...e, aspect }))} />{busy === undefined ? <Button tone="lime" size="small" disabled={!total || !!pending || !!(edit.moments?.length && warning)} onClick={() => void exportFilm()}><Download size={14} />Export</Button> : <Button size="small" onClick={() => stop.current?.abort()}>{Math.round(busy * 100)}% · Stop</Button>}</header><div className="edit-screen">{pending > 0 && <span role="status" className="moment-pending">Saving…</span>}<canvas ref={canvas} width={W} height={H} aria-label="Preview" />{!total && (moments ? <Sample add={addDemo} /> : <Empty icon={<Film size={30} />} title="Start with a clip or a picture" action={<Button size="small" onClick={() => showMoments(true)}>Try a sample clip</Button>}>Cut clips, mix sound and add titles to a movie on this computer.</Empty>)}
+    <section className="edit-view"><header className="row"><Pop label="Edits" className="btn btn-plain" width={250} face={<><FolderOpen size={15} /><ChevronDown size={13} /></>}>{(close) => <>{list.map((e) => <MenuItem key={e.id} onClick={() => { if (!canNavigate()) return; close(); navigate(`editor/${e.id}`, true); }} end={getEditDrafts(e.id).length ? `${clock(lengthOf(e))} · Recovery needed` : clock(lengthOf(e))}>{e.name}</MenuItem>)}<MenuItem icon={<Plus size={14} />} onClick={() => { if (!canNavigate()) return; close(); const e = newEdit(); void edits.save(e).then(() => navigate(`editor/${e.id}`, true)).catch(() => toast('The new edit could not be saved. Free some space and try again.', { bad: true })); }}>New edit</MenuItem><MenuItem href={to('editor')}>All projects</MenuItem><MenuItem href={to('editor/new', { copy: edit.id })}>Copy into multitrack editor</MenuItem><MenuItem href={to('community/projects', { edit: edit.id })} icon={<FolderOpen size={14} />}>Share or import timeline</MenuItem><MenuItem icon={<Download size={14} />} onClick={() => { close(); void handOff(); }}>Export for another editor</MenuItem></>}</Pop><input className="board-title" aria-label="Name" value={edit.name} onChange={(e) => put((n) => ({ ...n, name: e.target.value }), true)} /><span className="grow" /><a className="icon-btn" aria-label="Share editable timeline" title="Share editable timeline" href={to('community/projects', { edit: edit.id })}><Share2 size={15}/></a><Pick label="Shape" value={edit.aspect} values={shapes} onChange={(aspect) => put((e) => ({ ...e, aspect }))} /><ExportFormat aspect={edit.aspect} value={format} onChange={setFormat} disabled={busy !== undefined} />{busy === undefined ? <Button tone="lime" size="small" disabled={!total || !!pending || !!(edit.moments?.length && warning)} onClick={() => void exportFilm()}><Download size={14} />Export</Button> : <Button size="small" onClick={() => stop.current?.abort()}>{Math.round(busy * 100)}% · Stop</Button>}</header><div className="edit-screen">{pending > 0 && <span role="status" className="moment-pending">Saving…</span>}<canvas ref={canvas} width={W} height={H} aria-label="Preview" />{!total && (moments ? <Sample add={addDemo} /> : <Empty icon={<Film size={30} />} title="Start with a clip or a picture" action={<Button size="small" onClick={() => showMoments(true)}>Try a sample clip</Button>}>Cut clips, mix sound and add titles to a movie on this computer.</Empty>)}
       {!!edit.moments?.length && <div className="moment-compare">
         <button type="button" aria-pressed={original} onClick={() => compare(true)}>Original</button>
         <button type="button" aria-pressed={!original} onClick={() => compare(false)}>Edited</button>

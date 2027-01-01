@@ -3,6 +3,8 @@
 export class MovieParts {
   private data: Blob[] = [];
   private size = 0;
+  private type: string;
+  constructor(type = 'video/mp4') { this.type = type; }
   write(bytes: Uint8Array, position: number) {
     const part = new Blob([bytes as Uint8Array<ArrayBuffer>]);
     if (position === this.size) {
@@ -18,6 +20,6 @@ export class MovieParts {
   }
   finish() {
     if (!this.size) throw Error('No video frames could be saved. Try a different format.');
-    return new Blob(this.data, { type: 'video/mp4' });
+    return new Blob(this.data, { type: this.type });
   }
 }

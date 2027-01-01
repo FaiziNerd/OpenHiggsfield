@@ -2,11 +2,14 @@
  * Writes a video file from a canvas. The frame-by-frame way started as recorder.js of massless (MIT, see vendor);
  * sound and the shared fallback were added here.
  */
+import { chooseSound, chooseVideo, MOVIE_FORMATS, type MovieFormat } from './formats.ts';
 import { MovieParts } from './movie-parts.ts';
 import type { AudioCopy } from './movie-source.ts';
 
 export interface Movie {
   canvas: HTMLCanvasElement; seconds: number; fps?: number; bitrate?: number; pq?: boolean; preferOpus?: boolean;
+  /** Leave out to use H.264, or VP9 where the browser has no H.264. */
+  format?: MovieFormat;
   /** Offline processing must encode every frame, even when rendering is slower than playback. */
   requireFrameEncoding?: boolean;
   /** Optional presentation times and AAC packets for an unretimed source. */
@@ -16,56 +19,40 @@ export interface Movie {
   draw(t: number, seconds: number): void | Promise<void>;
   sound?: AudioBuffer | null; onProgress?: (fraction: number) => void; signal?: AbortSignal;
 }
-const CODECS = ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42001f', 'avc1.640033', 'avc1.640034'];
 const breathe = () => new Promise<void>((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); resolve(); }; c.port2.postMessage(0); });
 /** Video files need even sides. */
 export const movieSize = (aspect: number, long: number) => { const even = (v: number) => Math.max(2, Math.round(v / 2) * 2); return aspect >= 1 ? { width: even(long), height: even(long / aspect) } : { width: even(long * aspect), height: even(long) }; };
 
-async function videoSettings(width: number, height: number, fps: number, bitrate: number) {
-  if (typeof VideoEncoder === 'undefined') return null;
-  for (const codec of CODECS) {
-    const config: VideoEncoderConfig = { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
-    if ((await VideoEncoder.isConfigSupported(config).catch(() => null))?.supported) return config;
-  }
-  return null;
-}
-async function soundSettings(sound: AudioBuffer, preferOpus?: boolean) {
-  if (typeof AudioEncoder === 'undefined') return null;
-  const codecs = [['mp4a.40.2', 'aac'], ['opus', 'opus']] as const;
-  // Opus carries its encoder delay in dOps. Repeated AAC exports can
-  // accumulate priming samples in players that lack MP4 edit lists.
-  const opus = preferOpus && document.createElement('audio').canPlayType('audio/mp4; codecs="opus"');
-  for (const [codec, name] of opus ? codecs.toReversed() : codecs) {
-    const config = { codec, sampleRate: sound.sampleRate, numberOfChannels: sound.numberOfChannels, bitrate: 160_000 };
-    if ((await AudioEncoder.isConfigSupported(config).catch(() => null))?.supported) return { config, name };
-  }
-  return null;
-}
-
-export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_000, pq, preferOpus, requireFrameEncoding, frameTimes, originalAudio, draw, sound, onProgress, signal }: Movie): Promise<Blob> {
+export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_000, pq, preferOpus, format, requireFrameEncoding, frameTimes, originalAudio, draw, sound, onProgress, signal }: Movie): Promise<Blob> {
   const stop = () => { if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError'); };
   stop();
   if (sound && originalAudio) throw Error('Choose either the edited soundtrack or the original audio.');
   if (frameTimes && (frameTimes[0] !== 0 || frameTimes.some((t, i) => !Number.isFinite(t) || t >= seconds || (i && t <= frameTimes[i - 1]!))))
     throw Error('Could not read the original frame timing. Try a different copy of this video.');
+  const webm = format === 'webm';
+  if (webm && originalAudio) throw Error('WebM cannot hold the original audio. Choose MP4, or mix the sound again.');
+  if (pq && format) throw Error('HDR movies have their own format.');
   const hdr = pq ? await import('./hdr.ts') : undefined;
-  const config = hdr ? {
+  const video = hdr ? null : await chooseVideo({ width: canvas.width, height: canvas.height, fps, bitrate }, format);
+  const config: VideoEncoderConfig | undefined = hdr ? {
     codec: 'vp09.02.51.10.01.09.16.09.00', width:canvas.width, height:canvas.height, bitrate, framerate:fps
-  } : await videoSettings(canvas.width, canvas.height, fps, bitrate);
-  const audio = sound ? await soundSettings(sound,preferOpus) : null;
+  } : video?.config;
+  const audio = sound ? await chooseSound(sound, { preferOpus, format }) : null;
   if (hdr && (!config || typeof VideoEncoder === 'undefined' || !(await VideoEncoder.isConfigSupported(config).catch(() => null))?.supported || (sound && !audio)))
     throw Error('This browser cannot encode a 10-bit PQ video. Try the latest Chrome on a computer.');
+  if (format && (!config || (sound && !audio))) throw Error('This browser cannot save ' + MOVIE_FORMATS[format].name + ' at this size. Choose another format.');
   if ((requireFrameEncoding || frameTimes || originalAudio) && (!config || (sound && !audio))) throw Error('This browser cannot export processed frames. Try Chrome or Edge on a computer.');
   if (!config || (sound && !audio)) return inRealTime({ canvas, seconds, fps, draw, ...(sound ? { sound } : {}), ...(onProgress ? { onProgress } : {}), ...(signal ? { signal } : {}) });
   const { Muxer, ArrayBufferTarget, StreamTarget } = await import('mp4-muxer');
-  const parts = !hdr && seconds >= 30 ? new MovieParts() : undefined;
+  const parts = !hdr && !webm && seconds >= 30 ? new MovieParts() : undefined;
   const target = parts ? new StreamTarget({ chunked: true, chunkSize: 2 * 1024 * 1024, onData: (data, position) => parts.write(data, position) }) : new ArrayBufferTarget();
   // mp4-muxer accepts an integer timescale here. For fractional rates leave
   // its finer default timescale in place and use the actual frame timestamps.
-  const muxer = new Muxer({ target, fastStart: parts ? false : 'in-memory',
-    video: { codec: hdr ? 'vp9' : 'avc', width: canvas.width, height: canvas.height, ...(!frameTimes && Number.isInteger(fps) ? { frameRate: fps } : {}) },
+  const mp4 = webm ? undefined : new Muxer({ target, fastStart: parts ? false : 'in-memory',
+    video: { codec: video?.family ?? 'vp9', width: canvas.width, height: canvas.height, ...(!frameTimes && Number.isInteger(fps) ? { frameRate: fps } : {}) },
     ...(originalAudio ? { audio: { codec: 'aac' as const, sampleRate: originalAudio.sampleRate, numberOfChannels: originalAudio.numberOfChannels } } : {}),
     ...(sound && audio ? { audio: { codec: audio.name, sampleRate: sound.sampleRate, numberOfChannels: sound.numberOfChannels } } : {}) });
+  const muxer = mp4 ?? await (await import('./webm.ts')).webmMuxer({ sound: !!sound, ...(!frameTimes && { fps }) });
   let failed: unknown;
   const encoder = new VideoEncoder({ output: (chunk, meta) => {
     try { muxer.addVideoChunk(chunk, meta); } catch (error) { failed = error; }
@@ -96,18 +83,18 @@ export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_0
     }
     await encoder.flush(); if (failed) throw failed;
   } finally { if (encoder.state !== 'closed') encoder.close(); }
-  if (originalAudio) {
+  if (originalAudio && mp4) {
     const { sampleRate, numberOfChannels, description } = originalAudio;
     let copied = false;
     for await (const packet of originalAudio.packets(signal)) {
       stop();
-      muxer.addAudioChunkRaw(packet.bytes, 'key', packet.timestamp, packet.duration,
+      mp4.addAudioChunkRaw(packet.bytes, 'key', packet.timestamp, packet.duration,
         copied ? undefined : { decoderConfig: { codec: 'mp4a.40.2', sampleRate, numberOfChannels, description } });
       copied = true;
     }
     if (!copied) throw Error('The original audio could not be saved. Try another video.');
   } else if (sound && audio) {
-    const voice = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => { failed = e; } }); voice.configure(audio.config);
+    const voice = new AudioEncoder({ output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (error) { failed = error; } }, error: (e) => { failed = e; } }); voice.configure(audio.config);
     const channels = Array.from({ length: sound.numberOfChannels }, (_, c) => sound.getChannelData(c)); const length = Math.min(sound.length, Math.round(seconds * sound.sampleRate)); const step = 4096;
     try {
       for (let at = 0; at < length; at += step) {
@@ -121,9 +108,10 @@ export async function writeMovie({ canvas, seconds, fps = 24, bitrate = 10_000_0
     } finally { if (voice.state !== 'closed') voice.close(); }
   }
   stop();
-  muxer.finalize();
+  mp4?.finalize();
   let result: Blob;
-  if (target instanceof ArrayBufferTarget) {
+  if ('finish' in muxer) result = await muxer.finish();
+  else if (target instanceof ArrayBufferTarget) {
     hdr?.labelPQ(target.buffer);
     result = new Blob([target.buffer], { type: 'video/mp4' });
   } else result = parts!.finish();

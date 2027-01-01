@@ -93,6 +93,12 @@
 .edit-bar .field {max-width:98px;display:flex;align-items:center;gap:5px}
 .edit-bar .field input {height:29px;width:74px}
 @media (min-width:821px) and (max-width:1024px) { .edit-bar {gap:2px;padding-inline:5px} }
+.export-format { height:auto; padding-block:8px; text-align:left; white-space:normal }
+.export-format span { display:grid; gap:2px; min-width:0 }
+.export-format small { color:var(--dim); line-height:1.35 }
+.export-format[aria-pressed=true] strong { color:var(--lime) }
+.export-format:disabled { opacity:.55; cursor:default }
+.export-note { margin:0; padding:10px }
 .pause-tools,.pause-tools fieldset {gap:8px;min-width:0}
 .pause-tools p {margin:0}
 .pause-list {display:grid;gap:2px;max-height:190px;overflow:auto;margin:0;padding:0;border:0}

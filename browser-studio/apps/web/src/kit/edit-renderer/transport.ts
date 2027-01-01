@@ -1,3 +1,4 @@
+import type { MovieFormat } from '@openhiggsfield/on-device';
 import { addCreation, asset, lengthOf, sourceIds, type Edit } from '@openhiggsfield/studio-core';
 import { ratioOf } from '../local.ts';
 import { fileName, save } from '../media.ts';
@@ -70,6 +71,13 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
   };
 }
 
+/** The exported frame size. */
+export function movieShape(aspect: Edit['aspect']) {
+  const ratio = ratioOf(aspect);
+  const width = ratio >= 1 ? 1920 : Math.round(1920 * ratio / 2) * 2;
+  return { width, height: Math.round(width / ratio / 2) * 2 };
+}
+
 /** Splitting one source into shots does not change its presentation clock. */
 export function uninterruptedSource(edit: Edit) {
   const first = edit.clips[0];
@@ -80,13 +88,10 @@ export function uninterruptedSource(edit: Edit) {
   return first.assetId;
 }
 
-export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void, retain?: (draft: Edit) => Promise<Edit>, transfer?: (master: Blob) => void) {
+export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void, retain?: (draft: Edit) => Promise<Edit>, transfer?: (master: Blob) => void, format?: MovieFormat) {
   if (edit.room) throw Error('Open this project in Editing Room to export all tracks.');
   const total = lengthOf(edit);
-  const ratio = ratioOf(edit.aspect);
-  const canvas = document.createElement('canvas');
-  canvas.width = ratio >= 1 ? 1920 : Math.round(1920 * ratio / 2) * 2;
-  canvas.height = Math.round(canvas.width / ratio / 2) * 2;
+  const canvas = Object.assign(document.createElement('canvas'), movieShape(edit.aspect));
   const own = new Pictures();
   own.exporting = true;
   try {
@@ -102,12 +107,14 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
     if (signal.aborted) return;
     if (sound && edit.loudness !== undefined) await matchLoudness(channelsOf(sound), sound.sampleRate, edit.loudness, signal);
     const blob = await writeMovie({ canvas, seconds: source?.duration ?? total,
-      ...(source && { fps: source.times.length / source.duration, frameTimes: source.times }), originalAudio,
+      ...(source && { fps: source.times.length / source.duration, frameTimes: source.times }),
+      // WebM holds no AAC, so mix the sound again instead of copying it.
+      ...(format === 'webm' ? {} : { originalAudio }), ...(format && { format }),
       requireFrameEncoding: !!edit.moments?.length || total >= 30,
       draw: (_, s) => drawFrame(canvas, edit, Math.min(s + (source ? .0001 : 0), total - 0.001), own, true),
       // Opus carries its encoder delay in the MP4. Browsers without support
       // still use the existing AAC or real-time recording fallback.
-      sound, preferOpus: true, onProgress: progress, signal });
+      sound: format === 'webm' && originalAudio ? await mixSound(edit, total, false, signal) : sound, preferOpus: true, onProgress: progress, signal });
     if (signal.aborted) return;
     if (transfer) { transfer(blob); return; }
     const timeline = retain ? await retain(edit) : edit;

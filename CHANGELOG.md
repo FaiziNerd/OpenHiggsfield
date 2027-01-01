@@ -6,6 +6,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 [Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
+### Choose an export format
+
+Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list shows what your browser can write. In browsers without H.264, movies across the studio are now encoded frame by frame as VP9 instead of being recorded while they play. See [Editing Room](docs/tools/editing-room.md#choose-an-export-format).
+
 ### Back up the whole studio
 
 **Library → Back up** downloads everything the studio keeps in this browser as one file and restores it in another browser, computer or address, without provider keys. The same page can ask the browser to keep the studio's storage.
