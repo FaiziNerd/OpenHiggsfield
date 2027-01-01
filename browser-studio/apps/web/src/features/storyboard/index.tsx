@@ -13,6 +13,7 @@ import { go } from '../../kit/router.ts';
 import { Art, Drawn } from '../../kit/scene.tsx';
 import type { PageProps } from '../../features.ts';
 import { Review, SoundPicker, type DraftSound } from './sound.tsx';
+import { RuntimeFit } from './runtime-fit.tsx';
 import { BeatCuts, seconds } from './beat-cuts.tsx';
 import { animatic, plan, storyProject } from './plan.ts';
 import { copyBoard, renderStill, sketch } from './takes.ts';
@@ -361,6 +362,7 @@ export default function Storyboard({ query }: PageProps){
       <div className="section-head"><h2>{shots.length} shots · {seconds(duration)}s</h2>
         <Button disabled={shots.length>=8} onClick={()=>update([...shots,newShot({title:'Frame '+(shots.length+1)})])}>Add frame</Button>
         <Button disabled={!emptyFrames(board).length} onClick={()=>void fillEmpty()}>Fill empty sketches ({emptyFrames(board).length})</Button></div>
+      <RuntimeFit shots={shots} apply={lengths => update(shots.map((s, i) => ({ ...s, durationSec: lengths[i]! })))}/>
       <p className="dim small">Sketch draws a rough camera view from built-in scenes. Cast pictures travel to Cinema.
         {model ? ' Z-Image renders one draft on this computer. Its guide can influence the composition.' : <> For a locally generated picture, <a href="#/gpu">set up Z-Image Turbo</a>.</>}</p>
       {model && !!refs.length && <Field label="Guide for Z-Image"><select className="input" value={guide?.url ?? ''} onChange={e => edit({guideId:e.target.value})}>
