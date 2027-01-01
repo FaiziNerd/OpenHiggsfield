@@ -15125,7 +15125,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-react-i18next 17.1.13
+react-i18next 18.0.5
 MIT
 https://www.npmjs.com/package/react-i18next
 ==============================================================================

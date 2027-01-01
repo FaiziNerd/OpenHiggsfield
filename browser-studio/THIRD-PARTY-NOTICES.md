@@ -375,7 +375,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | react-dom 19.3.1 | MIT |
 | react-hook-form 7.94.0 | MIT |
 | react-hotkeys-hook 5.4.0 | MIT |
-| react-i18next 17.1.13 | MIT |
+| react-i18next 18.0.5 | MIT |
 | react-remove-scroll 2.7.2 | MIT |
 | react-remove-scroll-bar 2.3.9 | MIT |
 | react-resizable-panels 3.0.6 | MIT |
