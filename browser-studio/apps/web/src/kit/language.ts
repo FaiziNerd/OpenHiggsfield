@@ -228,6 +228,115 @@ const labels = {
   'Reading nook on a train':['Rincón de lectura en un tren','ركن للقراءة في قطار'],
   'Gate in the snow':['Puerta en la nieve','بوابة في الثلج'],
   'Stag and chandelier':['Ciervo y lámpara de araña','أيل وثريا'],
+  // Motion Design, its layers and the preview.
+  'Animate a title, chart or logo. Save editable versions in this browser.':['Anima un título, un gráfico o un logotipo. Guarda versiones editables en este navegador.','حرّك عنوانًا أو مخططًا أو شعارًا. احفظ نسخًا قابلة للتحرير في هذا المتصفح.'],
+  'Motion in layers':['Movimiento por capas','حركة في طبقات'],
+  'Shape a title, chart or logo with layers and timing curves. Preview each frame before you export.':['Da forma a un título, un gráfico o un logotipo con capas y curvas de tiempo. Revisa cada fotograma antes de exportar.','شكّل عنوانًا أو مخططًا أو شعارًا بالطبقات ومنحنيات التوقيت. عاين كل إطار قبل التصدير.'],
+  'Animate your titles, charts and logos. Adjust the timing of each layer and save editable versions of your project in this browser.':['Anima tus títulos, gráficos y logotipos. Ajusta el tiempo de cada capa y guarda versiones editables del proyecto en este navegador.','حرّك عناوينك ومخططاتك وشعاراتك. اضبط توقيت كل طبقة واحفظ نسخًا قابلة للتحرير من مشروعك في هذا المتصفح.'],
+  'Motion Design':['Diseño en movimiento','تصميم الحركة'],
+  'TYPE　/　DATA　/　IDENTITY':['TEXTO　/　DATOS　/　IDENTIDAD','نص　/　بيانات　/　هوية'],
+  'Edit title':['Editar título','تحرير العنوان'],
+  'Inspect timeline ↓':['Ver línea de tiempo ↓','فحص الخط الزمني ↓'],
+  'Data story template example':['Ejemplo de la plantilla Historia con datos','مثال على قالب قصة البيانات'],
+  'Opening motion designs…':['Abriendo los diseños…','جارٍ فتح التصاميم…'],
+  'Draft saved here':['Borrador guardado aquí','حُفظت المسودة هنا'],
+  'Saving draft…':['Guardando borrador…','جارٍ حفظ المسودة…'],
+  'Draft unsaved. Free browser storage and save again before leaving.':['Borrador sin guardar. Libera espacio en el navegador y guarda de nuevo antes de salir.','لم تُحفظ المسودة. وفّر مساحة في المتصفح واحفظ مجددًا قبل المغادرة.'],
+  'Motion preview':['Vista previa del movimiento','معاينة الحركة'],
+  'Layers on the preview':['Capas en la vista previa','الطبقات على المعاينة'],
+  'Opening your logo…':['Abriendo tu logotipo…','جارٍ فتح شعارك…'],
+  'Retry animation':['Reintentar la animación','إعادة محاولة الحركة'],
+  'Preview position':['Posición de la vista previa','موضع المعاينة'],
+  'Previous frame':['Fotograma anterior','الإطار السابق'],
+  'Next frame':['Fotograma siguiente','الإطار التالي'],
+  'Frame':['Fotograma','الإطار'],
+  'of':['de','من'],
+  'Scenes':['Escenas','المشاهد'],
+  'scenes':['escenas','مشاهد'],
+  'Scene':['Escena','المشهد'],
+  'type':['texto','نص'],
+  'chart':['gráfico','مخطط'],
+  'logo':['logotipo','شعار'],
+  'Type':['Texto','نص'],
+  'Chart':['Gráfico','مخطط'],
+  'Logo':['Logotipo','شعار'],
+  'Add scene':['Añadir escena','إضافة مشهد'],
+  'Duplicate':['Duplicar','تكرار'],
+  'Earlier':['Antes','تقديم'],
+  'Later':['Después','تأخير'],
+  'Remove scene':['Quitar escena','إزالة المشهد'],
+  'Edit scene':['Editar escena','تحرير المشهد'],
+  'Edit motion':['Editar movimiento','تحرير الحركة'],
+  'Design':['Diseño','التصميم'],
+  'Layers':['Capas','الطبقات'],
+  'Curve':['Curva','المنحنى'],
+  'Versions':['Versiones','النسخ'],
+  'Apply template':['Aplicar plantilla','تطبيق قالب'],
+  'Choose a template…':['Elige una plantilla…','اختر قالبًا…'],
+  'Title card':['Tarjeta de título','بطاقة عنوان'],
+  'Data story':['Historia con datos','قصة بيانات'],
+  'Identity':['Identidad','هوية'],
+  'Animation':['Animación','الحركة'],
+  'Headline':['Titular','العنوان الرئيسي'],
+  'Eyebrow':['Antetítulo','العنوان التمهيدي'],
+  'Chart or logo':['Gráfico o logotipo','المخطط أو الشعار'],
+  'Progress line':['Línea de progreso','خط التقدم'],
+  'Text':['Texto','نص'],
+  '· hidden':['· oculta','· مخفية'],
+  'Data · Label, value':['Datos · Etiqueta, valor','البيانات · التسمية، القيمة'],
+  'Upload your logo':['Sube tu logotipo','ارفع شعارك'],
+  'accent':['acento','التمييز'],
+  'ink':['tinta','الحبر'],
+  'background':['fondo','الخلفية'],
+  'Duration':['Duración','المدة'],
+  'Entrance speed':['Velocidad de entrada','سرعة الدخول'],
+  'Raise':['Subir','رفع'],
+  'Lower':['Bajar','خفض'],
+  'Hide':['Ocultar','إخفاء'],
+  'Show':['Mostrar','إظهار'],
+  'Add text layer':['Añadir capa de texto','إضافة طبقة نص'],
+  'Layer text':['Texto de la capa','نص الطبقة'],
+  'Remove text layer':['Quitar capa de texto','إزالة طبقة النص'],
+  'Drag a layer on the preview, or select one there and use the arrow keys. Press + or − to resize it, [ or ] to turn it and 0 to put it back. Hold Shift for larger steps.':['Arrastra una capa en la vista previa, o selecciónala allí y usa las flechas. Pulsa + o − para cambiar su tamaño, [ o ] para girarla y 0 para devolverla a su sitio. Mantén Mayús para avanzar más.','اسحب طبقة على المعاينة، أو حدّدها هناك واستخدم مفاتيح الأسهم. اضغط + أو − لتغيير حجمها، و[ أو ] لتدويرها، و0 لإعادتها إلى مكانها. استمر في الضغط على مفتاح العالي لخطوات أكبر.'],
+  'Add keyframe':['Añadir fotograma clave','إضافة إطار رئيسي'],
+  'Remove keyframe':['Quitar fotograma clave','إزالة الإطار الرئيسي'],
+  'Layer keyframes':['Fotogramas clave de la capa','الإطارات الرئيسية للطبقة'],
+  'Go to keyframe':['Ir al fotograma clave','الانتقال إلى الإطار الرئيسي'],
+  'Keyframe position':['Posición del fotograma clave','موضع الإطار الرئيسي'],
+  'Move the playhead, then adjust a slider to set a new keyframe. The curve controls motion between frames.':['Mueve el cabezal y ajusta un control para crear otro fotograma clave. La curva controla el movimiento entre fotogramas.','حرّك رأس التشغيل ثم اضبط شريط تمرير لإنشاء إطار رئيسي جديد. يتحكم المنحنى في الحركة بين الإطارات.'],
+  'Add a keyframe to start animating these settings.':['Añade un fotograma clave para empezar a animar estos ajustes.','أضف إطارًا رئيسيًا لبدء تحريك هذه الإعدادات.'],
+  'Position X':['Posición X','الموضع الأفقي (س)'],
+  'Position Y':['Posición Y','الموضع العمودي (ص)'],
+  'Size':['Tamaño','الحجم'],
+  'Rotation':['Rotación','الدوران'],
+  'Opacity':['Opacidad','العتامة'],
+  'Layer start':['Inicio de la capa','بداية الطبقة'],
+  'Layer end':['Fin de la capa','نهاية الطبقة'],
+  'Entrance curve':['Curva de entrada','منحنى الدخول'],
+  'Quick':['Rápida','سريع'],
+  'Smooth':['Suave','ناعم'],
+  'Linear':['Lineal','خطي'],
+  'Accelerate':['Acelerar','متسارع'],
+  'Time runs from left to right. The curve shapes entrances and the motion between keyframes in this scene.':['El tiempo avanza de izquierda a derecha. La curva da forma a las entradas y al movimiento entre fotogramas clave de esta escena.','يسير الوقت من اليسار إلى اليمين. يشكّل المنحنى حركات الدخول والحركة بين الإطارات الرئيسية في هذا المشهد.'],
+  'Start X':['Inicio X','البداية س'],
+  'Start Y':['Inicio Y','البداية ص'],
+  'End X':['Fin X','النهاية س'],
+  'End Y':['Fin Y','النهاية ص'],
+  'Variant name':['Nombre de la variante','اسم النسخة'],
+  'Open a copy to try a variation. Each version includes its source logos and all scenes.':['Abre una copia para probar una variación. Cada versión incluye sus logotipos originales y todas las escenas.','افتح نسخة لتجربة تنويع. تتضمن كل نسخة شعاراتها الأصلية وجميع المشاهد.'],
+  'Open copy':['Abrir copia','فتح نسخة منفصلة'],
+  'Delete version':['Eliminar versión','حذف النسخة'],
+  'Delete this saved version? Your current draft stays open.':['¿Eliminar esta versión guardada? Tu borrador actual seguirá abierto.','هل تريد حذف هذه النسخة المحفوظة؟ ستبقى مسودتك الحالية مفتوحة.'],
+  'Version saved in this browser.':['Versión guardada en este navegador.','حُفظت النسخة في هذا المتصفح.'],
+  'Frame rate':['Fotogramas por segundo','معدل الإطارات'],
+  'Render video':['Generar vídeo','إنشاء الفيديو'],
+  'Save frame':['Guardar fotograma','حفظ الإطار'],
+  'Export progress':['Progreso de la exportación','تقدّم التصدير'],
+  'Your renders':['Tus vídeos e imágenes','مخرجاتك'],
+  'Saved to your library.':['Guardado en tu biblioteca.','حُفظ في مكتبتك.'],
+  'Enter one to six lines of type.':['Escribe de una a seis líneas de texto.','أدخل من سطر إلى ستة أسطر من النص.'],
+  'Enter one to eight rows.':['Escribe de una a ocho filas.','أدخل من صف إلى ثمانية صفوف.'],
+  'The logo could not be opened. Replace it with a PNG or JPEG, or remove it.':['No se pudo abrir el logotipo. Cámbialo por un PNG o JPEG, o quítalo.','تعذّر فتح الشعار. استبدله بملف PNG أو JPEG أو أزله.'],
 } as Record<string, [string, string]>;
 export type Locale = 'en' | 'es' | 'ar';
 interface Translator { translate(text: string): Promise<string>; destroy(): void }
@@ -251,12 +360,17 @@ export function chooseLanguage(value: Locale) {
 export function label(text: string, locale = language.get()) {
   return locale !== 'en' && Object.hasOwn(labels, text) ? labels[text]![locale === 'es' ? 0 : 1] : text;
 }
+/** "Keyframe 12" and "Text 2" end in a number that stays as it is. */
+function numbered(source: string, locale: Locale) {
+  const [, name, number] = /^(\D*\S)( \d+)$/.exec(source) ?? [];
+  return name && Object.hasOwn(labels, name) ? label(name, locale) + number : source;
+}
 /** Menu buttons are named "Shape: 9:16". Translate the known name and keep the value. */
 function accessibleName(source: string, locale: Locale) {
   if (Object.hasOwn(labels, source)) return label(source, locale);
   const end = source.indexOf(': ');
   const name = source.slice(0, end);
-  return end > 0 && Object.hasOwn(labels, name) ? label(name, locale) + ': ' + label(source.slice(end + 2), locale) : source;
+  return end > 0 && Object.hasOwn(labels, name) ? label(name, locale) + ': ' + label(source.slice(end + 2), locale) : numbered(source, locale);
 }
 export async function translatePage() {
   const factory = (globalThis as typeof globalThis & { Translator?: Factory }).Translator;
@@ -313,7 +427,8 @@ export function useLanguage() {
         text.data = result;
       }
       const local = Object.hasOwn(labels, words) && labels[words]![locale === 'es' ? 0 : 1];
-      if (local) replace(local);
+      const counted = local || numbered(words, locale);
+      if (counted !== words) replace(counted);
       else if (translator) {
         if (!cache.has(words)) cache.set(words, translator.translate(words).catch(() => words));
         void cache.get(words)!.then(replace);

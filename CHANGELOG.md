@@ -47,6 +47,10 @@ Connect a Google AI Studio key in Sources to make Nano Banana pictures, Gemini O
 
 When a provider answers that it gets too many requests, the studio waits and sends the refused job again instead of losing it. Refused jobs wait in one line per account, show how long they wait and can be stopped. This covers paid pictures, video and sound from ImagineArt, fal, Replicate, OpenRouter and ElevenLabs.
 
+### Arrange motion layers on the preview
+
+In Motion Design, drag a title, chart, logo or text layer on the preview to move, resize or turn it, or use the keyboard. Layers snap to the middle and the margins. The screen is also translated into Spanish and Arabic, and its preview no longer misplaces text in Arabic. See [Motion Design](docs/tools/motion-design.md#arrange-layers-on-the-preview).
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.

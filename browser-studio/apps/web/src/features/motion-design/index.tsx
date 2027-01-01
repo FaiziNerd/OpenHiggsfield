@@ -1,8 +1,9 @@
 import { addCreation } from '@openhiggsfield/studio-core';
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { DraftActions, useDraftSave, useTimelineHistory } from '../../kit/timeline-history.tsx';
 import { MediaSlot } from '../../kit/media-pick.tsx';
+import { label } from '../../kit/language.ts';
 import { fileName, picture, save, toMedia, type Media } from '../../kit/media.ts';
 import { ratioOf } from '../../kit/local.ts';
 import { Results, useMade } from '../../kit/results.tsx';
@@ -15,6 +16,7 @@ import {
 } from './project.ts';
 import { useSequence, type Frame } from './sequence.ts';
 import { Layers, Timing } from './controls.tsx';
+import { Stage } from './stage.tsx';
 import './style.css';
 
 function Logo({ mark, change }: { mark?: Scene['mark']; change: (file?: Media) => void }) {
@@ -130,7 +132,7 @@ export default function MotionDesign() {
   const problems = useMemo(() => project.scenes.map(d => issue(d) || (d.mode === 'logo' && d.mark && logos.get(d.mark.blob) === null
     ? 'The logo could not be opened. Replace it with a PNG or JPEG, or remove it.' : '')), [project,logos]);
   const problem = problems.findIndex(Boolean);
-  const error = problem < 0 ? '' : 'Scene ' + (problem+1) + ' · ' + problems[problem];
+  const error = problem < 0 ? '' : problems[problem]!;
   const motion = useSequence(project, entry === '#/ai-motion-design', ready, playing && !busy && !error && !missing, at, seek);
   const unavailable = !!error || !!motion.error || missing || !motion.frame || !fontsReady;
   useEffect(() => { if (motion.error || error) play(false); }, [motion.error,error]);
@@ -261,8 +263,12 @@ export default function MotionDesign() {
           <Button size="small" disabled={!changes.canUndo} onClick={changes.undo}>Undo</Button>
           <Button size="small" disabled={!changes.canRedo} onClick={changes.redo}>Redo</Button>
         </div> : <DraftActions controls={changes} save={saving}/>}
-        <div className="md-canvas" aria-busy={missing || !motion.frame || !fontsReady}>
+        <div className="md-canvas" style={{ '--ratio': ratio } as CSSProperties} aria-busy={missing || !motion.frame || !fontsReady}>
           <canvas aria-label="Motion preview" ref={canvas} width={Math.round(1280*Math.min(1,ratio))} height={Math.round(1280/Math.max(1,ratio))}/>
+          {!playing && !busy && !problems[index] && !missing && fontsReady && <Stage scene={design} frame={frame} count={count} time={t} values={motion.frame?.layers}
+            width={Math.round(1280*Math.min(1,ratio))} height={Math.round(1280/Math.max(1,ratio))} logo={(design.mark && logos.get(design.mark.blob)) || undefined}
+            selection={selection} pick={(id,pressed) => { pick(id); if (pressed) tab('layers'); }}
+            change={(layers,first) => { changes.separate(); changes.set({ ...project, scenes:project.scenes.with(index,{ ...design, layers }) },first); }}/>}
           {missing && <span role="status">Opening your logo…</span>}
         </div>
         {motion.error && <div className="row wrap"><p role="alert">{motion.error}</p>
@@ -294,7 +300,7 @@ export default function MotionDesign() {
           <Field label="Apply template"><select className="input" value="" onChange={e=>{
             const d=templates[e.target.value]; if (!d) return;
             arrange(project.scenes.with(index,scene({ ...d,seconds:design.seconds })),index);
-          }}><option value="">Choose a template…</option>{Object.keys(templates).map(key=><option key={key}>{key}</option>)}</select></Field>
+          }}><option value="">Choose a template…</option>{Object.keys(templates).map(key=><option key={key} value={key}>{key}</option>)}</select></Field>
           <Segments label="Animation" value={design.mode} onChange={mode=>change({mode})} options={[[ 'type','Type'],['chart','Chart'],['logo','Logo']]}/>
           <Field label="Headline"><textarea ref={headline} className="input" rows={2} maxLength={128} value={design.text} onChange={e=>change({text:e.target.value})}/></Field>
           <Field label="Eyebrow"><input className="input" maxLength={62} value={design.label} onChange={e=>change({label:e.target.value})}/></Field>
@@ -315,11 +321,11 @@ export default function MotionDesign() {
           <Button onClick={()=>void snapshot()} disabled={unavailable}>Save version</Button>
           <small className="dim">Open a copy to try a variation. Each version includes its source logos and all scenes.</small>
           <div className="md-versions">{versions.map(v=><div key={v.id}>
-            <img src={v.thumbnail} alt="" /><strong className="cut">{v.project.name}</strong>
+            <img src={v.thumbnail} alt="" /><strong className="cut" translate="no">{v.project.name}</strong>
             <small>V{v.number} · {v.project.scenes.length} scenes</small>
             <Button size="small" aria-label={'Open version '+v.number} onClick={()=>restore({...v.project,parent:v.id})}>Open copy</Button>
             <Button size="small" tone="plain" aria-label={'Delete version '+v.number} onClick={async()=>{
-              if (!confirm('Delete this saved version? Your current draft stays open.')) return;
+              if (!confirm(label('Delete this saved version? Your current draft stays open.'))) return;
               try { await dropVersion(v.id); list(items=>items.filter(item=>item.id!==v.id)); }
               catch { toast('This version could not be removed.',{bad:true}); }
             }}>Delete</Button>
@@ -331,7 +337,7 @@ export default function MotionDesign() {
             seek(startOf(next,index)+Math.round(t*(design.seconds*next.fps-1)));
             update(next);
           }}>{[24,30,60].map(n=><option value={n} key={n} disabled={project.scenes.some(d=>minSeconds(d,n)>d.seconds)}>{n} fps</option>)}</select></div>
-        {error && <div className="stack"><p role="alert">{error}</p>
+        {error && <div className="stack"><p role="alert">Scene {problem+1}{' · '}<span>{error}</span></p>
           {(problem !== index || panel !== 'design') && <Button size="small" onClick={() => {
             jump(startOf(project,problem)); tab('design');
           }}>Edit scene {problem+1}</Button>}
