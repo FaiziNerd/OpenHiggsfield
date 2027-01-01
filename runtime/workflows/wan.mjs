@@ -1,6 +1,7 @@
 // Derived from workingprototype/Fuobe at bad7364 (MIT). See LICENSE-Fuobe.txt.
 // ComfyUI runs out of process. Jobs and cancellations belong to one launcher instance.
 import { randomUUID } from 'node:crypto'
+import { describeFailure } from '../models.mjs'
 import { comfyOrigin as base, json, request } from '../transport.mjs'
 import manifest from './wan.files.json' with { type: 'json' }
 import compact from './wan-compact.files.json' with { type: 'json' }
@@ -104,20 +105,31 @@ export async function inspectWan(hw, call = request) {
       }),
     ),
   )
-  if (classes.some((name) => !nodes[name]) || !options(nodes.CLIPLoader.type).includes('wan'))
-    return { ...result, reason: 'Update ComfyUI to add support for this video model, then restart it.' }
+  const missingNodes = classes.filter((name) => !nodes[name])
+  if (!missingNodes.length && !options(nodes.CLIPLoader.type).includes('wan'))
+    missingNodes.push('CLIPLoader (wan)')
+  if (missingNodes.length)
+    return {
+      ...result,
+      missingNodes,
+      reason: `Update ComfyUI to add support for this video model (${missingNodes.join(', ')}), then restart it.`,
+    }
   result.installed = [nodes.UNETLoader.unet_name, nodes.CLIPLoader.clip_name, nodes.VAELoader.vae_name].every(
     (spec, i) => options(spec).includes(wan.files[i].name),
   )
   // Keep already installed standard weights, including the shared VAE.
   if (!result.installed) Object.assign(result, await compactLoaders(call, nodes.VAELoader.vae_name))
+  if (!result.variant) result.variant = 'standard'
   const fits = hw.unified ? hw.memoryGB >= 24 : hw.memoryGB >= 16 && hw.vramGB >= 12
   const needed = Math.ceil(result.gb) + 1
   const room = Number.isFinite(hw.diskGB) && hw.diskGB >= needed
   result.ready = fits && result.installed
   result.canInstall = fits && !result.installed && room
+  const memoryNeed = hw.unified
+    ? `Needs at least 24 GB unified memory (detected ${hw.memoryGB} GB).`
+    : `Needs at least 16 GB RAM and 12 GB VRAM (detected ${hw.memoryGB} GB RAM, ${hw.vramGB} GB VRAM).`
   result.reason = !fits
-    ? 'Try a browser clip. This video model needs more memory.'
+    ? `Try a browser clip. This video model needs more memory. ${memoryNeed}`
     : result.installed
       ? 'Ready for a short clip.'
       : hw.diskGB == null
@@ -187,18 +199,25 @@ export function createWan({
       if (!report.canInstall || !directory) throw Error(report.reason)
       if (context.locked()) throw Error('Wait for the current job to finish.')
       const state = context.state
-      Object.assign(state, { installing: true, progress: 0, error: undefined, installingModel: wan.id })
+      const variant = report.variant === 'compact' ? 'compact' : 'standard'
+      Object.assign(state, { installing: true, progress: 0, error: undefined, failure: undefined, installingModel: wan.id })
       void Promise.resolve()
         .then(() =>
-          context.install(report.variant === 'compact' ? compactWan : wan, directory, (n) => {
+          context.install(variant === 'compact' ? compactWan : wan, directory, (n) => {
             state.progress = n
           }),
         )
+        .then(() => {
+          state.failure = undefined
+        })
         .catch((err) => {
-          state.error =
-            err?.code === 'ENOSPC'
-              ? 'Free space on the computer and try again.'
-              : 'The download stopped. Choose Download again to retry.'
+          const diagnosed = describeFailure(err, {
+            model: wan.id,
+            variant,
+            fallback: 'The download stopped. Choose Download again to retry.',
+          })
+          state.error = diagnosed.error
+          state.failure = diagnosed.failure
         })
         .finally(() => {
           state.installing = false

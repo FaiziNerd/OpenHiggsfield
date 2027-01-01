@@ -3,7 +3,7 @@ import { createWan } from './workflows/wan.mjs'
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { checkpointDir, install, recommend, installationChoice } from './models.mjs';
+import { checkpointDir, describeFailure, install, recommend, installationChoice } from './models.mjs';
 import { createProviders } from './providers.mjs';
 import { selectModules } from './modules.mjs';
 
@@ -91,10 +91,16 @@ export function runner(token, { modules, env = process.env, ...overrides } = {})
         if (state.installing || busy) return reply(409, { error: 'Wait for the current job to finish.' });
         if (!directory || result.diskGB === null) return reply(409, { error: 'Open ComfyUI Desktop, then restart this app to locate your model folder.' });
         if (!model) return reply(409, { error: 'Refresh the device check before installing.' });
-        Object.assign(state, { installing: true, progress: 0, error: undefined });
+        Object.assign(state, { installing: true, progress: 0, error: undefined, failure: undefined, installingModel: model.id });
+        const variant = model.id === 'z-image' ? 'automatic' : 'manual';
         void deps.install(model, directory, n => { state.progress = n; })
-          .catch(e => { state.error = e?.code === 'ENOSPC' ? 'Free disk space and try the download again.' : (e?.message || 'Connection interrupted. Select Download again to resume.'); })
-          .finally(() => { state.installing = false; });
+          .then(() => { state.failure = undefined; })
+          .catch(e => {
+            const diagnosed = describeFailure(e, { model: model.id, variant });
+            state.error = diagnosed.error;
+            state.failure = diagnosed.failure;
+          })
+          .finally(() => { state.installing = false; delete state.installingModel; });
         return reply(202, state);
       }
       if (input.provider === 'comfyui') {
