@@ -40,7 +40,7 @@ export async function copyBoard(project: Project) {
   try {
     for (const old of project.shots) {
       const { title, action, framing, move, speed, durationSec } = old;
-      const shot = newShot({ title, action, framing, move, speed, durationSec: Math.min(12, Math.max(1, Math.round(durationSec))) });
+      const shot = newShot({ title, action, framing, move, speed, durationSec: Math.min(12, Math.max(1, Math.round(durationSec * 100) / 100)) });
       shots.push(shot);
       if (old.imageId) images[shot.id] = await load(old.imageId, title);
     }

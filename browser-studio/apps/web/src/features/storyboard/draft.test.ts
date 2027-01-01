@@ -3,7 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { expect, it } from 'vitest';
 import { toMedia } from '../../kit/media.ts';
 import { files, initialStory, readStory, saveStory } from './draft.ts';
-import { productionZip } from './production.ts';
+import { productionZip, readProduction } from './production.ts';
 
 function board() {
   const draft = initialStory(true);
@@ -47,4 +47,15 @@ it('exports all selected sources and settings and omits discarded takes and brow
   expect(JSON.parse(json).shots[0]).toMatchObject({audio:{delay:.3,volume:.54}, framing:draft.shots[0]!.framing});
   expect(JSON.parse(json).refs[0].guide).toBe(true);
   close(draft);
+});
+
+it('reopens production files with beat-timed shot lengths in hundredths of a second', async () => {
+  const draft = board();
+  close(draft);
+  Object.assign(draft, { sounds: {}, images: {}, previous: {}, refs: [], guideId: '' });
+  draft.shots = draft.shots.map((shot, i) => ({ ...shot, durationSec: [2.75, 1.5, 3.25][i % 3]! }));
+  const zip = await productionZip(draft);
+  const copy = await readProduction(new File([zip], 'storyboard.zip', { type: 'application/zip' }));
+  expect(copy.shots.map(shot => shot.durationSec)).toEqual(draft.shots.map(shot => shot.durationSec));
+  close(copy);
 });
