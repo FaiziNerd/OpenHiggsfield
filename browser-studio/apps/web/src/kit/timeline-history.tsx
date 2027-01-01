@@ -28,16 +28,19 @@ type SaveState = 'saving' | 'saved' | 'failed';
 // Only report the newest write. An older completion cannot clear an error
 // from the latest save or declare a draft saved while its media is still writing.
 export function useDraftSave<T>(value: T, ready: boolean, save: (value:T) => Promise<void>) {
-  const [state, show] = useState<SaveState>('saving');
+  // A new edit renders before its effect starts. Never carry the previous
+  // draft's 'saved' label into that render, even for one frame.
+  const [result, show] = useState<{ value: T; state: SaveState }>();
+  const state = result && Object.is(result.value, value) ? result.state : 'saving';
   const last = useRef(0);
   function persist() {
     if (!ready) return;
     const request = ++last.current;
-    show('saving');
+    show(undefined);
     void save(value).then(() => {
-      if (request === last.current) show('saved');
+      if (request === last.current) show({value, state:'saved'});
     }).catch(() => {
-      if (request === last.current) show('failed');
+      if (request === last.current) show({value, state:'failed'});
     });
   }
   useEffect(persist, [value, ready, save]);

@@ -70,7 +70,9 @@ export function paint(canvas:HTMLCanvasElement,d:Design,time:number,layers:Recor
     const state=layers[index]!;
     const transform=pose(item,state);
     const opacity=transform.opacity/100;
-    g.save(); g.textBaseline='middle'; g.globalAlpha=opacity;
+    // A canvas on a right-to-left page would otherwise anchor text on the other side,
+    // unlike the exported movie.
+    g.save(); g.direction='ltr'; g.textBaseline='middle'; g.globalAlpha=opacity;
     g.translate(w*(.5+transform.x/100),h*(.5+transform.y/100));
     g.rotate(transform.rotation*Math.PI/180);
     g.scale(transform.size/100,transform.size/100); g.translate(-w/2,-h/2);
