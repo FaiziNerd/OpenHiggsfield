@@ -40,6 +40,7 @@ The helper handles one installation or job at a time. Let it finish or choose **
 - **Start with provider** works in the tab opened by that launcher. Keep the terminal open. A key entered in **Sources → Advanced** belongs to a separate [browser connection](provider.md#choose-from-a-providers-models).
 - For [ImagineArt images and video](provider.md#use-imagineart-for-images-and-video), restart the local helper with `npm start -- --imagineart` and reconnect in its tab. Check the variable name if you set it in your shell. The helper reads `IMAGINE_API_KEY`. The standalone desktop runner uses `IMAGINEART_API_KEY` for its image shortcut.
 - For the advanced Replicate connection or MCP, use the [web helper](api.md#web-helper) started by `npm start`. The standalone model runner on port 8789 serves a different API.
+- **Too many requests** means the provider refused a job before starting it. The studio keeps the job, shows how long it waits and sends it again when the provider allows it. Select **Stop waiting** to end the wait. It gives up when the limit lasts more than five minutes, or after ten minutes without progress. Only this refusal is sent again, never a lost connection or a server error. Keep the tab open while a job waits.
 - If a request times out, fails after submission or is cancelled, check the provider's job history and billing before trying again. A remote job can still finish and incur a charge.
 
 ## Preview or export looks wrong

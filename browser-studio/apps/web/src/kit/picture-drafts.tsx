@@ -2,6 +2,7 @@ import { newId } from '@openhiggsfield/studio-core';
 import { Button, toast } from '@openhiggsfield/ui';
 import { createStore, delMany, get, getMany, keys, setMany } from 'idb-keyval';
 import { useEffect, useState } from 'react';
+import { letter } from './shortcut.ts';
 
 type Tool = 'layers'|'retouch'|'upscale'|'photo-editor';
 type Summary = {id:string; name:string; time:number};
@@ -82,7 +83,7 @@ export function usePictureShortcuts(undo:()=>void, redo:()=>void, disabled=false
     const press = (event:KeyboardEvent) => {
       if (disabled || event.defaultPrevented || event.altKey || !(event.metaKey || event.ctrlKey) ||
         (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))) return;
-      const key = event.key.toLowerCase();
+      const key = letter(event);
       if (key !== 'z' && key !== 'y') return;
       event.preventDefault();
       if (key==='y' || event.shiftKey) redo(); else undo();

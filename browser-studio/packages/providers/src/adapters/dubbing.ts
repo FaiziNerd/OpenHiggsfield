@@ -7,8 +7,11 @@ const root = 'https://api.elevenlabs.io/v1/dubbing/project';
 interface Job { id:string; language:string }
 
 async function collect(c:ProviderContext,url:string) {
-  const address = new URL(url);
-  if (address.protocol !== 'https:' || !/(^|\.)(storage\.googleapis\.com|elevenlabs\.io)$/.test(address.hostname))
+  let address: URL;
+  try { address = new URL(url); }
+  catch { throw Error('Unrecognized file host. Collect your dub at ElevenLabs.'); }
+  if (address.protocol !== 'https:' || address.port || address.username || address.password ||
+      !/(^|\.)(storage\.googleapis\.com|elevenlabs\.io)$/.test(address.hostname))
     throw Error('Unrecognized file host. Collect your dub at ElevenLabs.');
   const response = await (c.fetch ?? fetch)(address, { signal: c.signal, redirect: 'error', credentials: 'omit' });
   if (!response.ok) throw Error('The download link expired. Collect your dub again.');
@@ -33,7 +36,7 @@ export async function dub(c:ProviderContext, media:Blob, target:string, options:
     body.append('file', media, 'clip.' + (media.type.includes('webm') ? 'webm' : media.type.includes('quicktime') ? 'mov' : 'mp4'));
     body.append('target_language', target);
     body.append('model_id', 'dubbing_v2.5');
-    const project = await callJson('ElevenLabs', root, c, { body, headers, paid: true });
+    const project = await callJson('ElevenLabs', root, c, { body, headers, paid: true, patient: true });
     job = {id:project.project_id,language:project.language_ids?.[0]};
   }
   const {id,language}=job;

@@ -7,6 +7,7 @@ import { modelRoute } from './model-route.ts';
 import { NotebookCard } from './notebook-card.tsx';
 import { applyDeviceStatus, connect } from './studio.ts';
 import { bestMatch, discover, goals, names, runner, type Goal, type Inventory, type Match } from './setup-models.ts';
+import { SetupDiagnostics } from './setup-diagnostics.tsx';
 import './quick-setup.css';
 
 const release = 'https://github.com/imagine-art/OpenHiggsfield/releases/latest';
@@ -197,8 +198,17 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
           found.options.some(m => m.available && m.manual) ? <p>The installed models have use restrictions. Review them under Choose a model or Advanced.</p> :
           <p>Start ComfyUI Desktop, restart the launcher and check again. You can also use browser tools.</p>}
       </>}
-      {status?.error && <p role="alert">The download did not finish. Check your connection and free space, then retry.</p>}
+      {status?.error && <p role="alert">{status.error || 'The download did not finish. Check your connection and free space, then retry.'}</p>}
     </div>}
+    {(status?.error || error || (found && noMatch && !canInstall && !canFilm && !status?.installing)) &&
+      <SetupDiagnostics
+        status={status}
+        error={error}
+        model={goal?.id === 'video' ? wan.id : (status?.failure?.model ?? recommendation?.id)}
+        variant={goal?.id === 'video' ? film?.variant : status?.failure?.variant}
+        missingNodes={film?.missingNodes}
+        issues={found?.issues}
+      />}
     {canFilm && film && <div className="starter-help">
       <h2>{film.name}</h2>
       <p>Make a silent clip of 3 to 5 seconds. The {film.gb} GB download stays on this computer. <a href={film.variant === 'compact' ? 'https://huggingface.co/samuelchristlie/Wan2.1-VACE-1.3B-GGUF' : 'https://huggingface.co/Comfy-Org/Wan-2.1'} target="_blank" rel="noreferrer"><u>Apache-2.0 license</u></a></p>

@@ -60,6 +60,11 @@ it('extracts document paragraphs and public page text without including scripts,
 const file=(type:string)=>new NativeBlob([type],{type}) as unknown as Blob;
 const recording={file:file('audio/wav'),name:'Original',seconds:5};
 const first=():Episode=>({...episode('First'),scenes:fromScript('First line.\nSecond line.')});
+it('plans scenes without spaces by their words',()=>{
+  const [long,short]=fromScript('最后一班列车在日出之前缓缓驶过那座古老的石桥，车上的每一位乘客都转过头去。\n火车来了。');
+  expect(long!.end-long!.start).toBeGreaterThan(5);
+  expect(short!.end-short!.start).toBe(2);
+});
 it('uses measured voice lengths, invalidates only changed media, and rejects overlapping or clipped lines',()=>{
   let ep=first();
   ep=withSpeech(ep,0,recording);

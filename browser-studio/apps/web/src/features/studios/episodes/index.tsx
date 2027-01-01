@@ -16,6 +16,7 @@ import { finish, imageModel, key, render, scriptFromTopic, speechModel } from '.
 import { useWorkspace } from './workspace.ts';
 import '../series/style.css';
 import './style.css';
+import { letter } from '../../../kit/shortcut.ts';
 
 function ArticleSource({initial,load}:{initial:string;load:(value:string)=>void}) {
   // Keep pasted credentials, signed URLs and rejected inputs out of stored episodes.
@@ -70,7 +71,7 @@ export default function Episodes({studio}:{studio:string}){
   useUndoKeys(()=>{clear();step(false);},()=>{clear();step(true);},!!history&&!busy);
   useEffect(()=>{
     function shortcut(event:KeyboardEvent) {
-      if(!history||event.defaultPrevented||!(event.metaKey||event.ctrlKey)||event.altKey||event.key.toLowerCase()!=='s')return;
+      if(!history||event.defaultPrevented||!(event.metaKey||event.ctrlKey)||event.altKey||letter(event)!=='s')return;
       event.preventDefault();
       if(!job.current)void persist();
     }

@@ -2,15 +2,31 @@ import { useMemo, useState } from "react";
 import { selectShot, updateProject, useProject } from "../../core/store.ts";
 import type { UiModule } from "../../modules.ts";
 import { breakdown } from "./breakdown.ts";
+import { mergeRebuild } from "./rebuild.ts";
 
 function Breakdown() {
-  const { characters } = useProject();
+  const project = useProject();
+  const { characters } = project;
   const [scene, setScene] = useState("");
   const shots = useMemo(() => breakdown(scene, characters), [scene, characters]);
-  const use = (replace: boolean) => {
-    if (replace && !confirm("Replace every shot in the storyboard?")) return;
-    updateProject((p) => ({ ...p, shots: replace ? shots : [...p.shots, ...shots] }));
+  const preview = useMemo(() => mergeRebuild(project.shots, shots), [project.shots, shots]);
+  const plural = (count: number, word: string) => count + " " + word + (count === 1 ? "" : "s");
+  const add = () => {
+    updateProject((p) => ({ ...p, shots: [...p.shots, ...shots] }));
     selectShot(shots[0]!.id);
+    setScene("");
+  };
+  const replace = () => {
+    const summary =
+      `Keep ${plural(preview.kept, "edited shot")}, add ${plural(preview.added, "new shot")} and remove ${plural(preview.removed, "old shot")}.`;
+    if (!confirm(`Replace the storyboard? ${summary}`)) return;
+    let first = "";
+    updateProject((p) => {
+      const result = mergeRebuild(p.shots, shots);
+      first = result.shots[0]?.id ?? "";
+      return { ...p, shots: result.shots };
+    });
+    selectShot(first || shots[0]!.id);
     setScene("");
   };
   return (
@@ -26,9 +42,14 @@ function Breakdown() {
           </tbody>
         </table>
       )}
+      {shots.length > 0 && project.shots.length > 0 && (
+        <p className="muted" role="status">
+          Replacing keeps {plural(preview.kept, "edited shot")}, adds {plural(preview.added, "new shot")} and removes {plural(preview.removed, "old shot")}. A changed sentence counts as a new shot.
+        </p>
+      )}
       <div className="row">
-        <button disabled={!shots.length} onClick={() => use(false)}>Add to storyboard</button>
-        <button disabled={!shots.length} onClick={() => use(true)}>Replace storyboard</button>
+        <button disabled={!shots.length} onClick={add}>Add to storyboard</button>
+        <button disabled={!shots.length} onClick={replace}>Replace storyboard</button>
       </div>
     </>
   );

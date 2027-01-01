@@ -51,7 +51,7 @@ export default function VideoPage({ path, query }: PageProps) {
 function Composer({ path, query }: PageProps) {
   const tab = path[0] === 'edit' || path[0] === 'recreate' ? path[0] : 'create'; const [job, setJob] = useState('change'); const [camera, setCamera] = useState(() => cameraFrom(query)); const [mode, setMode] = useState<'frames' | 'references'>('frames');
   const [source, setSource] = useState<DraftSource>();
-  const draft = useDraft({ kind: 'video', from: 'video', initial: linkedSettings(query), mode: tab === 'create' ? mode : undefined, prompt: query.get('prompt') ?? '', ...(query.get('model') ? { model: query.get('model')! } : {}), filter: tab === 'create' ? creates : tab === 'edit' ? takesVideo : recreates });
+  const draft = useDraft({ kind: 'video', from: 'video', keep: 'video/' + tab, initial: linkedSettings(query), mode: tab === 'create' ? mode : undefined, prompt: query.get('prompt') ?? '', ...(query.get('model') ? { model: query.get('model')! } : {}), filter: tab === 'create' ? creates : tab === 'edit' ? takesVideo : recreates });
   useLinkedInput(query, draft, tab === 'create' ? ['start', 'end', 'ref', 'video'] : ['ref', 'video']);
   useShotFileLifetime(draft);
   const made = useMade((c) => c.kind === 'video'); const m = draft.model; const edit = EDITS.find((e) => e.id === job)!;

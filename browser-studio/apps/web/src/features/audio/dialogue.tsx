@@ -6,7 +6,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {launcher} from '../../kit/launcher.ts';
 import {useKept} from '../../kit/live.ts';
 import {save} from '../../kit/media.ts';
-import {turns} from './dialogue-script.ts';
+import {movePauses, turns} from './dialogue-script.ts';
 import './dialogue.css';
 
 const initial={
@@ -36,6 +36,9 @@ export function Dialogue(){
   const render=useRef<Renderer>(undefined);
   const key=JSON.stringify(draft);
   const current=result?.key===key?result:undefined;
+  // Half-typed text may not parse. Compare with the last script that did.
+  const spoken=useRef(lines);
+  useEffect(()=>{if(lines.length)spoken.current=lines},[lines]);
   const change=(patch:Partial<typeof initial>)=>{set(now=>({...now,...patch}));report('');fail(false)};
   useEffect(()=>()=>stop.current?.abort(),[]);
   useEffect(()=>()=>{if(result)URL.revokeObjectURL(result.url)},[result]);
@@ -90,7 +93,10 @@ export function Dialogue(){
           <label className="talk-field"><b>Conversation</b>
             <span>Start each turn with Host or Guest followed by a colon. Use English.</span>
             <textarea aria-label="Conversation" value={script} maxLength={5000} rows={9}
-              onChange={e=>change({script:e.target.value})}/>
+              onChange={e=>{
+                const next=parse(e.target.value).lines;
+                change({script:e.target.value,...(next.length?{pauses:movePauses(spoken.current,next,pauses)}:{})});
+              }}/>
           </label>
           <div className="row between"><small>{script.length} / 5000 characters</small>
             <button type="button" onClick={()=>change({...initial,script:''})}>Clear draft</button>
