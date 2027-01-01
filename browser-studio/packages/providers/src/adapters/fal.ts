@@ -1,10 +1,37 @@
 /** fal. The model list and each model's fields come from api.fal.ai; jobs go through the queue. */
 import { PlainError, type JobHandle, type MediaInput, type MediaKind, type MediaResult, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { call, callJson, download, FinalError, poll } from '../http.ts';
+import { call, callJson, download, FinalError, poll, wait } from '../http.ts';
 import { inputFor, specFrom, type Field } from '../spec.ts';
 
 const NAME = 'fal';
 const LIST = 'https://api.fal.ai/v1/models';
+/** Reads the list, asking again a few times when fal says it is read too fast. */
+const patient = (c: ProviderContext): ProviderContext => ({ ...c, fetch: async (url, init) => {
+  for (let tries = 1; ; tries++) {
+    const response = await (c.fetch ?? fetch)(url, init);
+    if (response.status !== 429 || tries > 5) return response;
+    await wait(c.pause ?? 3000, c.signal);
+  }
+} });
+/** One answer holds at most 100 models, and some categories have several hundred. */
+async function listCategory(category: string, c: ProviderContext): Promise<any[]> {
+  const models: any[] = [];
+  const seen = new Set<string>();
+  let cursor = '';
+  try {
+    do {
+      seen.add(cursor);
+      const url = `${LIST}?limit=100&status=active&category=${category}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+      const page = await callJson(NAME, url, patient(c), { headers: auth(c) });
+      models.push(...page.models);
+      cursor = page.has_more && page.next_cursor ? String(page.next_cursor) : '';
+    } while (cursor && !seen.has(cursor));
+  } catch (error) {
+    if (c.signal?.aborted) throw error;
+    // Keep the pages that did arrive.
+  }
+  return models;
+}
 const auth = (c: ProviderContext): Record<string, string> => (c.key ? { authorization: `Key ${c.key}` } : {});
 const CATEGORIES: Record<string, MediaKind> = { 'text-to-image': 'image', 'image-to-image': 'image', 'text-to-video': 'video', 'image-to-video': 'video', 'video-to-video': 'video', 'audio-to-video': 'video', 'text-to-speech': 'audio', 'text-to-audio': 'audio' };
 
@@ -70,8 +97,7 @@ export const fal: Provider = {
   id: 'fal', name: NAME, about: 'More than a thousand image, video and sound models, paid per use.', needs: 'key', local: false, inBrowser: true,
   keyPage: 'https://fal.ai/dashboard/keys', makes: ['image', 'video', 'audio'],
   async models(c) {
-    const pages = await Promise.all(Object.keys(CATEGORIES).map((category) => callJson(NAME, `${LIST}?limit=100&status=active&category=${category}`, c, { headers: auth(c) }).catch(() => ({ models: [] }))));
-    const models = pages.flatMap((p) => p.models as any[]);
+    const models = (await Promise.all(Object.keys(CATEGORIES).map((category) => listCategory(category, c)))).flat();
     if (!models.length) throw new PlainError('Could not load the list of models from fal.');
     return models.map((m) => ({ ...base(m), promptKey: 'prompt', promptRequired: false, extras: [], slots: {}, partial: true }));
   },
