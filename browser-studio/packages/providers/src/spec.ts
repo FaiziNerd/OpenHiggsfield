@@ -42,7 +42,13 @@ export function specFrom(base: Pick<ModelSpec, 'id' | 'provider' | 'name' | 'mak
   const spec: ModelSpec = { ...base, promptRequired: false, extras: [], slots: {} };
   for (const field of fields) {
     const found = role(field.name);
-    if (found === 'prompt') { spec.promptKey ??= field.name; spec.promptRequired = Boolean(field.required); if (field.maxLength) spec.promptMax = field.maxLength; }
+    if (found === 'prompt') {
+      // Speech models can take the words in `text` and an optional style in `prompt`. What the user writes goes to the required one.
+      if (spec.promptKey && (spec.promptRequired || !field.required)) continue;
+      spec.promptKey = field.name;
+      spec.promptRequired = Boolean(field.required);
+      if (field.maxLength) spec.promptMax = field.maxLength; else delete spec.promptMax;
+    }
     else if (found === 'sound') spec.sound = field.name;
     else if (found === 'seed') spec.seed = field.name;
     else if (found === 'aspect' || found === 'resolution' || found === 'duration' || found === 'voice') {
